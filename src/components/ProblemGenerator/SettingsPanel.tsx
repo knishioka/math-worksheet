@@ -189,7 +189,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           </h4>
           <p className="text-sm text-slate-600 leading-relaxed">
             {isCare
-              ? '見本・穴うめ・まちがい直し・自力・たしかめをA4一枚に並べた固定レイアウトです（見本を含めて10問）。解答表示では、よくある誤答とその原因も確認できます。'
+              ? '見本から自力へ順に進む、A4一枚の固定レイアウトです（見本を含めて10問）。解答表示では、まちがいの原因も確認できます。'
               : '数字なぞり書きはA4一枚に0〜4を左、5〜9を右に配置した固定レイアウトです（10問）。'}
           </p>
         </div>

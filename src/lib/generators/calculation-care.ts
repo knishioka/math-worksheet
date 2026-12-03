@@ -239,7 +239,7 @@ function borrowPlaces(places: number, difficulty: Difficulty): boolean[] {
 }
 
 /** 位ごとに条件を満たす数字を選ぶ。再試行しないので乱数が偏っても終わる。 */
-function writtenOperands(
+export function writtenOperands(
   grade: Grade,
   operation: CareOperation,
   difficulty: Difficulty

@@ -284,6 +284,10 @@ export interface CareProblem {
   mistakes: CareMistake[];
   /** まちがい直しの問題で示す誤答 */
   shownMistake?: CareMistake;
+  /** 検算の用紙。basic は3つの方法、nines は九去法を扱う */
+  checking?: 'basic' | 'nines';
+  /** 検算の用紙で、1つずつ練習する方法 */
+  checkMethod?: 'estimate' | 'ones' | 'another' | 'nines';
 }
 
 export type Problem =

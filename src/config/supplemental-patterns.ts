@@ -49,6 +49,19 @@ const care = (
   difficulty: 2,
 });
 
+const checking = (
+  grade: 3 | 4,
+  label: string,
+  focus: string
+): SupplementalDefinition => ({
+  label,
+  description: `${focus}。たし算・ひき算を、見本→練習→○✕の見分け→自力の順に進む。`,
+  grade,
+  type: 'care',
+  category: 'care',
+  difficulty: 3,
+});
+
 export const SUPPLEMENTAL_PATTERNS = {
   'care-add-grade1-jap': care(1, 'たし算', '8＋7を10のまとまりで考える'),
   'care-sub-grade1-jap': care(1, 'ひき算', '13−5を10からひいて考える'),
@@ -69,6 +82,21 @@ export const SUPPLEMENTAL_PATTERNS = {
     4,
     'ひき算',
     '3年で学ぶ4桁の計算（4年は復習）。5003−1678など、0をまたぐくり下がりのミスを防ぐ'
+  ),
+  'checking-grade3-jap': checking(
+    3,
+    '検算マスター・3桁',
+    'だいたい・一の位・ちがう道の3つで、答えのまちがいを見つける'
+  ),
+  'checking-grade4-jap': checking(
+    4,
+    '検算マスター・4桁',
+    'だいたい・一の位・ちがう道の3つで、答えのまちがいを見つける'
+  ),
+  'checking-nines-grade4-jap': checking(
+    4,
+    '検算マスター・九去法',
+    '各位の数をたして確かめる、学習指導要領解説にはない発展の方法'
   ),
   ...ENTRANCE_EXAM_PATTERNS,
   'number-rounding-jap': {
