@@ -78,6 +78,15 @@ export function isDivisionHissanProblem(
   return calculationPattern === 'hissan-div-basic';
 }
 
+/** 問題数・列数を変えられない、1枚10問の固定レイアウトの問題数 */
+export function getFixedProblemCount(
+  problemType?: ProblemType,
+  calculationPattern?: CalculationPattern
+): number | undefined {
+  const type = getEffectiveProblemType(problemType, calculationPattern);
+  return type === 'number-tracing' || type === 'care' ? 10 : undefined;
+}
+
 /**
  * 式記入行（Equation line）をサポートする問題タイプかどうかを判定
  * 文章問題（日本語・英語）とシンガポール式問題で利用可能

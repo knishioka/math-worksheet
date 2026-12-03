@@ -33,6 +33,7 @@ import {
 } from '../../lib/generators/templates/en-word-story';
 import { WORD_TOPICS } from '../../config/word-topics';
 import { PATTERN_LABELS } from '../../types';
+import { CalculationCareSheet, CareItem } from '../Math/CalculationCare';
 import { NumberTracingRow } from '../Math/NumberTracingRow';
 import type { NumberTracingProblem } from '../../types';
 import { getPrintTemplate } from '../../config/print-templates';
@@ -274,6 +275,11 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
 
           {effectiveProblemType === 'number-tracing' ? (
             <NumberTracingGrid problems={problems} />
+          ) : effectiveProblemType === 'care' ? (
+            <CalculationCareSheet
+              problems={problems.filter((problem) => problem.type === 'care')}
+              showAnswers={showAnswers}
+            />
           ) : (
             <div data-problem-grid className={gridCols} style={gridGapStyle}>
               {reorderedProblems.map((entry, index) => {
@@ -520,6 +526,12 @@ export function ProblemItem({
     multiplication: '×',
     division: '÷',
   }[problem.operation];
+
+  if (problem.type === 'care') {
+    return (
+      <CareItem problem={problem} number={number} showAnswer={showAnswer} />
+    );
+  }
 
   // 分数問題の場合
   if (problem.type === 'fraction') {

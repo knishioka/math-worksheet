@@ -59,6 +59,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const template = getPrintTemplate(effectiveProblemType);
   const isAnzan = effectiveProblemType === 'anzan';
   const isNumberTracing = effectiveProblemType === 'number-tracing';
+  const isCare = effectiveProblemType === 'care';
   const showEquationLineToggle = supportsEquationLine(effectiveProblemType);
 
   // 列数に応じた最大問題数と推奨問題数を取得
@@ -167,8 +168,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const showMoreOption =
     moreCount <= maxProblems && problemCountOptions.includes(moreCount);
 
-  // なぞり書きはレイアウト・問題数固定（10問・2分割）なので設定UIを省略
-  if (isNumberTracing) {
+  // なぞり書きと計算ミス対策はレイアウト・問題数固定なので設定UIを省略
+  if (isNumberTracing || isCare) {
     return (
       <section aria-labelledby="print-settings-heading" className="space-y-4">
         <div>
@@ -187,7 +188,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             レイアウトと問題数
           </h4>
           <p className="text-sm text-slate-600 leading-relaxed">
-            数字なぞり書きはA4一枚に0〜4を左、5〜9を右に配置した固定レイアウトです（10問）。
+            {isCare
+              ? '見本・穴うめ・まちがい直し・自力・たしかめをA4一枚に並べた固定レイアウトです（見本を含めて10問）。解答表示では、よくある誤答とその原因も確認できます。'
+              : '数字なぞり書きはA4一枚に0〜4を左、5〜9を右に配置した固定レイアウトです（10問）。'}
           </p>
         </div>
       </section>

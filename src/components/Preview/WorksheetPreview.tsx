@@ -183,7 +183,9 @@ export const WorksheetPreview: React.FC<WorksheetPreviewProps> = ({
             <div className="text-sm text-slate-500">
               {settings.problemType === 'number-tracing'
                 ? `${problems.length}問 • 0〜4 / 5〜9 の左右レイアウト`
-                : `${problems.length}問 • ${settings.layoutColumns}列レイアウト`}
+                : problems[0]?.type === 'care'
+                  ? `${problems.length}問 • 見本から順に進む固定レイアウト`
+                  : `${problems.length}問 • ${settings.layoutColumns}列レイアウト`}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">

@@ -472,6 +472,22 @@ export const PRINT_TEMPLATES = {
       },
     },
   }),
+
+  // 計算ミス対策。列数によらず、5段階・10問を1枚に固定する。
+  care: createPrintTemplate({
+    type: 'care',
+    displayName: '計算ミス対策',
+    description: '見本・穴うめ・まちがい直し・自力・たしかめの固定レイアウト。',
+    layout: {
+      rowGap: '6px',
+      colGap: '12px',
+      fontSize: '19px',
+      minProblemHeight: '60px',
+    },
+    recommendedCounts: { 1: 10, 2: 10, 3: 10 },
+    maxCounts: { 1: 10, 2: 10, 3: 10 },
+    fitsInA4: { threshold: { 1: 10, 2: 10, 3: 10 } },
+  }),
 } satisfies Record<ProblemType, PrintTemplate>;
 
 function countsFromRows([one, two, three]: PrintRows): Record<

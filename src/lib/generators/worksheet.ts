@@ -1,5 +1,6 @@
 import type { WorksheetData, WorksheetSettings } from '../../types';
 import { generateProblems, validateSettings } from './index';
+import { getFixedProblemCount } from '../utils/problem-type-detector';
 import {
   generateFractionDecimalProblems,
   isFractionDecimalPattern,
@@ -7,9 +8,17 @@ import {
 
 /** レイアウト変更では問題を保ち、問題数の増減では末尾だけを調整する。 */
 export function buildWorksheet(
-  settings: WorksheetSettings,
+  requestedSettings: WorksheetSettings,
   previous?: WorksheetData
 ): WorksheetData {
+  const settings = {
+    ...requestedSettings,
+    problemCount:
+      getFixedProblemCount(
+        requestedSettings.problemType,
+        requestedSettings.calculationPattern
+      ) ?? requestedSettings.problemCount,
+  };
   const validation = validateSettings(settings);
   if (!validation.valid) throw new Error(validation.errors.join('\n'));
 
@@ -28,8 +37,7 @@ export function buildWorksheet(
     };
   }
 
-  const count =
-    settings.problemType === 'number-tracing' ? 10 : settings.problemCount;
+  const count = settings.problemCount;
   const problems =
     previous.problems.length === count
       ? previous.problems

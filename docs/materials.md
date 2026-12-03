@@ -5,6 +5,7 @@
 | 教材 | 登録先と変更内容 |
 | --- | --- |
 | 計算・図形・データなどの追加教材 | [追加教材の定義](../src/config/supplemental-patterns.ts)に表示名・説明・学年・分野・難易度を登録し、[問題生成パターン](../src/lib/generators/patterns/)に出題処理を追加する。 |
+| 計算ミス対策 | [追加教材の定義](../src/config/supplemental-patterns.ts)に `type: 'care'` で登録する。1枚10問の流れと誤答の作り方は[ジェネレーター](../src/lib/generators/calculation-care.ts)、用紙は[固定レイアウト](../src/components/Math/CalculationCare.tsx)で管理する。 |
 | 学校算数の英語文章題 | [英語文章題のテンプレート](../src/lib/generators/templates/en-word-story.ts)で単元と対象学年を指定する。同じ素材が、単元別プリントと学年別の総合演習の両方に使われる。 |
 | 中学受験の文章題 | [受験教材の定義](../src/config/entrance-exam-patterns.ts)に、学年・単元・日英の名前と説明を登録する。公開動画の題型から作った教材は [Studio の教材定義](../src/config/studio-topics.ts)と[対応するジェネレーター](../src/lib/generators/studio/)で管理する。 |
 

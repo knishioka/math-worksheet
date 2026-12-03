@@ -1,6 +1,7 @@
 import type {
   BasicProblem,
   FractionProblem,
+  Grade,
   Operation,
   Problem,
   WordProblem,
@@ -9,6 +10,8 @@ import type { SupplementalPattern } from '../../../config/supplemental-patterns'
 import { generateId, randomInt } from '../../utils/math';
 import { isEntranceExamPattern } from '../../../config/entrance-exam-patterns';
 import { generateEntranceExamProblems } from '../entrance-exam';
+import { generateCareProblems } from '../calculation-care';
+import { SUPPLEMENTAL_PATTERNS } from '../../../config/supplemental-patterns';
 import { generateTo100Problems } from './grade1-to-100';
 
 function gcd(a: number, b: number): number {
@@ -82,6 +85,12 @@ export function generateSupplementalProblems(
 ): Problem[] {
   if (isEntranceExamPattern(pattern))
     return generateEntranceExamProblems(pattern, count);
+  if (SUPPLEMENTAL_PATTERNS[pattern].type === 'care')
+    return generateCareProblems(
+      SUPPLEMENTAL_PATTERNS[pattern].grade as Grade,
+      pattern.startsWith('care-add-') ? 'addition' : 'subtraction',
+      count
+    );
 
   switch (pattern) {
     case 'add-tens':
