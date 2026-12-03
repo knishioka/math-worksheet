@@ -1,7 +1,21 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { generateCheckingProblems } from '../../lib/generators/answer-checking';
+import { generateFactorCheckProblems } from '../../lib/generators/factor-checking';
 import { ProblemItem } from '../Preview/ProblemList';
+
+it('教材一覧の例題に、かけ算・わり算の検算の見本を表示する', () => {
+  for (const [kind, text] of [
+    ['mult', '1586'],
+    ['mult-nines', 'ずらし忘れ'],
+    ['div', 'わる数×商＋あまり'],
+  ] as const) {
+    const [problem] = generateFactorCheckProblems(kind, 1);
+    expect(
+      renderToStaticMarkup(<ProblemItem problem={problem} number={1} />)
+    ).toContain(text);
+  }
+});
 
 it('教材一覧の例題に、検算マスターの見本を表示する', () => {
   for (const [kind, text] of [

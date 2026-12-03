@@ -290,6 +290,30 @@ export interface CareProblem {
   checkMethod?: 'estimate' | 'ones' | 'another' | 'nines';
 }
 
+/** かけ算・わり算の検算の用紙 */
+export interface FactorCheckProblem {
+  id: string;
+  type: 'care';
+  grade: Grade;
+  step: CareStep;
+  checking: 'mult' | 'mult-nines' | 'div';
+  operation: 'multiplication' | 'division';
+  operand1: number;
+  operand2: number;
+  answer: number;
+  /** かけ算では0 */
+  remainder: number;
+  /** 用紙に示す誤答。正しい答えを示す問題では省く */
+  shown?: { answer: number; remainder: number; reason: string };
+  checkMethod?:
+    | 'estimate'
+    | 'ones'
+    | 'parts'
+    | 'remainder'
+    | 'restore'
+    | 'nines';
+}
+
 export type Problem =
   | BasicProblem
   | FractionProblem
@@ -301,7 +325,8 @@ export type Problem =
   | WordProblemEn
   | SingaporeProblem
   | NumberTracingProblem
-  | CareProblem;
+  | CareProblem
+  | FactorCheckProblem;
 
 export interface WorksheetSettings {
   grade: Grade;

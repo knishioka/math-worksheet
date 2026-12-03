@@ -22,7 +22,7 @@ const operatorOf = (p: CareProblem): '+' | '−' =>
   p.operation === 'addition' ? '+' : '−';
 
 /** 下線の記入欄。解答表示では値を赤で示す。 */
-const Fill: React.FC<{
+export const Fill: React.FC<{
   value: React.ReactNode;
   shown: boolean;
   width?: number;
@@ -44,7 +44,7 @@ const Fill: React.FC<{
 );
 
 /** 2つの言葉から選んで囲む欄 */
-const Choice: React.FC<{
+export const Choice: React.FC<{
   options: readonly [string, string];
   first: boolean;
   shown: boolean;
@@ -464,57 +464,77 @@ export const CheckingItem: React.FC<ItemProps & { number: number }> = ({
 );
 
 /** 見本→方法を1つずつ→○✕の見分け→自力の順に並べる、A4固定レイアウト */
+export function CheckingLayout<T extends { id: string; step: CareStep }>({
+  problems,
+  kind,
+  renderItem,
+}: {
+  problems: T[];
+  kind: NonNullable<CareProblem['checking']>;
+  renderItem: (problem: T, number: number) => React.ReactNode;
+}): React.ReactElement {
+  return (
+    <div
+      data-problem-grid
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        gap: 6,
+      }}
+    >
+      {SECTIONS.map(({ step, title }, index) => {
+        const items = problems.flatMap((problem, i) =>
+          problem.step === step ? [{ problem, number: i + 1 }] : []
+        );
+        if (items.length === 0) return null;
+        return (
+          <div
+            key={step}
+            className="avoid-break"
+            style={
+              step === 'example'
+                ? { border: BORDERS.box, borderRadius: 6, padding: '6px 10px' }
+                : undefined
+            }
+          >
+            <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 2px' }}>
+              {index + 1}. {title[kind]}
+            </h3>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+                columnGap: 12,
+              }}
+            >
+              {items.map(({ problem, number }) => (
+                <div key={problem.id} data-problem-number={number}>
+                  {renderItem(problem, number)}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export const AnswerCheckingSheet: React.FC<{
   problems: CareProblem[];
   showAnswers: boolean;
 }> = ({ problems, showAnswers }) => (
-  <div
-    data-problem-grid
-    style={{
-      flex: 1,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      gap: 6,
-    }}
-  >
-    {SECTIONS.map(({ step, title }, index) => {
-      const items = problems.flatMap((problem, i) =>
-        problem.step === step ? [{ problem, number: i + 1 }] : []
-      );
-      if (items.length === 0) return null;
-      return (
-        <div
-          key={step}
-          className="avoid-break"
-          style={
-            step === 'example'
-              ? { border: BORDERS.box, borderRadius: 6, padding: '6px 10px' }
-              : undefined
-          }
-        >
-          <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 2px' }}>
-            {index + 1}. {title[items[0].problem.checking ?? 'basic']}
-          </h3>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
-              columnGap: 12,
-            }}
-          >
-            {items.map(({ problem, number }) => (
-              <div key={problem.id} data-problem-number={number}>
-                <CheckingItem
-                  problem={problem}
-                  number={number}
-                  showAnswer={showAnswers}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    })}
-  </div>
+  <CheckingLayout
+    problems={problems}
+    kind={problems[0]?.checking ?? 'basic'}
+    renderItem={(problem, number) => (
+      <CheckingItem
+        problem={problem}
+        number={number}
+        showAnswer={showAnswers}
+      />
+    )}
+  />
 );

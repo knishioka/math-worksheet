@@ -45,11 +45,25 @@ describe('計算ミス対策', () => {
               expect(
                 firstWrongPlace(answer, p.shownMistake!.answer)
               ).toBeLessThan(grade === 1 ? 2 : grade);
+              // 示す理由と、はじめにちがう位が食いちがわない。
+              if (grade > 1 && operation === 'subtraction') {
+                const borrow = getCareColumns(a, b, operation).findIndex(
+                  (c) => c.outgoing
+                );
+                expect(firstWrongPlace(answer, p.shownMistake!.answer)).toBe(
+                  p.shownMistake!.reason === '大きい方からひいた'
+                    ? borrow
+                    : borrow + 1
+                );
+              }
             }
             if (i % 10 === 9)
               expect(
                 [problems[i - 1], p].filter((q) => !carries(q))
               ).toHaveLength(1);
+            // 500−178 のように、一の位が0のひき算を毎回1問は出す。
+            if (grade > 1 && operation === 'subtraction' && i % 10 === 7)
+              expect(a % 10).toBe(0);
             // 3・4年のひき算の見本と自力の後半は、必ず0をまたぐ。
             if (
               grade >= 3 &&

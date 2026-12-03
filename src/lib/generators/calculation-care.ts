@@ -75,6 +75,8 @@ export function getCareColumns(
   });
 }
 
+const REVERSED = '大きい方からひいた';
+
 /** よくあるミスの手順を、そのまま計算して誤答を作る。 */
 export function getCareMistakes(
   grade: Grade,
@@ -109,7 +111,7 @@ export function getCareMistakes(
     answer: fromDigits(
       columns.map(({ top, bottom }) => Math.abs(top - bottom))
     ),
-    reason: '大きい方からひいた',
+    reason: REVERSED,
   };
   if (grade === 1)
     return [
@@ -238,11 +240,30 @@ function borrowPlaces(places: number, difficulty: Difficulty): boolean[] {
   return flags;
 }
 
-/** 位ごとに条件を満たす数字を選ぶ。再試行しないので乱数が偏っても終わる。 */
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+/** 条件を満たす数字の組から等確率で選ぶ。片方を先に決めると9に偏るため。 */
+function pickDigits(
+  valid: (a: number, b: number) => boolean
+): [number, number] {
+  const pairs = DIGITS.flatMap((a) =>
+    DIGITS.filter((b) => b > 0 && valid(a, b)).map((b): [number, number] => [
+      a,
+      b,
+    ])
+  );
+  return pairs[randomInt(0, pairs.length - 1)];
+}
+
+/**
+ * 位ごとに条件を満たす数字を選ぶ。再試行しないので乱数が偏っても終わる。
+ * zeroOnes は、ひかれる数の一の位を0にする（500−178）。
+ */
 export function writtenOperands(
   grade: Grade,
   operation: CareOperation,
-  difficulty: Difficulty
+  difficulty: Difficulty,
+  zeroOnes = false
 ): [number, number] {
   const topPlace = grade - 1;
   const carries = borrowPlaces(topPlace, difficulty);
@@ -251,32 +272,21 @@ export function writtenOperands(
   for (let place = 0; place <= topPlace; place++) {
     const incoming = place > 0 && carries[place - 1] ? 1 : 0;
     const outgoing = place < topPlace && carries[place];
-    if (operation === 'addition') {
-      const a = outgoing ? randomInt(2, 9) : randomInt(1, 8 - incoming);
-      top.push(a);
-      bottom.push(
-        outgoing
-          ? randomInt(10 - incoming - a, 9)
-          : randomInt(1, 9 - incoming - a)
-      );
-      // 9＋0＋1 のような0を足す位は避ける。
-      if (bottom[place] === 0) bottom[place] = 1;
-    } else if (outgoing) {
-      // 「hard」は、くずす先の位が0になる引き算（402−178、5003−1678）。
-      const zero =
-        difficulty === 'hard' &&
-        place > 0 &&
-        (place === 1 || randomInt(0, 1) === 1);
-      const a = zero ? 0 : randomInt(1, 8);
-      top.push(a);
-      bottom.push(randomInt(a + 1 - incoming, 9));
-      if (bottom[place] === 0) bottom[place] = 1;
-    } else {
+    // 「hard」は、くずす先の位が0になる引き算（402−178、5003−1678）。
+    const zero =
+      place === 0
+        ? zeroOnes
+        : difficulty === 'hard' && (place === 1 || randomInt(0, 1) === 1);
+    const [a, b] = pickDigits((a, b) => {
+      if (operation === 'addition')
+        return a > 0 && a + b + incoming >= 10 === outgoing;
       // 上の位の答えを1以上にして、桁数をそろえる。
-      const a = randomInt(2 + incoming, 9);
-      top.push(a);
-      bottom.push(randomInt(1, a - incoming - 1));
-    }
+      if (!outgoing) return a - incoming > b;
+      if (zero) return a === 0;
+      return (a > 0 || place === 0) && a - incoming < b;
+    });
+    top.push(a);
+    bottom.push(b);
   }
   return [fromDigits(top), fromDigits(bottom)];
 }
@@ -285,19 +295,33 @@ function grade1Operands(
   operation: CareOperation,
   difficulty: Difficulty
 ): [number, number] {
-  if (operation === 'addition') {
-    if (difficulty === 'plain') {
-      const a = randomInt(2, 7);
-      return [a, randomInt(1, 9 - a)];
-    }
-    const a = randomInt(6, 9);
-    return [a, randomInt(11 - a, a)];
-  }
-  const ones = difficulty === 'plain' ? randomInt(2, 9) : randomInt(1, 8);
-  return [
-    10 + ones,
-    difficulty === 'plain' ? randomInt(1, ones - 1) : randomInt(ones + 1, 9),
-  ];
+  const plain = difficulty === 'plain';
+  if (operation === 'addition')
+    return pickDigits((a, b) =>
+      plain ? a > 1 && a + b < 10 : a >= b && a + b > 10
+    );
+  const [ones, b] = pickDigits((a, b) => (plain ? a > b : a > 0 && a < b));
+  return [10 + ones, b];
+}
+
+/** まちがい直しに使う誤答。ミスをした位と、数字がちがう位がずれるものは除く。 */
+function showableMistakes(
+  grade: Grade,
+  a: number,
+  b: number,
+  operation: CareOperation,
+  mistakes: CareMistake[]
+): CareMistake[] {
+  if (grade === 1 || operation === 'addition') return mistakes;
+  const firstBorrow = getCareColumns(a, b, operation).findIndex(
+    (column) => column.outgoing
+  );
+  // 差が5の位は、逆にひいても同じ数字になる（12−7 と 7−2）。
+  return mistakes.filter(
+    (mistake) =>
+      mistake.reason !== REVERSED ||
+      firstWrongPlace(a - b, mistake.answer) === firstBorrow
+  );
 }
 
 export function generateCareProblems(
@@ -325,7 +349,7 @@ export function generateCareProblems(
       operands =
         grade === 1
           ? grade1Operands(operation, difficulty)
-          : writtenOperands(grade, operation, difficulty);
+          : writtenOperands(grade, operation, difficulty, slot === 7);
     } while (
       (used.has(operands.join()) ||
         (grade > 1 &&
@@ -336,6 +360,13 @@ export function generateCareProblems(
     used.add(operands.join());
     const [operand1, operand2] = operands;
     const mistakes = getCareMistakes(grade, operand1, operand2, operation);
+    const showable = showableMistakes(
+      grade,
+      operand1,
+      operand2,
+      operation,
+      mistakes
+    );
     return {
       id: generateId(),
       type: 'care',
@@ -348,7 +379,7 @@ export function generateCareProblems(
         operation === 'addition' ? operand1 + operand2 : operand1 - operand2,
       mistakes,
       ...(step === 'correct' && {
-        shownMistake: mistakes[randomInt(0, mistakes.length - 1)],
+        shownMistake: showable[randomInt(0, showable.length - 1)],
       }),
     };
   });

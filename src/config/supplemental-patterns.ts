@@ -52,10 +52,11 @@ const care = (
 const checking = (
   grade: 3 | 4,
   label: string,
-  focus: string
+  focus: string,
+  operations = 'たし算・ひき算'
 ): SupplementalDefinition => ({
   label,
-  description: `${focus}。たし算・ひき算を、見本→練習→○✕の見分け→自力の順に進む。`,
+  description: `${focus}。${operations}を、見本→練習→○✕の見分け→自力の順に進む。`,
   grade,
   type: 'care',
   category: 'care',
@@ -97,6 +98,24 @@ export const SUPPLEMENTAL_PATTERNS = {
     4,
     '検算マスター・九去法',
     '各位の数をたして確かめる、学習指導要領解説にはない発展の方法'
+  ),
+  'checking-mult-grade3-jap': checking(
+    3,
+    '検算マスター・かけ算',
+    'だいたい・一の位・位ごとに分けるかけ算で、2桁×2桁のまちがいを見つける',
+    'かけ算'
+  ),
+  'checking-mult-nines-grade4-jap': checking(
+    4,
+    '検算・かけ算の九去法',
+    '2桁×2桁を各位の数で確かめる、学習指導要領解説にはない発展の方法',
+    'かけ算'
+  ),
+  'checking-div-grade4-jap': checking(
+    4,
+    '検算マスター・わり算',
+    'だいたい・あまりの大きさ・「わる数×商＋あまり」で、3桁÷1桁のまちがいを見つける',
+    'わり算'
   ),
   ...ENTRANCE_EXAM_PATTERNS,
   'number-rounding-jap': {

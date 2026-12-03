@@ -371,6 +371,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
   ],
   4: [
     ...supplementalPatternsForGrade(4),
+    // 2桁×2桁は3年の学習内容。4年生には復習として配当する。
+    'checking-mult-grade3-jap',
     ...englishUnitPatternsForGrade(4),
     'add-large-numbers',
     'sub-large-numbers',
