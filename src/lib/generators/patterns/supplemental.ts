@@ -9,6 +9,7 @@ import type { SupplementalPattern } from '../../../config/supplemental-patterns'
 import { generateId, randomInt } from '../../utils/math';
 import { isEntranceExamPattern } from '../../../config/entrance-exam-patterns';
 import { generateEntranceExamProblems } from '../entrance-exam';
+import { generateTo100Problems } from './grade1-to-100';
 
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
@@ -81,6 +82,17 @@ export function generateSupplementalProblems(
 ): Problem[] {
   if (isEntranceExamPattern(pattern))
     return generateEntranceExamProblems(pattern, count);
+
+  switch (pattern) {
+    case 'add-tens':
+    case 'sub-tens':
+    case 'add-double-single':
+    case 'sub-double-single':
+    case 'add-double-single-carry':
+    case 'sub-double-single-borrow':
+    case 'add-sub-double-single-mixed':
+      return generateTo100Problems(pattern, count);
+  }
 
   const pool = shuffle(
     Array.from(
