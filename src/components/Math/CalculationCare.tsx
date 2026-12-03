@@ -32,7 +32,7 @@ const rowStyle: React.CSSProperties = { display: 'flex' };
 type MemoMode = 'none' | 'shown' | 'boxes' | 'space';
 
 /** 位をそろえた筆算。top・result を省くと記入欄になる。 */
-const WrittenCalculation: React.FC<{
+export const WrittenCalculation: React.FC<{
   digits: number;
   operator: '+' | '−';
   top?: number;

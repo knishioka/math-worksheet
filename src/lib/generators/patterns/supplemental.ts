@@ -10,6 +10,7 @@ import type { SupplementalPattern } from '../../../config/supplemental-patterns'
 import { generateId, randomInt } from '../../utils/math';
 import { isEntranceExamPattern } from '../../../config/entrance-exam-patterns';
 import { generateEntranceExamProblems } from '../entrance-exam';
+import { generateCheckingProblems } from '../answer-checking';
 import { generateCareProblems } from '../calculation-care';
 import { SUPPLEMENTAL_PATTERNS } from '../../../config/supplemental-patterns';
 import { generateTo100Problems } from './grade1-to-100';
@@ -85,6 +86,16 @@ export function generateSupplementalProblems(
 ): Problem[] {
   if (isEntranceExamPattern(pattern))
     return generateEntranceExamProblems(pattern, count);
+  if (
+    pattern === 'checking-grade3-jap' ||
+    pattern === 'checking-grade4-jap' ||
+    pattern === 'checking-nines-grade4-jap'
+  )
+    return generateCheckingProblems(
+      pattern === 'checking-grade3-jap' ? 3 : 4,
+      pattern === 'checking-nines-grade4-jap' ? 'nines' : 'basic',
+      count
+    );
   if (SUPPLEMENTAL_PATTERNS[pattern].type === 'care')
     return generateCareProblems(
       SUPPLEMENTAL_PATTERNS[pattern].grade as Grade,

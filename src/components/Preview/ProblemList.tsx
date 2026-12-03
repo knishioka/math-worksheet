@@ -33,6 +33,7 @@ import {
 } from '../../lib/generators/templates/en-word-story';
 import { WORD_TOPICS } from '../../config/word-topics';
 import { PATTERN_LABELS } from '../../types';
+import { AnswerCheckingSheet } from '../Math/AnswerChecking';
 import { CalculationCareSheet, CareItem } from '../Math/CalculationCare';
 import { NumberTracingRow } from '../Math/NumberTracingRow';
 import type { NumberTracingProblem } from '../../types';
@@ -275,6 +276,11 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
 
           {effectiveProblemType === 'number-tracing' ? (
             <NumberTracingGrid problems={problems} />
+          ) : problems[0]?.type === 'care' && problems[0].checking ? (
+            <AnswerCheckingSheet
+              problems={problems.filter((problem) => problem.type === 'care')}
+              showAnswers={showAnswers}
+            />
           ) : effectiveProblemType === 'care' ? (
             <CalculationCareSheet
               problems={problems.filter((problem) => problem.type === 'care')}
