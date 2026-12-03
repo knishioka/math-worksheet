@@ -191,6 +191,7 @@ export const ANZAN_PATTERNS: readonly CalculationPattern[] = [
 export const ADD_SUB_MIXED_PATTERNS: readonly CalculationPattern[] = [
   'add-sub-mixed-basic', // 1年: 10まで
   'add-sub-mixed-carry', // 1年: 20まで・繰り上がり/繰り下がり混在
+  'add-sub-double-single-mixed', // 1年: 100まで・2桁と1桁
   'add-sub-double-mixed', // 2年: 2桁
   'add-sub-triple-mixed', // 3年: 3桁
   'add-sub-large-mixed', // 4年: 大きな数

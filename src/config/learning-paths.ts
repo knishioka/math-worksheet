@@ -212,6 +212,20 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'word-add-sub-jap',
       ],
     },
+    {
+      title: '20より大きい数の計算',
+      goal: '10のまとまりとばらに分けて、100までの数を計算しよう。',
+      check: '28＋5は、28にいくつ足すと30になるか説明しよう。',
+      patterns: [
+        'add-tens',
+        'sub-tens',
+        'add-double-single',
+        'sub-double-single',
+        'add-double-single-carry',
+        'sub-double-single-borrow',
+        'add-sub-double-single-mixed',
+      ],
+    },
   ],
   2: [
     {
