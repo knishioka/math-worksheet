@@ -24,6 +24,19 @@ function readPractice(): string[] {
   }
 }
 
+const STAGE_LABELS = [
+  'はじめる',
+  '身につける',
+  '使ってみる',
+  'のばす',
+  'しあげる',
+];
+// 広い画面では全段階を1行に並べる。3段階は .path-stages の既定の列数を使う。
+const STAGE_COLUMNS: Partial<Record<number, string>> = {
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+};
+
 interface Props {
   grade: Grade;
   pattern?: CalculationPattern;
@@ -49,12 +62,6 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           }),
         }))
       : route;
-  const stageLabels = [
-    'はじめる',
-    '身につける',
-    '使ってみる',
-    ...(course === 'school' ? ['のばす'] : []),
-  ];
   const currentStage = stages.findIndex(
     (stage) => pattern && stage.patterns.includes(pattern)
   );
@@ -136,7 +143,7 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
         </div>
       )}
       <div
-        className={`path-stages ${stages.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : ''}`}
+        className={`path-stages ${STAGE_COLUMNS[stages.length] ?? ''}`}
         role="group"
         aria-label="学習段階"
       >
@@ -150,7 +157,7 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           >
             <span className="stage-number">0{index + 1}</span>
             <span>
-              <span className="block text-xs mb-1">{stageLabels[index]}</span>
+              <span className="block text-xs mb-1">{STAGE_LABELS[index]}</span>
               <strong>{item.title}</strong>
             </span>
           </button>
