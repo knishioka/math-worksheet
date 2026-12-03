@@ -227,9 +227,17 @@ const Example: React.FC<{ problem: CareProblem }> = ({ problem }) => {
         ];
   return (
     <div>
-      <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+      {/* 教材一覧をスマートフォンで見るときは、説明を筆算の下に折り返す。 */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          columnGap: 24,
+          alignItems: 'center',
+        }}
+      >
         <GivenCalculation problem={problem} />
-        <div style={{ flex: 1, fontSize: 13, lineHeight: 1.7 }}>
+        <div style={{ flex: '1 1 260px', fontSize: 13, lineHeight: 1.7 }}>
           {checking === 'nines' && (
             <div>それぞれの数を、1けたに なるまで 1つずつの数字を たす</div>
           )}
@@ -418,6 +426,43 @@ const SECTIONS: {
   },
 ];
 
+/** 1問分の表示。用紙と、教材一覧の例題で使う。 */
+export const CheckingItem: React.FC<ItemProps & { number: number }> = ({
+  problem,
+  number,
+  showAnswer,
+}) => (
+  <>
+    <div style={{ fontSize: 12, lineHeight: 1.5 }}>
+      ({number}){' '}
+      {problem.checkMethod && problem.checkMethod !== 'nines' && (
+        <strong>{METHOD_TITLES[problem.checkMethod]}</strong>
+      )}
+    </div>
+    {problem.step === 'example' && <Example problem={problem} />}
+    {problem.step === 'guided' && (
+      <div style={{ fontSize: 13, lineHeight: '24px' }}>
+        <GivenCalculation problem={problem} />
+        <MethodSteps problem={problem} showAnswer={showAnswer} />
+        <div>
+          {problem.checkMethod === 'nines' && 'ちがうなら '}
+          正しい答え{' '}
+          <Fill
+            value={problem.shownMistake ? problem.answer : '−'}
+            shown={showAnswer}
+          />
+        </div>
+      </div>
+    )}
+    {problem.step === 'correct' && (
+      <Judge problem={problem} showAnswer={showAnswer} />
+    )}
+    {problem.step === 'solo' && (
+      <Solo problem={problem} showAnswer={showAnswer} />
+    )}
+  </>
+);
+
 /** 見本→方法を1つずつ→○✕の見分け→自力の順に並べる、A4固定レイアウト */
 export const AnswerCheckingSheet: React.FC<{
   problems: CareProblem[];
@@ -460,33 +505,11 @@ export const AnswerCheckingSheet: React.FC<{
           >
             {items.map(({ problem, number }) => (
               <div key={problem.id} data-problem-number={number}>
-                <div style={{ fontSize: 12, lineHeight: 1.5 }}>
-                  ({number}){' '}
-                  {problem.checkMethod && problem.checkMethod !== 'nines' && (
-                    <strong>{METHOD_TITLES[problem.checkMethod]}</strong>
-                  )}
-                </div>
-                {step === 'example' && <Example problem={problem} />}
-                {step === 'guided' && (
-                  <div style={{ fontSize: 13, lineHeight: '24px' }}>
-                    <GivenCalculation problem={problem} />
-                    <MethodSteps problem={problem} showAnswer={showAnswers} />
-                    <div>
-                      {problem.checkMethod === 'nines' && 'ちがうなら '}
-                      正しい答え{' '}
-                      <Fill
-                        value={problem.shownMistake ? problem.answer : '−'}
-                        shown={showAnswers}
-                      />
-                    </div>
-                  </div>
-                )}
-                {step === 'correct' && (
-                  <Judge problem={problem} showAnswer={showAnswers} />
-                )}
-                {step === 'solo' && (
-                  <Solo problem={problem} showAnswer={showAnswers} />
-                )}
+                <CheckingItem
+                  problem={problem}
+                  number={number}
+                  showAnswer={showAnswers}
+                />
               </div>
             ))}
           </div>

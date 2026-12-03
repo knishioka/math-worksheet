@@ -33,7 +33,7 @@ import {
 } from '../../lib/generators/templates/en-word-story';
 import { WORD_TOPICS } from '../../config/word-topics';
 import { PATTERN_LABELS } from '../../types';
-import { AnswerCheckingSheet } from '../Math/AnswerChecking';
+import { AnswerCheckingSheet, CheckingItem } from '../Math/AnswerChecking';
 import { CalculationCareSheet, CareItem } from '../Math/CalculationCare';
 import { NumberTracingRow } from '../Math/NumberTracingRow';
 import type { NumberTracingProblem } from '../../types';
@@ -534,9 +534,8 @@ export function ProblemItem({
   }[problem.operation];
 
   if (problem.type === 'care') {
-    return (
-      <CareItem problem={problem} number={number} showAnswer={showAnswer} />
-    );
+    const Item = problem.checking ? CheckingItem : CareItem;
+    return <Item problem={problem} number={number} showAnswer={showAnswer} />;
   }
 
   // 分数問題の場合
