@@ -14,6 +14,7 @@ import {
 import { getEffectiveCounts } from '../../config/print-templates';
 import {
   getEffectiveProblemType,
+  getFixedProblemCount,
   supportsEquationLine as supportsEquationLineForType,
 } from './problem-type-detector';
 
@@ -115,7 +116,8 @@ export function parseUrlSettings(
         result.grade ?? defaults.grade,
         result.showEquationLine ?? defaults.showEquationLine
       ).maxCounts[cols];
-      result.problemCount = Math.min(count, maxCount);
+      result.problemCount =
+        getFixedProblemCount(effectiveType) ?? Math.min(count, maxCount);
     }
   }
 

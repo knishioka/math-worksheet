@@ -31,7 +31,8 @@ export type PatternCategory =
   | 'life' // 生活の中の算数
   | 'word' // 文章問題
   | 'singapore' // Singapore Math
-  | 'anzan'; // 暗算のコツ
+  | 'anzan' // 暗算のコツ
+  | 'care'; // 計算ミス対策
 
 /**
  * 言語タイプ
@@ -68,6 +69,11 @@ export const CATEGORY_CONFIG: Record<
     label: '基本計算',
     icon: '🔢',
     description: '四則演算の基本問題',
+  },
+  care: {
+    label: '計算ミス対策',
+    icon: '🔍',
+    description: '考え方を見てから、まちがいやすい計算を練習',
   },
   hissan: {
     label: '筆算',
@@ -106,6 +112,7 @@ export const CATEGORY_CONFIG: Record<
  */
 export const CATEGORY_ORDER: PatternCategory[] = [
   'basic',
+  'care',
   'hissan',
   'fraction',
   'geometry',
@@ -450,6 +457,7 @@ export function groupPatternsByCategory(
     word: [],
     singapore: [],
     anzan: [],
+    care: [],
   };
 
   for (const pattern of patterns) {
@@ -495,6 +503,7 @@ export function getCategoryCounts(
     word: grouped.word.length,
     singapore: grouped.singapore.length,
     anzan: grouped.anzan.length,
+    care: grouped.care.length,
   };
 }
 
@@ -574,6 +583,7 @@ export function groupPatternsByCategorySorted(
     word: sortPatternsByDifficulty(grouped.word),
     singapore: sortPatternsByDifficulty(grouped.singapore),
     anzan: sortPatternsByDifficulty(grouped.anzan),
+    care: sortPatternsByDifficulty(grouped.care),
   };
 }
 

@@ -16,7 +16,8 @@ export type ProblemType =
   | 'word-en' // 英語文章問題
   | 'singapore' // Singapore Math（ダイアグラム付き）
   | 'anzan' // 暗算のコツ（複数項の式）
-  | 'number-tracing'; // 数字なぞり書き（幼児向け）
+  | 'number-tracing' // 数字なぞり書き（幼児向け）
+  | 'care'; // 計算ミス対策（見本から自力へ進む固定レイアウト）
 
 export type Grade = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -263,6 +264,28 @@ export interface NumberTracingProblem {
   practiceCount: number;
 }
 
+export type CareStep = 'example' | 'guided' | 'correct' | 'solo' | 'check';
+
+export interface CareMistake {
+  answer: number;
+  reason: string;
+}
+
+export interface CareProblem {
+  id: string;
+  type: 'care';
+  grade: Grade;
+  step: CareStep;
+  operation: 'addition' | 'subtraction';
+  operand1: number;
+  operand2: number;
+  answer: number;
+  /** よくあるミスの手順で計算した誤答 */
+  mistakes: CareMistake[];
+  /** まちがい直しの問題で示す誤答 */
+  shownMistake?: CareMistake;
+}
+
 export type Problem =
   | BasicProblem
   | FractionProblem
@@ -273,7 +296,8 @@ export type Problem =
   | WordProblem
   | WordProblemEn
   | SingaporeProblem
-  | NumberTracingProblem;
+  | NumberTracingProblem
+  | CareProblem;
 
 export interface WorksheetSettings {
   grade: Grade;

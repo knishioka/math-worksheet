@@ -6,8 +6,15 @@ interface SupplementalDefinition {
   label: string;
   description: string;
   grade: number;
-  type: 'basic' | 'fraction' | 'word' | 'word-en';
-  category: 'basic' | 'fraction' | 'word' | 'geometry' | 'data' | 'entrance';
+  type: 'basic' | 'fraction' | 'word' | 'word-en' | 'care';
+  category:
+    | 'basic'
+    | 'fraction'
+    | 'word'
+    | 'geometry'
+    | 'data'
+    | 'entrance'
+    | 'care';
   difficulty: 1 | 2 | 3;
   topics?: readonly WordTopic[];
 }
@@ -29,7 +36,36 @@ const table = (n: number): SupplementalDefinition => ({
   difficulty: 1,
 });
 
+const care = (
+  grade: 1 | 2 | 3 | 4,
+  operation: 'たし算' | 'ひき算',
+  focus: string
+): SupplementalDefinition => ({
+  label: `${grade === 1 ? '20までの' : `${grade}桁の`}${operation}・ミス対策`,
+  description: `${focus}。見本→穴うめ→まちがい直し→自力→たしかめの順に進む。`,
+  grade,
+  type: 'care',
+  category: 'care',
+  difficulty: 2,
+});
+
 export const SUPPLEMENTAL_PATTERNS = {
+  'care-add-grade1-jap': care(1, 'たし算', '8＋7を10のまとまりで考える'),
+  'care-sub-grade1-jap': care(1, 'ひき算', '13−5を10からひいて考える'),
+  'care-add-grade2-jap': care(2, 'たし算', 'くり上がりの1の忘れを防ぐ'),
+  'care-sub-grade2-jap': care(2, 'ひき算', '52−27など、くり下がりのミスを防ぐ'),
+  'care-add-grade3-jap': care(3, 'たし算', '続けてくり上がる計算のミスを防ぐ'),
+  'care-sub-grade3-jap': care(
+    3,
+    'ひき算',
+    '402−178など、0をまたぐくり下がりのミスを防ぐ'
+  ),
+  'care-add-grade4-jap': care(4, 'たし算', '続けてくり上がる計算のミスを防ぐ'),
+  'care-sub-grade4-jap': care(
+    4,
+    'ひき算',
+    '5003−1678など、0をまたぐくり下がりのミスを防ぐ'
+  ),
   ...ENTRANCE_EXAM_PATTERNS,
   'number-rounding-jap': {
     label: 'がい数（四捨五入）',

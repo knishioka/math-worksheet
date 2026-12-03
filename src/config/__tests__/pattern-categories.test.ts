@@ -247,7 +247,7 @@ describe('pattern-categories', () => {
 
   describe('constants', () => {
     it('should include geometry and data alongside calculation categories', () => {
-      expect(Object.keys(CATEGORY_CONFIG)).toHaveLength(10);
+      expect(Object.keys(CATEGORY_CONFIG)).toHaveLength(11);
       expect(CATEGORY_CONFIG.entrance).toBeDefined();
       expect(CATEGORY_CONFIG.geometry).toBeDefined();
       expect(CATEGORY_CONFIG.data).toBeDefined();
@@ -263,6 +263,7 @@ describe('pattern-categories', () => {
     it('should have correct category order', () => {
       expect(CATEGORY_ORDER).toEqual([
         'basic',
+        'care',
         'hissan',
         'fraction',
         'geometry',
