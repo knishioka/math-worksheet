@@ -49,6 +49,12 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           }),
         }))
       : route;
+  const stageLabels = [
+    'はじめる',
+    '身につける',
+    '使ってみる',
+    ...(course === 'school' ? ['のばす'] : []),
+  ];
   const currentStage = stages.findIndex(
     (stage) => pattern && stage.patterns.includes(pattern)
   );
@@ -129,7 +135,11 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           ))}
         </div>
       )}
-      <div className="path-stages" role="group" aria-label="学習段階">
+      <div
+        className={`path-stages ${stages.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : ''}`}
+        role="group"
+        aria-label="学習段階"
+      >
         {stages.map((item, index) => (
           <button
             type="button"
@@ -140,9 +150,7 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           >
             <span className="stage-number">0{index + 1}</span>
             <span>
-              <span className="block text-xs mb-1">
-                {['はじめる', '身につける', '使ってみる'][index]}
-              </span>
+              <span className="block text-xs mb-1">{stageLabels[index]}</span>
               <strong>{item.title}</strong>
             </span>
           </button>
