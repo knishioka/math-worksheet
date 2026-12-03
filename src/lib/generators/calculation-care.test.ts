@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CareProblem, WorksheetSettings } from '../../types';
+import { PATTERNS_BY_GRADE } from '../../types';
 import { buildWorksheet } from './worksheet';
 import { parseUrlSettings } from '../utils/url-state';
 import {
@@ -7,6 +8,7 @@ import {
   firstWrongPlace,
   generateCareProblems,
   getCareColumns,
+  getCareEstimate,
   getCareMistakes,
 } from './calculation-care';
 
@@ -92,12 +94,48 @@ describe('計算ミス対策', () => {
       getCareColumns(5003, 1678, 'subtraction').map((c) => c.value)
     ).toEqual([13, 9, 9, 4]);
     expect(explainCareColumns(problem)).toEqual([
+      'だいたい（何千）5000−2000＝3000。さいごに 答えと くらべよう',
       '十のくらいは0。千のくらいから じゅんに くずす',
-      '一のくらい：上から10もらって 13。13−8＝5',
-      '十のくらい：上から10もらい、下に1わたして 9。9−7＝2',
-      '百のくらい：上から10もらい、下に1わたして 9。9−6＝3',
-      '千のくらい：下に1わたして 5→4。4−1＝3',
+      '一のくらい：十のくらいから10もらって 13。13−8＝5',
+      '十のくらい：百のくらいから10もらい、一に1わたして 9。9−7＝2',
+      '百のくらい：千のくらいから10もらい、十に1わたして 9。9−6＝3',
+      '千のくらい：百に1わたして 5→4。4−1＝3',
     ]);
+  });
+
+  it('見本とたしかめでは、およその答えが正答の見当になる', () => {
+    for (const grade of [2, 3, 4] as const) {
+      for (const operation of ['addition', 'subtraction'] as const) {
+        for (const p of generateCareProblems(grade, operation, 1000)) {
+          if (p.step !== 'example' && p.step !== 'check') continue;
+          const total = getCareEstimate(p)[2];
+          expect(total).toBeGreaterThan(0);
+          expect(Math.abs(total - p.answer)).toBeLessThanOrEqual(
+            10 ** (grade - 1) / 2
+          );
+        }
+      }
+    }
+  });
+
+  it('4桁は、学習する3年生と復習する4年生の両方で選べる', () => {
+    for (const pattern of [
+      'care-add-grade4-jap',
+      'care-sub-grade4-jap',
+    ] as const) {
+      expect(PATTERNS_BY_GRADE[3]).toContain(pattern);
+      expect(PATTERNS_BY_GRADE[4]).toContain(pattern);
+      const sheet = buildWorksheet({
+        grade: 3,
+        problemType: 'basic',
+        operation: 'addition',
+        calculationPattern: pattern,
+        problemCount: 10,
+        layoutColumns: 2,
+      });
+      for (const p of sheet.problems)
+        expect(p.type === 'care' && String(p.operand1)).toHaveLength(4);
+    }
   });
 
   it('共有URLや直前の設定が別の問題数でも、1枚10問の流れを保つ', () => {

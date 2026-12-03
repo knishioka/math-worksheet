@@ -292,6 +292,8 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'hissan-sub-triple',
         'care-add-grade3-jap',
         'care-sub-grade3-jap',
+        'care-add-grade4-jap',
+        'care-sub-grade4-jap',
         'mult-double-digit',
         'hissan-mult-basic',
         'div-basic',
