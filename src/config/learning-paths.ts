@@ -297,6 +297,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'checking-grade3-jap',
         'mult-double-digit',
         'hissan-mult-basic',
+        'checking-mult-grade3-jap',
         'div-basic',
         'div-remainder-intro',
         'div-single-missing',
@@ -345,6 +346,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'hissan-mult-advanced',
         'div-with-remainder',
         'hissan-div-basic',
+        'checking-div-grade4-jap',
       ],
     },
     {

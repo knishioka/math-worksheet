@@ -124,6 +124,18 @@ function shuffle<T>(items: T[]): T[] {
   return items;
 }
 
+/** ○✕の4問。数で当てられないよう、まちがいは1〜3問にする。 */
+export function judgedErrors<T extends string>(
+  first: T,
+  second: T
+): (T | 'none')[] {
+  const wrong = shuffle([first, second, randomInt(0, 1) ? first : second]);
+  const count = randomInt(1, 3);
+  return shuffle<T | 'none'>(
+    Array.from({ length: 4 }, (_, i) => (i < count ? wrong[i] : 'none'))
+  );
+}
+
 /** 見本1 → 方法を1つずつ3 → ○✕を見分ける4 → 計算して検算2 */
 function buildSheet(digits: CheckDigits, kind: CheckKind): Draft[] {
   const used = new Set<string>();
@@ -177,12 +189,7 @@ function buildSheet(digits: CheckDigits, kind: CheckKind): Draft[] {
           draft('guided', 'subtraction', 'ones', 'ones'),
           draft('guided', 'addition', 'carry', 'another'),
         ];
-  const errors = shuffle<'none' | 'ones' | 'carry'>([
-    'none',
-    'none',
-    'ones',
-    'carry',
-  ]);
+  const errors = judgedErrors<'ones' | 'carry'>('ones', 'carry');
   return [
     example,
     ...guided,

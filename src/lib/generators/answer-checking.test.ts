@@ -19,6 +19,7 @@ describe('検算マスター', () => {
     [4, 'nines'],
   ] as const) {
     it(`${digits}桁 ${kind}: 正答と誤答を、示した方法で見分けられる`, () => {
+      const wrongCounts = new Set<number>();
       for (const random of [undefined, 0, 0.5, 0.999999]) {
         if (random !== undefined)
           vi.spyOn(Math, 'random').mockReturnValue(random);
@@ -47,13 +48,18 @@ describe('検算マスター', () => {
             expect(
               splitAddition(a, b).reduce((sum, [, , part]) => sum + part, 0)
             ).toBe(answer);
-          if (i % 10 === 4)
-            expect(
-              problems.slice(i, i + 4).filter((q) => q.shownMistake)
-            ).toHaveLength(2);
+          if (i % 10 === 4) {
+            const wrong = problems
+              .slice(i, i + 4)
+              .filter((q) => q.shownMistake).length;
+            expect(wrong).toBeGreaterThanOrEqual(1);
+            expect(wrong).toBeLessThanOrEqual(3);
+            wrongCounts.add(wrong);
+          }
         });
         vi.restoreAllMocks();
       }
+      expect([...wrongCounts].sort()).toEqual([1, 2, 3]);
     });
   }
 

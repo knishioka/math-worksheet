@@ -34,9 +34,17 @@ import {
 import { WORD_TOPICS } from '../../config/word-topics';
 import { PATTERN_LABELS } from '../../types';
 import { AnswerCheckingSheet, CheckingItem } from '../Math/AnswerChecking';
+import {
+  FactorCheckingItem,
+  FactorCheckingSheet,
+} from '../Math/FactorChecking';
 import { CalculationCareSheet, CareItem } from '../Math/CalculationCare';
 import { NumberTracingRow } from '../Math/NumberTracingRow';
-import type { NumberTracingProblem } from '../../types';
+import type {
+  CareProblem,
+  FactorCheckProblem,
+  NumberTracingProblem,
+} from '../../types';
 import { getPrintTemplate } from '../../config/print-templates';
 import {
   NUMBER_TRACING_CELL_HEIGHT_PX,
@@ -276,14 +284,19 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
 
           {effectiveProblemType === 'number-tracing' ? (
             <NumberTracingGrid problems={problems} />
+          ) : problems[0]?.type === 'care' && 'remainder' in problems[0] ? (
+            <FactorCheckingSheet
+              problems={problems.filter(isFactorCheck)}
+              showAnswers={showAnswers}
+            />
           ) : problems[0]?.type === 'care' && problems[0].checking ? (
             <AnswerCheckingSheet
-              problems={problems.filter((problem) => problem.type === 'care')}
+              problems={problems.filter(isCare)}
               showAnswers={showAnswers}
             />
           ) : effectiveProblemType === 'care' ? (
             <CalculationCareSheet
-              problems={problems.filter((problem) => problem.type === 'care')}
+              problems={problems.filter(isCare)}
               showAnswers={showAnswers}
             />
           ) : (
@@ -520,6 +533,11 @@ interface ProblemItemProps {
   showEquationLine?: boolean;
 }
 
+const isFactorCheck = (problem: Problem): problem is FactorCheckProblem =>
+  problem.type === 'care' && 'remainder' in problem;
+const isCare = (problem: Problem): problem is CareProblem =>
+  problem.type === 'care' && !('remainder' in problem);
+
 export function ProblemItem({
   problem,
   number,
@@ -533,7 +551,16 @@ export function ProblemItem({
     division: '÷',
   }[problem.operation];
 
-  if (problem.type === 'care') {
+  if (isFactorCheck(problem)) {
+    return (
+      <FactorCheckingItem
+        problem={problem}
+        number={number}
+        showAnswer={showAnswer}
+      />
+    );
+  }
+  if (isCare(problem)) {
     const Item = problem.checking ? CheckingItem : CareItem;
     return <Item problem={problem} number={number} showAnswer={showAnswer} />;
   }

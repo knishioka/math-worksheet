@@ -275,7 +275,7 @@ const PlaceValueDiagram: React.FC<{ problem: CareProblem }> = ({ problem }) => {
           ? '●が10こ あつまると、1つ左の くらいの 1こに なる（1くり上がる）'
           : '1こを くずすと、1つ右の くらいの ●10こに なる'}
         {!add &&
-          columns.some((column) => column.top === 0) &&
+          columns.some((column) => column.top === 0 && column.incoming) &&
           '。0の くらいは 10こ もらって 1こ わたすので 9こ'}
       </div>
       {rows.map(({ label, count }, row) => (
