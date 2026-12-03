@@ -109,7 +109,7 @@ export function getCareMistakes(
     answer: fromDigits(
       columns.map(({ top, bottom }) => Math.abs(top - bottom))
     ),
-    reason: '下から上をひいた',
+    reason: '大きい方からひいた',
   };
   if (grade === 1)
     return [
@@ -146,6 +146,36 @@ export function firstWrongPlace(answer: number, wrong: number): number {
   return place;
 }
 
+/** いちばん上の位までの、およその数と答え（2〜4桁用） */
+export function getCareEstimate({
+  grade,
+  operation,
+  operand1,
+  operand2,
+}: Pick<CareProblem, 'grade' | 'operation' | 'operand1' | 'operand2'>): [
+  number,
+  number,
+  number,
+] {
+  const unit = 10 ** (grade - 1);
+  const a = Math.round(operand1 / unit) * unit;
+  const b = Math.round(operand2 / unit) * unit;
+  return [a, b, operation === 'addition' ? a + b : a - b];
+}
+
+/** およその答えが0になったり、正答から離れすぎたりしない組か */
+function hasUsefulEstimate(
+  grade: Grade,
+  operation: CareOperation,
+  operand1: number,
+  operand2: number
+): boolean {
+  const total = getCareEstimate({ grade, operation, operand1, operand2 })[2];
+  const answer =
+    operation === 'addition' ? operand1 + operand2 : operand1 - operand2;
+  return total > 0 && Math.abs(total - answer) <= 10 ** (grade - 1) / 2;
+}
+
 /** 見本に添える、一の位からの考え方 */
 export function explainCareColumns(problem: CareProblem): string[] {
   const columns = getCareColumns(
@@ -153,7 +183,10 @@ export function explainCareColumns(problem: CareProblem): string[] {
     problem.operand2,
     problem.operation
   );
-  const steps: string[] = [];
+  const [a, b, total] = getCareEstimate(problem);
+  const steps: string[] = [
+    `だいたい（何${PLACE_NAMES[problem.grade - 1]}）${a}${problem.operation === 'addition' ? '＋' : '−'}${b}＝${total}。さいごに 答えと くらべよう`,
+  ];
   // 0からはもらえないので、0でない位までさかのぼる。
   if (
     problem.operation === 'subtraction' &&
@@ -179,11 +212,13 @@ export function explainCareColumns(problem: CareProblem): string[] {
       );
     }
     const reduced =
-      incoming && top > 0 ? `下に1わたして ${top}→${top - 1}。` : '';
+      incoming && top > 0
+        ? `${PLACE_NAMES[place - 1]}に1わたして ${top}→${top - 1}。`
+        : '';
     const borrowed = outgoing
       ? incoming && top === 0
-        ? '上から10もらい、下に1わたして 9。'
-        : `上から10もらって ${value}。`
+        ? `${PLACE_NAMES[place + 1]}のくらいから10もらい、${PLACE_NAMES[place - 1]}に1わたして 9。`
+        : `${PLACE_NAMES[place + 1]}のくらいから10もらって ${value}。`
       : '';
     return `${label}${reduced}${borrowed}${value}−${bottom}＝${digit}`;
   });
@@ -291,7 +326,13 @@ export function generateCareProblems(
         grade === 1
           ? grade1Operands(operation, difficulty)
           : writtenOperands(grade, operation, difficulty);
-    } while (used.has(operands.join()) && ++attempts < 30);
+    } while (
+      (used.has(operands.join()) ||
+        (grade > 1 &&
+          (step === 'example' || step === 'check') &&
+          !hasUsefulEstimate(grade, operation, ...operands))) &&
+      ++attempts < 100
+    );
     used.add(operands.join());
     const [operand1, operand2] = operands;
     const mistakes = getCareMistakes(grade, operand1, operand2, operation);

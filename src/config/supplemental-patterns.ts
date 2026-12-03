@@ -60,11 +60,15 @@ export const SUPPLEMENTAL_PATTERNS = {
     'ひき算',
     '402−178など、0をまたぐくり下がりのミスを防ぐ'
   ),
-  'care-add-grade4-jap': care(4, 'たし算', '続けてくり上がる計算のミスを防ぐ'),
+  'care-add-grade4-jap': care(
+    4,
+    'たし算',
+    '3年で学ぶ4桁の計算（4年は復習）。続けてくり上がる計算のミスを防ぐ'
+  ),
   'care-sub-grade4-jap': care(
     4,
     'ひき算',
-    '5003−1678など、0をまたぐくり下がりのミスを防ぐ'
+    '3年で学ぶ4桁の計算（4年は復習）。5003−1678など、0をまたぐくり下がりのミスを防ぐ'
   ),
   ...ENTRANCE_EXAM_PATTERNS,
   'number-rounding-jap': {

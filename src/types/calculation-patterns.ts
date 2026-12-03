@@ -290,6 +290,9 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
   ],
   3: [
     ...supplementalPatternsForGrade(3),
+    // 4桁の加減は3年の学習内容。4年生には復習として配当する。
+    'care-add-grade4-jap',
+    'care-sub-grade4-jap',
     ...englishUnitPatternsForGrade(3),
     'add-triple-digit',
     'sub-triple-digit',

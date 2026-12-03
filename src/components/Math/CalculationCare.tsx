@@ -5,6 +5,7 @@ import {
   explainCareColumns,
   firstWrongPlace,
   getCareColumns,
+  getCareEstimate,
 } from '../../lib/generators/calculation-care';
 import { BORDERS, COLORS, answerDisplayStyle } from '../../config/styles';
 
@@ -248,6 +249,122 @@ const TenCircles: React.FC<{ problem: CareProblem; example: boolean }> = ({
   );
 };
 
+/** 1を10こにくずす・10こを1にまとめる様子を、位ごとの○の数で示す。 */
+const PlaceValueDiagram: React.FC<{ problem: CareProblem }> = ({ problem }) => {
+  const add = problem.operation === 'addition';
+  const columns = getCareColumns(
+    problem.operand1,
+    problem.operand2,
+    problem.operation
+  );
+  const rows = add
+    ? [{ label: 'あわせると', count: (i: number): number => columns[i].value }]
+    : [
+        { label: 'はじめ', count: (i: number): number => columns[i].top },
+        {
+          label: 'くずすと',
+          count: (i: number): number => columns[i].value,
+        },
+      ];
+  const places = columns.map((_, i) => columns.length - 1 - i);
+  const circle = places.length === 4 ? 9 : 12;
+  return (
+    <div data-care-place-values style={{ marginTop: 4, fontSize: 11 }}>
+      <div style={{ lineHeight: 1.4 }}>
+        {add
+          ? '●が10こ あつまると、1つ左の くらいの 1こに なる（1くり上がる）'
+          : '1こを くずすと、1つ右の くらいの ●10こに なる'}
+        {!add &&
+          columns.some((column) => column.top === 0) &&
+          '。0の くらいは 10こ もらって 1こ わたすので 9こ'}
+      </div>
+      {rows.map(({ label, count }, row) => (
+        <div
+          key={label}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `58px repeat(${places.length}, ${circle * 10 + 50}px)`,
+            alignItems: 'center',
+            borderTop: BORDERS.gray,
+            minHeight: 20,
+          }}
+        >
+          <span>{label}</span>
+          {places.map((place) => {
+            const total = count(place);
+            const moved = row === rows.length - 1 && columns[place].outgoing;
+            return (
+              <div
+                key={place}
+                role="img"
+                aria-label={`${label} ${10 ** place}が${total}こ`}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  borderLeft: BORDERS.gray,
+                  padding: '1px 3px',
+                }}
+              >
+                <span style={{ width: 28, fontSize: 10 }}>{10 ** place}</span>
+                <span
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(10, ${circle}px)`,
+                    gap: 1,
+                  }}
+                >
+                  {Array.from({ length: total }, (_, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        width: circle,
+                        height: circle,
+                        boxSizing: 'border-box',
+                        border: '1px solid #333',
+                        borderRadius: '50%',
+                        background: moved && i < 10 ? '#777' : undefined,
+                      }}
+                    />
+                  ))}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const Estimate: React.FC<{ problem: CareProblem; showAnswer: boolean }> = ({
+  problem,
+  showAnswer,
+}) => {
+  const [a, b, total] = getCareEstimate(problem);
+  const value = (n: number): React.ReactElement => (
+    <span
+      style={{
+        display: 'inline-block',
+        width: 52,
+        height: 20,
+        lineHeight: '20px',
+        borderBottom: BORDERS.standard,
+        textAlign: 'center',
+        verticalAlign: 'bottom',
+        ...(showAnswer && answerDisplayStyle),
+      }}
+    >
+      {showAnswer ? n : ''}
+    </span>
+  );
+  return (
+    <div style={{ fontSize: 13, lineHeight: '22px', paddingBottom: 6 }}>
+      だいたい（何{PLACE_NAMES[problem.grade - 1]}）{value(a)}{' '}
+      {operatorOf(problem)} {value(b)} ＝ {value(total)}
+    </div>
+  );
+};
+
 const operatorOf = (problem: CareProblem): '+' | '−' =>
   problem.operation === 'addition' ? '+' : '−';
 
@@ -277,23 +394,28 @@ const CheckCalculation: React.FC<{
   problem: CareProblem;
   showAnswer: boolean;
 }> = ({ problem, showAnswer }) => {
-  const operator = problem.operation === 'addition' ? '−' : '+';
+  // たし算は順番を入れかえ、ひき算は答えにひいた数をたして確かめる。
+  const add = problem.operation === 'addition';
+  const top = add ? problem.operand2 : problem.answer;
+  const bottom = add ? problem.operand1 : problem.operand2;
+  const result = add ? problem.answer : problem.operand1;
   return (
     <div>
-      <div style={{ fontSize: 12, lineHeight: 1.5 }}>たしかめ</div>
+      <div style={{ fontSize: 12, lineHeight: 1.5, whiteSpace: 'nowrap' }}>
+        {add ? '入れかえて たしかめ' : 'たして たしかめ'}
+      </div>
       {problem.grade === 1 ? (
         <div style={{ fontSize: 22, lineHeight: '40px', whiteSpace: 'nowrap' }}>
-          <Blank value={problem.answer} shown={showAnswer} answer /> {operator}{' '}
-          {problem.operand2} ＝{' '}
-          <Blank value={problem.operand1} shown={showAnswer} answer />
+          <Blank value={top} shown={showAnswer} answer /> + {bottom} ＝{' '}
+          <Blank value={result} shown={showAnswer} answer />
         </div>
       ) : (
         <WrittenCalculation
           digits={problem.grade}
-          operator={operator}
-          top={showAnswer ? problem.answer : undefined}
-          bottom={problem.operand2}
-          result={showAnswer ? problem.operand1 : undefined}
+          operator="+"
+          top={showAnswer ? top : undefined}
+          bottom={bottom}
+          result={showAnswer ? result : undefined}
           answerTop={showAnswer}
           answerResult={showAnswer}
         />
@@ -310,7 +432,15 @@ export const CareItem: React.FC<{
   const { step, grade, operand1, operand2, answer, shownMistake } = problem;
   const example = step === 'example';
   const label = (
-    <div style={{ fontSize: 12, lineHeight: 1.5, color: COLORS.textGray }}>
+    <div
+      style={{
+        fontSize: 12,
+        lineHeight: 1.5,
+        color: COLORS.textGray,
+        // 筆算はメモ行の左端が空くので、番号をそこに重ねて高さを節約する。
+        ...(grade > 1 && step !== 'correct' && { position: 'absolute' }),
+      }}
+    >
       ({number})
     </div>
   );
@@ -417,12 +547,13 @@ export const CareItem: React.FC<{
             style={{ margin: 0, padding: 0, listStyle: 'none', flex: 1 }}
           >
             {explainCareColumns(problem).map((text) => (
-              <li key={text} style={{ fontSize: 13, lineHeight: 1.8 }}>
+              <li key={text} style={{ fontSize: 13, lineHeight: 1.5 }}>
                 {text}
               </li>
             ))}
           </ol>
         </div>
+        <PlaceValueDiagram problem={problem} />
       </div>
     );
   }
@@ -452,7 +583,7 @@ const SECTIONS: { step: CareStep; title: (p: CareProblem) => string }[] = [
   {
     step: 'check',
     title: (p) =>
-      `${p.operation === 'addition' ? 'くり上がり' : 'くり下がり'}が あるか みわけて、たしかめよう`,
+      `${p.operation === 'addition' ? 'くり上がり' : 'くり下がり'}が あるか みわけて、たしかめよう${p.grade > 1 ? '（先に だいたいの答えを 考える）' : ''}`,
   },
 ];
 
@@ -502,10 +633,20 @@ export const CalculationCareSheet: React.FC<{
                 data-problem-number={number}
                 style={
                   step === 'check'
-                    ? { display: 'flex', gap: 20, alignItems: 'flex-end' }
+                    ? {
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        columnGap: 20,
+                        alignItems: 'flex-end',
+                      }
                     : undefined
                 }
               >
+                {step === 'check' && problem.grade > 1 && (
+                  <div style={{ width: '100%' }}>
+                    <Estimate problem={problem} showAnswer={showAnswers} />
+                  </div>
+                )}
                 <CareItem
                   problem={problem}
                   number={number}
