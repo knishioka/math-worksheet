@@ -314,6 +314,30 @@ export interface FactorCheckProblem {
     | 'nines';
 }
 
+/** 解き方を選ぶ用紙で、いちばん楽な解き方 */
+export type StrategyWay =
+  | 'round-add'
+  | 'round-sub'
+  | 'count-up'
+  | 'half'
+  | 'quarter'
+  | 'near-hundred'
+  | 'written';
+
+/** 筆算とくふうから、楽な解き方を選ぶ用紙 */
+export interface StrategyProblem {
+  id: string;
+  type: 'care';
+  grade: Grade;
+  step: CareStep;
+  strategy: 'add-sub' | 'mult';
+  operation: 'addition' | 'subtraction' | 'multiplication';
+  operand1: number;
+  operand2: number;
+  answer: number;
+  way: StrategyWay;
+}
+
 export type Problem =
   | BasicProblem
   | FractionProblem
@@ -326,7 +350,8 @@ export type Problem =
   | SingaporeProblem
   | NumberTracingProblem
   | CareProblem
-  | FactorCheckProblem;
+  | FactorCheckProblem
+  | StrategyProblem;
 
 export interface WorksheetSettings {
   grade: Grade;

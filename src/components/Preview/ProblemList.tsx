@@ -39,11 +39,13 @@ import {
   FactorCheckingSheet,
 } from '../Math/FactorChecking';
 import { CalculationCareSheet, CareItem } from '../Math/CalculationCare';
+import { StrategyItem, StrategySheet } from '../Math/StrategyChoice';
 import { NumberTracingRow } from '../Math/NumberTracingRow';
 import type {
   CareProblem,
   FactorCheckProblem,
   NumberTracingProblem,
+  StrategyProblem,
 } from '../../types';
 import { getPrintTemplate } from '../../config/print-templates';
 import {
@@ -284,12 +286,17 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
 
           {effectiveProblemType === 'number-tracing' ? (
             <NumberTracingGrid problems={problems} />
+          ) : problems[0] && isStrategy(problems[0]) ? (
+            <StrategySheet
+              problems={problems.filter(isStrategy)}
+              showAnswers={showAnswers}
+            />
           ) : problems[0]?.type === 'care' && 'remainder' in problems[0] ? (
             <FactorCheckingSheet
               problems={problems.filter(isFactorCheck)}
               showAnswers={showAnswers}
             />
-          ) : problems[0]?.type === 'care' && problems[0].checking ? (
+          ) : problems[0] && isCare(problems[0]) && problems[0].checking ? (
             <AnswerCheckingSheet
               problems={problems.filter(isCare)}
               showAnswers={showAnswers}
@@ -535,8 +542,10 @@ interface ProblemItemProps {
 
 const isFactorCheck = (problem: Problem): problem is FactorCheckProblem =>
   problem.type === 'care' && 'remainder' in problem;
+const isStrategy = (problem: Problem): problem is StrategyProblem =>
+  problem.type === 'care' && 'way' in problem;
 const isCare = (problem: Problem): problem is CareProblem =>
-  problem.type === 'care' && !('remainder' in problem);
+  problem.type === 'care' && !('remainder' in problem) && !('way' in problem);
 
 export function ProblemItem({
   problem,
@@ -551,6 +560,11 @@ export function ProblemItem({
     division: '÷',
   }[problem.operation];
 
+  if (isStrategy(problem)) {
+    return (
+      <StrategyItem problem={problem} number={number} showAnswer={showAnswer} />
+    );
+  }
   if (isFactorCheck(problem)) {
     return (
       <FactorCheckingItem
