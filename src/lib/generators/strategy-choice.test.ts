@@ -45,7 +45,11 @@ describe('解き方を選ぶ用紙', () => {
               : a * b;
         expect(p.answer).toBe(answer);
         expect(p.answer).toBeGreaterThan(0);
-        if (kind === 'add-sub') expect(p.answer).toBeLessThanOrEqual(999);
+        // 3桁の計算の用紙なので、答えも3桁にする。
+        if (kind === 'add-sub') {
+          expect(p.answer, `${a},${b}`).toBeGreaterThanOrEqual(100);
+          expect(p.answer).toBeLessThanOrEqual(999);
+        }
       }
     }
   });
