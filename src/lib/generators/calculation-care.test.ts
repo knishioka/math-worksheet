@@ -149,7 +149,9 @@ describe('計算ミス対策', () => {
         layoutColumns: 2,
       });
       for (const p of sheet.problems)
-        expect(p.type === 'care' && String(p.operand1)).toHaveLength(4);
+        expect(
+          p.type === 'care' && 'operand1' in p && String(p.operand1)
+        ).toHaveLength(4);
     }
   });
 

@@ -13,6 +13,7 @@ import { generateEntranceExamProblems } from '../entrance-exam';
 import { generateCheckingProblems } from '../answer-checking';
 import { generateFactorCheckProblems } from '../factor-checking';
 import { generateStrategyProblems } from '../strategy-choice';
+import { generateDecFracProblems } from '../care-decimal-fraction';
 import { generateCareProblems } from '../calculation-care';
 import { SUPPLEMENTAL_PATTERNS } from '../../../config/supplemental-patterns';
 import { generateTo100Problems } from './grade1-to-100';
@@ -109,6 +110,14 @@ export function generateSupplementalProblems(
       return generateStrategyProblems('add-sub', count);
     case 'strategy-mult-grade4-jap':
       return generateStrategyProblems('mult', count);
+    case 'care-dec-mult-grade5-jap':
+      return generateDecFracProblems('dec-mult', count);
+    case 'care-dec-div-grade5-jap':
+      return generateDecFracProblems('dec-div', count);
+    case 'care-frac-add-sub-grade5-jap':
+      return generateDecFracProblems('frac-add-sub', count);
+    case 'care-frac-mult-div-grade6-jap':
+      return generateDecFracProblems('frac-mult-div', count);
   }
   if (SUPPLEMENTAL_PATTERNS[pattern].type === 'care')
     return generateCareProblems(
