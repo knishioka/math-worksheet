@@ -135,13 +135,19 @@ function trickLines(p: StrategyProblem): Part[][] {
       ];
     case 'near-hundred': {
       const gap = key - 100;
+      const sign = gap < 0 ? '−' : '＋';
+      // 99・101 は、もう一方の数をそのままひく・たすだけなので、1×33 の式を書かない。
+      if (Math.abs(gap) === 1)
+        return [
+          [text(`100 × ${other} ＝ `), fill(100 * other)],
+          [text(`${key}は 100より 1 ${gap < 0 ? '小さい' : '大きい'}`)],
+          [text(`${100 * other} ${sign} ${other} ＝ `), fill(p.answer)],
+        ];
       return [
         [text(`100 × ${other} ＝ `), fill(100 * other)],
         [text(`${Math.abs(gap)} × ${other} ＝ `), fill(Math.abs(gap) * other)],
         [
-          text(
-            `${100 * other} ${gap < 0 ? '−' : '＋'} ${Math.abs(gap) * other} ＝ `
-          ),
+          text(`${100 * other} ${sign} ${Math.abs(gap) * other} ＝ `),
           fill(p.answer),
         ],
       ];

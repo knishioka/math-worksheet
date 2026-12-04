@@ -115,4 +115,33 @@ describe('解き方を選ぶ用紙', () => {
       ])
     ).toEqual([[25, 36, 900]]);
   });
+
+  it('くふうなしでも楽な問題を出さない（筆算は2回、くふうは1回以上くり上がる）', () => {
+    // 生成処理を使わず、位ごとの数字から数える。
+    const regroupings = ({
+      operation,
+      operand1,
+      operand2,
+    }: StrategyProblem): number => {
+      const [a, b] = [operand1, operand2].map((n) =>
+        String(n).padStart(4, '0').split('').reverse().map(Number)
+      );
+      let count = 0;
+      let carry = 0;
+      for (let i = 0; i < 4; i++) {
+        carry =
+          operation === 'addition'
+            ? Number(a[i] + b[i] + carry > 9)
+            : Number(a[i] - carry < b[i]);
+        count += carry;
+      }
+      return count;
+    };
+    for (let i = 0; i < 2000; i++)
+      for (const p of generateStrategyProblems('add-sub', 10))
+        expect(
+          regroupings(p),
+          `${p.operand1},${p.operand2}`
+        ).toBeGreaterThanOrEqual(p.way === 'written' ? 2 : 1);
+  });
 });
