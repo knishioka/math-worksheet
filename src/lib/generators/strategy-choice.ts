@@ -57,8 +57,9 @@ function written(kind: Kind): [Pair, Operation] {
     const a = plain(1, 7);
     return [[a, plain(1, 8 - Math.floor(a / 100))], 'addition'];
   }
+  // 百の位を2以上あけて、くり下がりが続いても答えを3桁にする（312−227＝85 を出さない）。
   const a = plain(3, 9);
-  return [[a, plain(1, Math.floor(a / 100) - 1)], 'subtraction'];
+  return [[a, plain(1, Math.floor(a / 100) - 2)], 'subtraction'];
 }
 
 function operandsFor(way: StrategyWay, kind: Kind): [Pair, Operation] {
