@@ -314,6 +314,42 @@ export interface FactorCheckProblem {
     | 'nines';
 }
 
+/** 小数・分数のミス対策で扱う単元 */
+export type DecFracTopic =
+  | 'dec-mult'
+  | 'dec-div'
+  | 'frac-add-sub'
+  | 'frac-mult-div';
+
+/** 分数。whole があれば帯分数 */
+export interface Fraction {
+  n: number;
+  d: number;
+  whole?: number;
+}
+
+/** 小数は表記どおりの文字列（"3.12"）、分数は Fraction */
+export type DecFracAnswer = string | Fraction;
+
+/** 5・6年の小数・分数のミス対策 */
+export interface DecFracProblem {
+  id: string;
+  type: 'care';
+  grade: Grade;
+  step: CareStep;
+  topic: DecFracTopic;
+  operation: 'addition' | 'subtraction' | 'multiplication' | 'division';
+  /** 出題の種類（0を書き足す、あまりを出す など） */
+  variant: string;
+  left: DecFracAnswer;
+  right: DecFracAnswer;
+  answer: DecFracAnswer;
+  /** 小数のわり算で、商を整数で止めたときのあまり */
+  remainder?: string;
+  /** まちがい直しで示す誤答 */
+  shownMistake?: { answer: DecFracAnswer; remainder?: string; reason: string };
+}
+
 /** 解き方を選ぶ用紙で、いちばん楽な解き方 */
 export type StrategyWay =
   | 'round-add'
@@ -351,7 +387,8 @@ export type Problem =
   | NumberTracingProblem
   | CareProblem
   | FactorCheckProblem
-  | StrategyProblem;
+  | StrategyProblem
+  | DecFracProblem;
 
 export interface WorksheetSettings {
   grade: Grade;

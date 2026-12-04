@@ -9,6 +9,8 @@ import { CalculationCareSheet } from './CalculationCare';
 import { FactorCheckingSheet } from './FactorChecking';
 import { generateStrategyProblems } from '../../lib/generators/strategy-choice';
 import { StrategySheet } from './StrategyChoice';
+import { generateDecFracProblems } from '../../lib/generators/care-decimal-fraction';
+import { DecFracCareSheet } from './DecFracCare';
 
 /** 生成処理を使わず、×÷を先に計算して左辺を求める。 */
 function evaluate(expression: string): number {
@@ -40,14 +42,18 @@ function equations(html: string): Equation[] {
     .replace(/<[^>]*>/g, '|')
     .replace(/\s/g, '')
     .replace(/＋/g, '+');
-  return [...text.matchAll(/(\d+(?:[+−×÷]\d+)+)＝(\d+)(?:あまり(\d+))?/g)].map(
-    ([all, left, right, remainder]) => ({
-      text: all,
-      left,
-      right: Number(right),
-      remainder: Number(remainder ?? 0),
-    })
+  // 小数（0.8×27+0.1＝21.7）も読む。
+  const num = String.raw`\d+(?:\.\d+)?`;
+  const pattern = new RegExp(
+    `(${num}(?:[+−×÷]${num})+)＝(${num})(?:あまり(${num}))?`,
+    'g'
   );
+  return [...text.matchAll(pattern)].map(([all, left, right, remainder]) => ({
+    text: all,
+    left,
+    right: Number(right),
+    remainder: Number(remainder ?? 0),
+  }));
 }
 
 const care = (problems: CareProblem[]): string =>
@@ -117,6 +123,32 @@ for (const kind of ['add-sub', 'mult'] as const)
       wrong: [],
     }),
   ]);
+const SIGN = {
+  addition: '+',
+  subtraction: '−',
+  multiplication: '×',
+  division: '÷',
+} as const;
+for (const topic of ['dec-mult', 'dec-div'] as const)
+  SHEETS.push([
+    `小数のミス対策 ${topic}`,
+    (): Sheet => {
+      const problems = generateDecFracProblems(topic, 10);
+      return {
+        html: renderToStaticMarkup(
+          <DecFracCareSheet problems={problems} showAnswers />
+        ),
+        // まちがい直しに示す誤答の式
+        wrong: problems.flatMap(({ shownMistake: m, ...p }) =>
+          m
+            ? [
+                `${p.left}${SIGN[p.operation]}${p.right}＝${m.answer}${m.remainder === undefined ? '' : `あまり${m.remainder}`}`,
+              ]
+            : []
+        ),
+      };
+    },
+  ]);
 
 describe('解答用紙に印刷される式', () => {
   it('×÷を先に計算する', () => {
@@ -134,8 +166,8 @@ describe('解答用紙に印刷される式', () => {
         if (remainder) {
           const [dividend, divisor] = left.split('÷').map(Number);
           expect(remainder, text).toBeLessThan(divisor);
-          expect(divisor * right + remainder, text).toBe(dividend);
-        } else expect(evaluate(left), `${name}: ${text}`).toBe(right);
+          expect(divisor * right + remainder, text).toBeCloseTo(dividend, 9);
+        } else expect(evaluate(left), `${name}: ${text}`).toBeCloseTo(right, 9);
         count++;
       }
     }

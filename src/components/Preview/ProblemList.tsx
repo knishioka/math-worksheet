@@ -40,9 +40,11 @@ import {
 } from '../Math/FactorChecking';
 import { CalculationCareSheet, CareItem } from '../Math/CalculationCare';
 import { StrategyItem, StrategySheet } from '../Math/StrategyChoice';
+import { DecFracCareSheet, DecFracItem } from '../Math/DecFracCare';
 import { NumberTracingRow } from '../Math/NumberTracingRow';
 import type {
   CareProblem,
+  DecFracProblem,
   FactorCheckProblem,
   NumberTracingProblem,
   StrategyProblem,
@@ -286,6 +288,11 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
 
           {effectiveProblemType === 'number-tracing' ? (
             <NumberTracingGrid problems={problems} />
+          ) : problems[0] && isDecFrac(problems[0]) ? (
+            <DecFracCareSheet
+              problems={problems.filter(isDecFrac)}
+              showAnswers={showAnswers}
+            />
           ) : problems[0] && isStrategy(problems[0]) ? (
             <StrategySheet
               problems={problems.filter(isStrategy)}
@@ -540,12 +547,17 @@ interface ProblemItemProps {
   showEquationLine?: boolean;
 }
 
+const isDecFrac = (problem: Problem): problem is DecFracProblem =>
+  problem.type === 'care' && 'topic' in problem;
 const isFactorCheck = (problem: Problem): problem is FactorCheckProblem =>
-  problem.type === 'care' && 'remainder' in problem;
+  problem.type === 'care' && 'checking' in problem && 'remainder' in problem;
 const isStrategy = (problem: Problem): problem is StrategyProblem =>
   problem.type === 'care' && 'way' in problem;
 const isCare = (problem: Problem): problem is CareProblem =>
-  problem.type === 'care' && !('remainder' in problem) && !('way' in problem);
+  problem.type === 'care' &&
+  !('remainder' in problem) &&
+  !('way' in problem) &&
+  !('topic' in problem);
 
 export function ProblemItem({
   problem,
@@ -560,6 +572,11 @@ export function ProblemItem({
     division: '÷',
   }[problem.operation];
 
+  if (isDecFrac(problem)) {
+    return (
+      <DecFracItem problem={problem} number={number} showAnswer={showAnswer} />
+    );
+  }
   if (isStrategy(problem)) {
     return (
       <StrategyItem problem={problem} number={number} showAnswer={showAnswer} />

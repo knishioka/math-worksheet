@@ -117,6 +117,42 @@ export const SUPPLEMENTAL_PATTERNS = {
     'だいたい・あまりの大きさ・「わる数×商＋あまり」で、3桁÷1桁のまちがいを見つける',
     'わり算'
   ),
+  'care-dec-mult-grade5-jap': {
+    label: '小数のかけ算・ミス対策',
+    description:
+      '2.4×1.3、0.3×0.2、2.5×1.4など。小数点の位置、0の書き足し、0を消す順番のミスを防ぐ。見本→穴うめ→まちがい直し→自力の順に進む。',
+    grade: 5,
+    type: 'care',
+    category: 'care',
+    difficulty: 2,
+  },
+  'care-dec-div-grade5-jap': {
+    label: '小数のわり算・ミス対策',
+    description:
+      '8.4÷1.2、9.12÷2.4、7.3÷0.4（あまり）など。小数点の移し忘れ、商とあまりの小数点のミスを防ぐ。見本→穴うめ→まちがい直し→自力の順に進む。',
+    grade: 5,
+    type: 'care',
+    category: 'care',
+    difficulty: 2,
+  },
+  'care-frac-add-sub-grade5-jap': {
+    label: '分数の＋−・ミス対策',
+    description:
+      '分母のちがう分数。分母どうしをたす、通分で分子にかけ忘れる、約分忘れのミスを防ぐ。見本→穴うめ→まちがい直し→自力の順に進む。',
+    grade: 5,
+    type: 'care',
+    category: 'care',
+    difficulty: 2,
+  },
+  'care-frac-mult-div-grade6-jap': {
+    label: '分数の×÷・ミス対策',
+    description:
+      '逆数にし忘れる、わられる数を逆数にする、帯分数のままかける、約分忘れのミスを防ぐ。見本→穴うめ→まちがい直し→自力の順に進む。',
+    grade: 6,
+    type: 'care',
+    category: 'care',
+    difficulty: 2,
+  },
   'strategy-add-sub-grade3-jap': {
     label: '解き方を選ぶ・＋−',
     description:

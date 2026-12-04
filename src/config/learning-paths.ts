@@ -397,7 +397,12 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       title: '小数の乗除',
       goal: '小数をかける・小数で割る計算を身につけよう。',
       check: '1より小さい数で割ったとき、答えはどうなる？',
-      patterns: ['mult-dec-dec', 'div-dec-dec'],
+      patterns: [
+        'mult-dec-dec',
+        'care-dec-mult-grade5-jap',
+        'div-dec-dec',
+        'care-dec-div-grade5-jap',
+      ],
     },
     {
       title: '通分と約分',
@@ -410,6 +415,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'frac-different-add',
         'frac-different-sub',
         'frac-different-denom',
+        'care-frac-add-sub-grade5-jap',
       ],
     },
     {
@@ -430,7 +436,13 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       title: '分数の乗除',
       goal: '分数のかけ算・わり算の意味を確かめよう。',
       check: '途中で約分できるか、答えが適切な大きさか確かめよう。',
-      patterns: ['frac-mult-int', 'frac-div-int', 'frac-mult', 'frac-div'],
+      patterns: [
+        'frac-mult-int',
+        'frac-div-int',
+        'frac-mult',
+        'frac-div',
+        'care-frac-mult-div-grade6-jap',
+      ],
     },
     {
       title: '関係と図形',
