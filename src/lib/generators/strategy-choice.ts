@@ -100,6 +100,39 @@ function operandsFor(way: StrategyWay, kind: Kind): [Pair, Operation] {
   }
 }
 
+/** 筆算で、くり上がり・くり下がりが起こる位の数 */
+export function carryCount(operation: Operation, [a, b]: Pair): number {
+  let count = 0;
+  let carry = 0;
+  for (; a > 0 || b > 0; a = Math.floor(a / 10), b = Math.floor(b / 10)) {
+    const [x, y] = [a % 10, b % 10];
+    carry =
+      operation === 'addition'
+        ? x + y + carry >= 10
+          ? 1
+          : 0
+        : x - carry < y
+          ? 1
+          : 0;
+    count += carry;
+  }
+  return count;
+}
+
+/**
+ * くふうを使わなくても楽に解ける問題を出さない。
+ * 筆算の問題はくり上がり・くり下がりを2回、くふうの問題は1回以上にする。
+ */
+function operandsWithCarries(way: StrategyWay, kind: Kind): [Pair, Operation] {
+  let result = operandsFor(way, kind);
+  const enough = ([pair, operation]: [Pair, Operation]): boolean =>
+    operation === 'multiplication' ||
+    carryCount(operation, pair) >= (way === 'written' ? 2 : 1);
+  for (let i = 0; !enough(result) && i < 200; i++)
+    result = operandsFor(way, kind);
+  return result;
+}
+
 function solve(operation: Operation, [a, b]: Pair): number {
   if (operation === 'addition') return a + b;
   if (operation === 'subtraction') return a - b;
@@ -115,9 +148,9 @@ function buildSheet(kind: Kind): StrategyProblem[] {
     way: StrategyWay,
     fixed?: [Pair, Operation]
   ): StrategyProblem => {
-    let [pair, operation] = fixed ?? operandsFor(way, kind);
+    let [pair, operation] = fixed ?? operandsWithCarries(way, kind);
     for (let i = 0; !fixed && used.has(pair.join()) && i < 30; i++)
-      [pair, operation] = operandsFor(way, kind);
+      [pair, operation] = operandsWithCarries(way, kind);
     used.add(pair.join());
     return {
       id: generateId(),
