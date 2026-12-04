@@ -7,6 +7,8 @@ import { generateFactorCheckProblems } from '../../lib/generators/factor-checkin
 import { AnswerCheckingSheet } from './AnswerChecking';
 import { CalculationCareSheet } from './CalculationCare';
 import { FactorCheckingSheet } from './FactorChecking';
+import { generateStrategyProblems } from '../../lib/generators/strategy-choice';
+import { StrategySheet } from './StrategyChoice';
 
 /** 生成処理を使わず、×÷を先に計算して左辺を求める。 */
 function evaluate(expression: string): number {
@@ -99,6 +101,19 @@ for (const kind of ['mult', 'mult-nines', 'div'] as const)
     `検算 ${kind}`,
     (): Sheet => ({
       html: factor(generateFactorCheckProblems(kind, 10)),
+      wrong: [],
+    }),
+  ]);
+for (const kind of ['add-sub', 'mult'] as const)
+  SHEETS.push([
+    `解き方を選ぶ ${kind}`,
+    (): Sheet => ({
+      html: renderToStaticMarkup(
+        <StrategySheet
+          problems={generateStrategyProblems(kind, 10)}
+          showAnswers
+        />
+      ),
       wrong: [],
     }),
   ]);

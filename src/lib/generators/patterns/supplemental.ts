@@ -12,6 +12,7 @@ import { isEntranceExamPattern } from '../../../config/entrance-exam-patterns';
 import { generateEntranceExamProblems } from '../entrance-exam';
 import { generateCheckingProblems } from '../answer-checking';
 import { generateFactorCheckProblems } from '../factor-checking';
+import { generateStrategyProblems } from '../strategy-choice';
 import { generateCareProblems } from '../calculation-care';
 import { SUPPLEMENTAL_PATTERNS } from '../../../config/supplemental-patterns';
 import { generateTo100Problems } from './grade1-to-100';
@@ -104,6 +105,10 @@ export function generateSupplementalProblems(
       return generateFactorCheckProblems('mult-nines', count);
     case 'checking-div-grade4-jap':
       return generateFactorCheckProblems('div', count);
+    case 'strategy-add-sub-grade3-jap':
+      return generateStrategyProblems('add-sub', count);
+    case 'strategy-mult-grade4-jap':
+      return generateStrategyProblems('mult', count);
   }
   if (SUPPLEMENTAL_PATTERNS[pattern].type === 'care')
     return generateCareProblems(

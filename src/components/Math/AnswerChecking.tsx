@@ -466,11 +466,14 @@ export const CheckingItem: React.FC<ItemProps & { number: number }> = ({
 /** 見本→方法を1つずつ→○✕の見分け→自力の順に並べる、A4固定レイアウト */
 export function CheckingLayout<T extends { id: string; step: CareStep }>({
   problems,
-  kind,
+  kind = 'basic',
+  titles,
   renderItem,
 }: {
   problems: T[];
-  kind: NonNullable<CareProblem['checking']>;
+  kind?: NonNullable<CareProblem['checking']>;
+  /** 検算以外の用紙で、段ごとの見出しを差しかえる */
+  titles?: Partial<Record<CareStep, string>>;
   renderItem: (problem: T, number: number) => React.ReactNode;
 }): React.ReactElement {
   return (
@@ -500,7 +503,7 @@ export function CheckingLayout<T extends { id: string; step: CareStep }>({
             }
           >
             <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 2px' }}>
-              {index + 1}. {title[kind]}
+              {index + 1}. {titles?.[step] ?? title[kind]}
             </h3>
             <div
               style={{

@@ -117,6 +117,24 @@ export const SUPPLEMENTAL_PATTERNS = {
     'だいたい・あまりの大きさ・「わる数×商＋あまり」で、3桁÷1桁のまちがいを見つける',
     'わり算'
   ),
+  'strategy-add-sub-grade3-jap': {
+    label: '解き方を選ぶ・＋−',
+    description:
+      '298＋147、500−178など。筆算とくふうをくらべ、切りのいい数を使う解き方と、筆算が楽な問題を見分ける。見本→くふう→選ぶ→自力の順に進む。',
+    grade: 3,
+    type: 'care',
+    category: 'care',
+    difficulty: 3,
+  },
+  'strategy-mult-grade4-jap': {
+    label: '解き方を選ぶ・×',
+    description:
+      '25×36、99×14など。×5・×25・100に近い数のくふうと、筆算が楽な2桁×2桁を見分ける。見本→くふう→選ぶ→自力の順に進む。',
+    grade: 4,
+    type: 'care',
+    category: 'care',
+    difficulty: 3,
+  },
   ...ENTRANCE_EXAM_PATTERNS,
   'number-rounding-jap': {
     label: 'がい数（四捨五入）',
