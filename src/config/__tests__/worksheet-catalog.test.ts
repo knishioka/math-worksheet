@@ -19,6 +19,24 @@ import {
 const catalog = buildWorksheetCatalog();
 
 describe('全学年の教材一覧', () => {
+  it('2けたでわるわり算の筆算を4年生の筆算教材として掲載する', () => {
+    const rows = filterWorksheetCatalog(catalog, {
+      ...EMPTY_FILTERS,
+      grade: 4,
+      category: 'hissan',
+      query: '2けたでわるわり算の筆算',
+    });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].versions).toMatchObject([
+      {
+        pattern: 'hissan-div-two-digit',
+        title: '2けたでわるわり算の筆算',
+        grades: [4],
+      },
+    ]);
+  });
+
   it('複合問題を各単元から同じ教材として探せ、学校算数と受験算数を横断できる', () => {
     const base = {
       ...EMPTY_FILTERS,

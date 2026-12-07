@@ -75,7 +75,10 @@ export function isHissanProblem(
 export function isDivisionHissanProblem(
   calculationPattern?: CalculationPattern
 ): boolean {
-  return calculationPattern === 'hissan-div-basic';
+  return (
+    calculationPattern === 'hissan-div-basic' ||
+    calculationPattern === 'hissan-div-two-digit'
+  );
 }
 
 /** 問題数・列数を変えられない、1枚10問の固定レイアウトの問題数 */

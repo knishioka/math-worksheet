@@ -354,6 +354,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'hissan-mult-advanced',
         'div-with-remainder',
         'hissan-div-basic',
+        'hissan-div-two-digit',
       ],
     },
     {
