@@ -132,6 +132,7 @@ import {
   generateHissanMultBasic,
   generateHissanMultAdvanced,
   generateHissanDivBasic,
+  generateHissanDivTwoDigit,
 } from './hissan';
 
 import {
@@ -286,6 +287,8 @@ export function generatePatternProblems(
       return generateHissanMultAdvanced(settings, count);
     case 'hissan-div-basic':
       return generateHissanDivBasic(settings, count);
+    case 'hissan-div-two-digit':
+      return generateHissanDivTwoDigit(count);
 
     // 5年生のパターン
     case 'mult-dec-dec':

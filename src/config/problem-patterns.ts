@@ -136,6 +136,7 @@ export const HISSAN_PATTERNS: readonly CalculationPattern[] = [
   'hissan-mult-basic', // 2桁×1桁のかけ算の筆算
   'hissan-mult-advanced', // 3桁×2桁のかけ算の筆算
   'hissan-div-basic', // わり算の筆算
+  'hissan-div-two-digit', // 2けたでわるわり算の筆算
 ] as const;
 
 /**

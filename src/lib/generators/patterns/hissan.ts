@@ -147,3 +147,28 @@ export function generateHissanDivBasic(
   }
   return problems;
 }
+
+/**
+ * 2けたでわるわり算の筆算
+ */
+export function generateHissanDivTwoDigit(count: number): HissanProblem[] {
+  // 半数を余りありにして、出題順はランダムにする。
+  let remainingWithRemainder = Math.floor((count + randomInt(0, 1)) / 2);
+  return Array.from({ length: count }, (_, index): HissanProblem => {
+    const divisor = randomInt(10, 99);
+    const quotient = randomInt(1, 99);
+    const hasRemainder = randomInt(1, count - index) <= remainingWithRemainder;
+    const remainder = hasRemainder ? randomInt(1, divisor - 1) : 0;
+    if (hasRemainder) remainingWithRemainder--;
+
+    return {
+      id: generateId(),
+      type: 'hissan',
+      operation: 'division',
+      operand1: divisor * quotient + remainder,
+      operand2: divisor,
+      answer: quotient,
+      remainder,
+    };
+  });
+}

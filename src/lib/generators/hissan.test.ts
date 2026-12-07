@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { generateHissanProblem } from './hissan';
+import { generatePatternProblems } from './patterns';
 
 describe('generateHissanProblem', () => {
   describe('2桁×1桁のかけ算', () => {
@@ -70,5 +71,41 @@ describe('generateHissanProblem', () => {
         );
       }
     });
+  });
+});
+
+describe('2けたでわるわり算の筆算', () => {
+  it('1000問で桁数、商と余りの関係、余りありの出題数を満たす', () => {
+    const problems = generatePatternProblems(
+      {
+        grade: 4,
+        problemType: 'basic',
+        operation: 'division',
+        calculationPattern: 'hissan-div-two-digit',
+        layoutColumns: 3,
+        problemCount: 12,
+      },
+      1000
+    );
+
+    expect(problems).toHaveLength(1000);
+    let withRemainder = 0;
+    for (const problem of problems) {
+      if (problem.type !== 'hissan') throw new Error('筆算問題ではありません');
+      const { operand1, operand2, answer, remainder } = problem;
+      expect(problem.operation).toBe('division');
+      expect(operand1).toBeGreaterThanOrEqual(10);
+      expect(operand1).toBeLessThanOrEqual(9999);
+      expect(operand2).toBeGreaterThanOrEqual(10);
+      expect(operand2).toBeLessThanOrEqual(99);
+      expect(answer).toBeGreaterThanOrEqual(1);
+      expect(answer).toBeLessThanOrEqual(99);
+      if (remainder === undefined) throw new Error('余りが設定されていません');
+      expect(remainder).toBeGreaterThanOrEqual(0);
+      expect(remainder).toBeLessThan(operand2);
+      expect(operand1).toBe(operand2 * answer + remainder);
+      if (remainder > 0) withRemainder++;
+    }
+    expect(withRemainder).toBe(500);
   });
 });

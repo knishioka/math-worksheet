@@ -8,6 +8,7 @@ import {
 import { generateEntranceExamProblems } from '../../../lib/generators/entrance-exam';
 import type {
   BasicProblem,
+  HissanProblem,
   WorksheetSettings,
   WordProblem,
 } from '../../../types';
@@ -91,6 +92,43 @@ describe('新しい学習内容の印刷', () => {
     expect(screen.getByRole('img')).toBeInTheDocument();
     expect(screen.getByText('答え: 12cm²')).toBeInTheDocument();
   });
+
+  it.each([1, 2, 3] as const)(
+    '2けたでわる筆算の%d列印刷で、解答用紙だけに「あまり」を表示する',
+    (layoutColumns) => {
+      const problem: HissanProblem = {
+        id: 'two-digit-divisor',
+        type: 'hissan',
+        operation: 'division',
+        operand1: 9899,
+        operand2: 99,
+        answer: 99,
+        remainder: 98,
+      };
+      const props = {
+        problems: [problem],
+        settings: {
+          ...settings,
+          calculationPattern: 'hissan-div-two-digit' as const,
+          layoutColumns,
+        },
+        layoutColumns,
+        printMode: true,
+      };
+      const view = render(<ProblemList {...props} />);
+      const grid = view.container.querySelector('[data-problem-grid]');
+      expect(grid).toHaveStyle({
+        gridTemplateColumns: `repeat(${layoutColumns}, minmax(0, 1fr))`,
+        columnGap: '40px',
+      });
+      expect(screen.getByText('99')).toBeInTheDocument();
+      expect(grid?.querySelector('svg')).toBeInTheDocument();
+      expect(screen.queryByText(/あまり 98/)).not.toBeInTheDocument();
+
+      view.rerender(<ProblemList {...props} showAnswers />);
+      expect(screen.getByText('あまり 98')).toBeInTheDocument();
+    }
+  );
 
   it('あまりの解答欄があり、解答表示時のみ値が見える', () => {
     const problem: BasicProblem = {

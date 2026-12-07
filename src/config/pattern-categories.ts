@@ -240,6 +240,7 @@ const BASE_DIFFICULTY: Partial<Record<CalculationPattern, DifficultyLevel>> = {
   'hissan-mult-basic': 2,
   'hissan-mult-advanced': 3,
   'hissan-div-basic': 3,
+  'hissan-div-two-digit': 3,
 
   // === 分数・小数 (fraction) ===
   'add-dec-simple': 1,

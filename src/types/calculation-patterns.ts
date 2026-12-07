@@ -82,6 +82,7 @@ export type CalculationPattern =
   | 'decimal-to-frac' // 小数から分数への変換
   | 'hissan-mult-advanced' // 3桁×2桁のかけ算の筆算
   | 'hissan-div-basic' // わり算の筆算
+  | 'hissan-div-two-digit' // 2けたでわるわり算の筆算
 
   // 5年生のパターン
   | 'mult-dec-dec' // 小数×小数
@@ -388,6 +389,7 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'decimal-to-frac',
     'hissan-mult-advanced',
     'hissan-div-basic',
+    'hissan-div-two-digit',
     'word-en',
     'money-change-jap',
     'money-total-jap',
@@ -659,6 +661,7 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   'decimal-to-frac': '小数→分数',
   'hissan-mult-advanced': '3桁×2桁のかけ算の筆算',
   'hissan-div-basic': 'わり算の筆算',
+  'hissan-div-two-digit': '2けたでわるわり算の筆算',
 
   // 5年生
   'mult-dec-dec': '小数×小数',
@@ -862,6 +865,8 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
   'hissan-mult-advanced':
     '3桁×2桁の筆算形式（例：234×56）。部分積を2段に分けて練習',
   'hissan-div-basic': 'わり算の筆算形式（例：84÷7）',
+  'hissan-div-two-digit':
+    '2けたの数でわる筆算。わり切れる問題とあまりのある問題（例：84÷12、347÷15）',
 
   // 5年生
   'mult-dec-dec': '1.2×3.4などの小数同士のかけ算',
