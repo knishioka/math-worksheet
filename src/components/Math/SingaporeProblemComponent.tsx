@@ -3,6 +3,7 @@ import type { SingaporeProblem } from '../../types';
 import { BarModelDiagramComponent } from './diagrams/BarModelDiagram';
 import { NumberBondDiagramComponent } from './diagrams/NumberBondDiagram';
 import { ComparisonDiagramComponent } from './diagrams/ComparisonDiagram';
+import { UnitBarDiagramComponent } from './diagrams/UnitBarDiagram';
 import { EquationLine } from './EquationLine';
 import {
   wordProblemAnswerRowStyle,
@@ -33,13 +34,25 @@ export const SingaporeProblemComponent: React.FC<
       {diagram && (
         <div style={{ marginBottom: '4px' }}>
           {diagram.diagramType === 'bar-model' && (
-            <BarModelDiagramComponent diagram={diagram} />
+            <BarModelDiagramComponent
+              diagram={diagram}
+              showAnswer={showAnswer}
+            />
           )}
           {diagram.diagramType === 'number-bond' && (
-            <NumberBondDiagramComponent diagram={diagram} />
+            <NumberBondDiagramComponent
+              diagram={diagram}
+              showAnswer={showAnswer}
+            />
           )}
           {diagram.diagramType === 'comparison' && (
             <ComparisonDiagramComponent diagram={diagram} />
+          )}
+          {diagram.diagramType === 'unit-bar' && (
+            <UnitBarDiagramComponent
+              diagram={diagram}
+              showAnswer={showAnswer}
+            />
           )}
         </div>
       )}

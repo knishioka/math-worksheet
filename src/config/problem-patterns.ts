@@ -230,8 +230,7 @@ export function isSingaporePattern(pattern?: CalculationPattern): boolean {
 
 /**
  * Singapore Mathパターンのうちダイアグラム付きのもの
- * Grade 1-2のBar ModelとGrade 1のNumber Bondのみダイアグラムが教育的に有効。
- * ただしパターン単位でテンプレートを切り替えるため、これらは広めのスペースを確保。
+ * Bar Model は全学年、Number Bond は1〜4年で図を付ける（5・6年は文章と式のみ）。
  */
 const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
   'singapore-bar-model',

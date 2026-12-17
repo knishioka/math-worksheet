@@ -374,11 +374,18 @@ describe('Print Templates', () => {
       expect(basic.maxCounts[3]).toBe(template.maxCounts[3]);
     });
 
-    it('パターン固有オーバーライドは引き続き反映される', () => {
-      // singapore-bar-model は PATTERN_COUNT_OVERRIDES を持つ
+    it('Singapore Math の図付き問題は学年ごとの実測値を使う', () => {
       const counts = getEffectiveCounts('singapore', 'singapore-bar-model', 4);
       expect(counts.recommendedCounts[3]).toBe(12);
       expect(counts.maxCounts[1]).toBe(6);
+      // 5・6年の線分図は2段の図があるため少なくする
+      expect(
+        getEffectiveCounts('singapore', 'singapore-bar-model', 6).maxCounts
+      ).toEqual({ 1: 4, 2: 8, 3: 12 });
+      // 2〜4年の Number Bond は3〜4つに分ける図があるため少なくする
+      expect(
+        getEffectiveCounts('singapore', 'singapore-number-bond', 3).maxCounts
+      ).toEqual({ 1: 5, 2: 8, 3: 12 });
     });
 
     it('あまりのあるわり算は2行表示に合わせて問題数を抑え、警告の閾値も一致させる', () => {

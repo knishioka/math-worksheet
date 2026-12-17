@@ -1,8 +1,11 @@
 import React from 'react';
 import type { NumberBondDiagram } from '../../../types';
+import { COLORS } from '../../../config/styles';
 
 interface NumberBondDiagramProps {
   diagram: NumberBondDiagram;
+  /** 解答用紙では伏せた値を赤字で書き入れる */
+  showAnswer?: boolean;
 }
 
 const CIRCLE_R = 18;
@@ -11,28 +14,27 @@ const FONT_SIZE = 12;
 
 export const NumberBondDiagramComponent: React.FC<NumberBondDiagramProps> = ({
   diagram,
+  showAnswer = false,
 }) => {
   const { whole, parts, hidden } = diagram;
   const partCount = parts.length;
   const hideWhole = hidden === 'whole';
 
-  // Layout calculations
-  const cx = 70; // center x for whole circle
+  // Layout calculations: 3つ以上の部分でもはみ出さないよう、全体の円を中央に置く
   const wholeY = CIRCLE_R + 4;
   const partY = wholeY + 50;
-  const partSpacing = 50;
+  const partSpacing = partCount > 2 ? 44 : 50;
   const totalPartWidth = (partCount - 1) * partSpacing;
-  const startX = cx - totalPartWidth / 2;
-
   const svgWidth = Math.max(140, totalPartWidth + CIRCLE_R * 2 + 20);
   const svgHeight = partY + CIRCLE_R + 6;
+  const cx = svgWidth / 2; // center x for whole circle
+  const startX = cx - totalPartWidth / 2;
 
   return (
     <svg
-      width={svgWidth}
-      height={svgHeight}
+      width="100%"
       viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-      style={{ display: 'block', overflow: 'visible' }}
+      style={{ display: 'block', overflow: 'visible', maxWidth: svgWidth }}
     >
       {/* Lines from whole to parts */}
       {parts.map((_, i) => {
@@ -64,10 +66,10 @@ export const NumberBondDiagramComponent: React.FC<NumberBondDiagramProps> = ({
         y={wholeY + FONT_SIZE / 3}
         textAnchor="middle"
         fontSize={FONT_SIZE}
-        fontWeight={500}
-        fill="currentColor"
+        fontWeight={hideWhole && showAnswer ? 700 : 500}
+        fill={hideWhole && showAnswer ? COLORS.textRed : 'currentColor'}
       >
-        {hideWhole ? '?' : whole}
+        {hideWhole && !showAnswer ? '?' : whole}
       </text>
 
       {/* Part circles */}
@@ -89,10 +91,10 @@ export const NumberBondDiagramComponent: React.FC<NumberBondDiagramProps> = ({
               y={partY + FONT_SIZE / 3}
               textAnchor="middle"
               fontSize={FONT_SIZE}
-              fontWeight={500}
-              fill="currentColor"
+              fontWeight={isHidden && showAnswer ? 700 : 500}
+              fill={isHidden && showAnswer ? COLORS.textRed : 'currentColor'}
             >
-              {isHidden ? '?' : part}
+              {isHidden && !showAnswer ? '?' : part}
             </text>
           </g>
         );
