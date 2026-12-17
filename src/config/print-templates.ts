@@ -608,13 +608,21 @@ function toColumnCounts([one, two, three]: ColumnCounts): Record<
  * 2段の図と括弧が多く、Number Bond は2年から3〜4つに分ける図が加わる。
  */
 const SINGAPORE_DIAGRAM_COUNTS: Record<
-  'bar-model' | 'number-bond',
+  'bar-model' | 'bar-model-jap' | 'number-bond',
   (grade: Grade) => { plain: ColumnCounts; equation: ColumnCounts }
 > = {
   'bar-model': (grade) =>
     grade >= 5
       ? { plain: [4, 8, 12], equation: [4, 6, 9] }
       : { plain: [6, 10, 12], equation: [5, 8, 12] },
+  // 日本語版は文章に数をすべて書くため、1・2年と5・6年の3列で英語版より長くなる
+  'bar-model-jap': (grade) =>
+    grade <= 2
+      ? { plain: [5, 8, 12], equation: [4, 8, 9] }
+      : grade <= 4
+        ? { plain: [6, 10, 12], equation: [5, 8, 12] }
+        : { plain: [4, 8, 9], equation: [4, 6, 9] },
+  // 日本語版も英語版と同じ数で収まる
   'number-bond': (grade) =>
     grade === 1
       ? { plain: [5, 10, 12], equation: [4, 8, 12] }
@@ -631,9 +639,12 @@ function getSingaporeDiagramCounts(
   const kind =
     pattern === 'singapore-bar-model'
       ? 'bar-model'
-      : pattern === 'singapore-number-bond'
-        ? 'number-bond'
-        : undefined;
+      : pattern === 'singapore-bar-model-jap'
+        ? 'bar-model-jap'
+        : pattern === 'singapore-number-bond' ||
+            pattern === 'singapore-number-bond-jap'
+          ? 'number-bond'
+          : undefined;
   if (!kind) return undefined;
   const counts = SINGAPORE_DIAGRAM_COUNTS[kind](grade ?? 1);
   const maxCounts = toColumnCounts(

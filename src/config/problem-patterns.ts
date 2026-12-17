@@ -15,6 +15,8 @@ import {
 export const SINGAPORE_MATH_PATTERNS: readonly CalculationPattern[] = [
   'singapore-bar-model',
   'singapore-number-bond',
+  'singapore-bar-model-jap',
+  'singapore-number-bond-jap',
 ] as const;
 
 export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
@@ -121,7 +123,7 @@ export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
   'allowance-saving-en', // Saving Calculation (RM)
   'allowance-goal-en', // Savings Goal (RM)
 
-  // Singapore Math（英語）
+  // Singapore Math（英語・日本語）
   ...SINGAPORE_MATH_PATTERNS,
 ] as const;
 
@@ -235,6 +237,8 @@ export function isSingaporePattern(pattern?: CalculationPattern): boolean {
 const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
   'singapore-bar-model',
   'singapore-number-bond',
+  'singapore-bar-model-jap',
+  'singapore-number-bond-jap',
 ] as const;
 
 /**

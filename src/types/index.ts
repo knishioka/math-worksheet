@@ -303,7 +303,7 @@ export interface SingaporeProblem {
     | 'data-analysis';
   diagram?: SingaporeDiagram;
   showCalculation?: boolean;
-  language: 'en';
+  language: 'en' | 'ja';
 }
 
 export interface NumberTracingProblem {
