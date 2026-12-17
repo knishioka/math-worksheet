@@ -35,6 +35,12 @@ const PATTERN_FILTER = process.argv
 const SINGAPORE_COMBOS = [
   { grade: 1, pattern: 'singapore-bar-model', slug: 'grade1-bar-model' },
   { grade: 1, pattern: 'singapore-number-bond', slug: 'grade1-number-bond' },
+  { grade: 1, pattern: 'singapore-ten-frame', slug: 'grade1-ten-frame' },
+  {
+    grade: 1,
+    pattern: 'singapore-ten-frame-jap',
+    slug: 'grade1-ten-frame-jap',
+  },
   { grade: 2, pattern: 'singapore-bar-model', slug: 'grade2-bar-model' },
   { grade: 2, pattern: 'singapore-number-bond', slug: 'grade2-number-bond' },
   { grade: 3, pattern: 'singapore-bar-model', slug: 'grade3-bar-model' },

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { UnitBarDiagram } from '../../../types';
 import { UnitBarDiagramComponent } from '../diagrams/UnitBarDiagram';
+import { TenFrameDiagramComponent } from '../diagrams/TenFrameDiagram';
 import { NumberBondDiagramComponent } from '../diagrams/NumberBondDiagram';
 import { BarModelDiagramComponent } from '../diagrams/BarModelDiagram';
 
@@ -94,5 +95,66 @@ describe('existing diagrams on the answer sheet', () => {
     expect(screen.getByText('?')).toBeInTheDocument();
     rerender(<BarModelDiagramComponent diagram={bar} showAnswer />);
     expect(screen.getByText('30')).toHaveStyle({ color: 'red' });
+  });
+});
+
+describe('TenFrameDiagramComponent', () => {
+  const missing = {
+    diagramType: 'ten-frame' as const,
+    frames: [{ filled: 7 }],
+    ask: 'missing' as const,
+  };
+
+  it('leaves the empty boxes blank on the problem sheet', () => {
+    const { container } = render(
+      <TenFrameDiagramComponent diagram={missing} />
+    );
+    expect(container.querySelectorAll('rect')).toHaveLength(11);
+    expect(container.querySelectorAll('circle')).toHaveLength(7);
+    expect(container.querySelector('circle[fill="red"]')).toBeNull();
+  });
+
+  it('fills the missing boxes with red counters on the answer sheet', () => {
+    const { container } = render(
+      <TenFrameDiagramComponent diagram={missing} showAnswer />
+    );
+    expect(container.querySelectorAll('circle[fill="red"]')).toHaveLength(3);
+  });
+
+  it('draws crossed counters lighter with an x', () => {
+    const { container } = render(
+      <TenFrameDiagramComponent
+        diagram={{
+          diagramType: 'ten-frame',
+          frames: [{ filled: 10, crossed: 8 }, { filled: 3 }],
+          ask: 'remaining',
+        }}
+        showAnswer
+      />
+    );
+    // 2枠ぶんのマスと外枠、×は消した数だけ、赤い●は描かない
+    expect(container.querySelectorAll('rect')).toHaveLength(22);
+    expect(container.querySelectorAll('[data-mark="crossed"]')).toHaveLength(8);
+    expect(container.querySelectorAll('[data-mark="filled"]')).toHaveLength(5);
+    expect(container.querySelector('circle[fill="red"]')).toBeNull();
+  });
+
+  it('draws 8 + 5 as a full ten with open circles carried to the next frame', () => {
+    const { container } = render(
+      <TenFrameDiagramComponent
+        diagram={{
+          diagramType: 'ten-frame',
+          frames: [
+            { filled: 8, added: 2 },
+            { filled: 0, added: 3 },
+          ],
+          ask: 'total',
+        }}
+      />
+    );
+    expect(container.querySelectorAll('[data-mark="filled"]')).toHaveLength(8);
+    const added = container.querySelectorAll('[data-mark="added"]');
+    expect(added).toHaveLength(5);
+    added.forEach((circle) => expect(circle).toHaveAttribute('fill', 'white'));
   });
 });

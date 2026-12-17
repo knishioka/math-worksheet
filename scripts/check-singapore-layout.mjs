@@ -6,7 +6,7 @@
  *   node scripts/check-singapore-layout.mjs http://127.0.0.1:4173/math-worksheet/ 2
  *
  * 英語版・日本語版の線分図とナンバーボンドを、1〜6年・1〜3列・式欄の有無の
- * すべての組み合わせ（144通り）で、上限の問題数（getEffectiveCounts の maxCounts）
+ * すべての組み合わせ（144通り）と1年生の Ten Frame（12通り）で、上限の問題数（getEffectiveCounts の maxCounts）
  * にして開く。問題を作り直しながら samples 回ずつ、同じプリントの問題用紙と
  * 解答用紙を @media print で調べる。
  *
@@ -17,6 +17,7 @@
  * - 図の文字が縮小されても MIN_FONT_PX 以上で、同じ図の文字どうしが重ならない
  * - 問題用紙の図には `?` があり、赤字も答えもない
  * - 解答用紙では `?` だった文字がすべて赤字の答えになり、`?` が残らない
+ * - 10のわくは、「あといくつで10」の解答用紙だけに答えの数の赤い●がある
  * - ページのエラーが起きない
  *
  * 失敗した用紙は印刷時の見た目のまま screenshotDir に保存する。
@@ -52,11 +53,15 @@ const BOTTOM_MARGIN = 7.5 * MM;
 const TOLERANCE = 1;
 const MIN_FONT_PX = 10;
 
+const ALL_GRADES = [1, 2, 3, 4, 5, 6];
+/** 教材と対象学年。Ten Frame は1年生だけ */
 const PATTERNS = [
-  'singapore-bar-model',
-  'singapore-bar-model-jap',
-  'singapore-number-bond',
-  'singapore-number-bond-jap',
+  ['singapore-bar-model', ALL_GRADES],
+  ['singapore-bar-model-jap', ALL_GRADES],
+  ['singapore-number-bond', ALL_GRADES],
+  ['singapore-number-bond-jap', ALL_GRADES],
+  ['singapore-ten-frame', [1]],
+  ['singapore-ten-frame-jap', [1]],
 ];
 
 /** 5・6年の Number Bond は大きな数や分数を文章だけで扱う */
@@ -169,7 +174,28 @@ async function inspectSheet(page) {
             }
           }
         }
-        items.push({ no, svg: true, texts, answer });
+        items.push({
+          no,
+          svg: true,
+          texts,
+          answer,
+          diagram: svg.getAttribute('data-diagram'),
+          ask: svg.getAttribute('data-ask'),
+          frames: svg.querySelectorAll('[data-frame]').length,
+          // 見えている印だけを数え、図から答えを独立に求められるようにする
+          marks: Object.fromEntries(
+            ['filled', 'added', 'crossed', 'answer'].map((mark) => [
+              mark,
+              [...svg.querySelectorAll(`[data-mark="${mark}"]`)].filter(visible)
+                .length,
+            ])
+          ),
+          redShapes: [...svg.querySelectorAll('circle, rect, path')].filter(
+            (shape) =>
+              visible(shape) &&
+              getComputedStyle(shape).fill === 'rgb(255, 0, 0)'
+          ).length,
+        });
       }
       return { problems, items };
     },
@@ -199,6 +225,34 @@ function compareSheets(question, answer, expectDiagram) {
     if (!a.answer) problems.push(`(${q.no}) の解答用紙に答えがない`);
     if (!q.svg) {
       if (expectDiagram) problems.push(`(${q.no}) に図がない`);
+      continue;
+    }
+    // 10のわくは文字を使わない。印を数えて図から答えを求め、正答と比べる
+    if (q.diagram === 'ten-frame') {
+      const { filled, added, crossed, answer: marked } = q.marks;
+      const fromDiagram =
+        q.ask === 'missing'
+          ? q.frames * 10 - filled - added
+          : q.ask === 'remaining'
+            ? filled
+            : filled + added;
+      if (q.frames < 1 || String(fromDiagram) !== a.answer) {
+        problems.push(
+          `(${q.no}) の10のわくから求めた数 ${fromDiagram} が答え ${a.answer} と違う`
+        );
+      }
+      if ((q.ask === 'remaining') !== crossed > 0) {
+        problems.push(`(${q.no}) の×の有無が問い（${q.ask}）と合わない`);
+      }
+      if (q.redShapes > 0 || marked > 0) {
+        problems.push(`(${q.no}) の問題用紙に赤い●がある`);
+      }
+      const want = q.ask === 'missing' ? Number(a.answer) : 0;
+      if (a.marks.answer !== want || a.redShapes !== want) {
+        problems.push(
+          `(${q.no}) の解答用紙の赤い●が ${a.marks.answer}こ（期待 ${want}こ）`
+        );
+      }
       continue;
     }
     for (const t of [...q.texts, ...a.texts]) {
@@ -255,8 +309,8 @@ async function main() {
 
   const failures = [];
   let checked = 0;
-  for (const pattern of PATTERNS) {
-    for (const grade of [1, 2, 3, 4, 5, 6]) {
+  for (const [pattern, grades] of PATTERNS) {
+    for (const grade of grades) {
       for (const cols of [1, 2, 3]) {
         for (const eq of [0, 1]) {
           const name = `${pattern}-g${grade}-${cols}col${eq ? '-eq' : ''}`;
@@ -341,7 +395,9 @@ async function main() {
             );
           }
           const font =
-            minFont === Infinity ? '図なし' : `文字 ${minFont.toFixed(1)}px`;
+            minFont === Infinity
+              ? '文字のない図'
+              : `文字 ${minFont.toFixed(1)}px`;
           if (found.size > 0) {
             failures.push(...found);
             console.log(`  ❌ ${name}`);

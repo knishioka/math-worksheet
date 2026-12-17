@@ -5,8 +5,12 @@ import {
   generateFractionDecimalProblems,
   isFractionDecimalPattern,
 } from './patterns/fraction-decimal';
+import { isSequencedSheetPattern } from '../../config/problem-patterns';
 
-/** レイアウト変更では問題を保ち、問題数の増減では末尾だけを調整する。 */
+/**
+ * レイアウト変更では問題を保ち、問題数の増減では末尾だけを調整する。
+ * 題型を問題数に合わせて易しい順に並べる教材は、問題数が変わったら作り直す。
+ */
 export function buildWorksheet(
   requestedSettings: WorksheetSettings,
   previous?: WorksheetData
@@ -29,7 +33,11 @@ export function buildWorksheet(
     previous.settings.operation === settings.operation &&
     previous.settings.calculationPattern === settings.calculationPattern;
 
-  if (!sameMaterial) {
+  const resequence =
+    isSequencedSheetPattern(settings.calculationPattern) &&
+    previous?.problems.length !== settings.problemCount;
+
+  if (!sameMaterial || resequence) {
     return {
       settings: { ...settings },
       problems: generateProblems(settings),

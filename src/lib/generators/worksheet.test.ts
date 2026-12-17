@@ -74,6 +74,43 @@ describe('worksheet updates', () => {
     expect(less.problems).toEqual(previous.problems.slice(0, 3));
   });
 
+  it('re-sequences the ten frame sheet when the problem count changes', () => {
+    const tenFrame: WorksheetSettings = {
+      ...settings,
+      grade: 1,
+      calculationPattern: 'singapore-ten-frame-jap',
+      problemCount: 18,
+    };
+    // 題型を表す並び（数える → 10をつくる → … → くり下がり）を取り出す
+    const kinds = (data: ReturnType<typeof buildWorksheet>): string[] =>
+      data.problems.map((problem) => {
+        if (
+          problem.type !== 'singapore' ||
+          problem.diagram?.diagramType !== 'ten-frame'
+        ) {
+          throw new Error('expected a ten frame problem');
+        }
+        const { ask, frames } = problem.diagram;
+        return `${ask}:${frames.length}:${problem.operation}`;
+      });
+    const previous = buildWorksheet(tenFrame);
+    for (const count of [6, 12]) {
+      const resized = buildWorksheet(
+        { ...tenFrame, problemCount: count },
+        previous
+      );
+      expect(resized.problems).toHaveLength(count);
+      // 問題数が変わっても6つの題型がそろい、最後はくり下がりで終わる
+      expect(new Set(kinds(resized).map((k) => k.split(':')[0]))).toEqual(
+        new Set(['total', 'missing', 'remaining'])
+      );
+      expect(kinds(resized)[count - 1]).toBe('remaining:2:subtraction');
+      expect(kinds(resized)[1]).not.toBe('remaining:2:subtraction');
+    }
+    const relaid = buildWorksheet({ ...tenFrame, layoutColumns: 3 }, previous);
+    expect(relaid.problems).toBe(previous.problems);
+  });
+
   it('regenerates all problems for a different material or an explicit reset', () => {
     const previous = buildWorksheet(settings);
     const next = buildWorksheet(

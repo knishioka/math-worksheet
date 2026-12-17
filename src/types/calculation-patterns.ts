@@ -105,6 +105,8 @@ export type CalculationPattern =
   | 'singapore-number-bond' // Singapore Math: number bond decomposition
   | 'singapore-bar-model-jap' // Singapore Math 日本語版: 線分図
   | 'singapore-number-bond-jap' // Singapore Math 日本語版: ナンバーボンド
+  | 'singapore-ten-frame' // Singapore Math: ten frame (grade 1)
+  | 'singapore-ten-frame-jap' // Singapore Math 日本語版: 10のわく（1年）
 
   // お金の計算（1-4年生）
   | 'money-change-jap' // おつりの計算（日本円）
@@ -240,6 +242,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'singapore-number-bond',
     'singapore-bar-model-jap',
     'singapore-number-bond-jap',
+    'singapore-ten-frame',
+    'singapore-ten-frame-jap',
     'money-change-jap',
     'money-total-jap',
     'money-change-en',
@@ -698,6 +702,8 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   'singapore-number-bond': 'Singapore Math: Number Bond',
   'singapore-bar-model-jap': 'Singapore Math: 線分図（バーモデル）',
   'singapore-number-bond-jap': 'Singapore Math: ナンバーボンド（数の分解）',
+  'singapore-ten-frame': 'Singapore Math: Ten Frame',
+  'singapore-ten-frame-jap': 'Singapore Math: 10のわく（テンフレーム）',
 
   // お金の計算
   'money-change-jap': 'おつりの計算',
@@ -910,6 +916,10 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
     '線分図で全体と部分・ちがい・倍・比を読み取って解く文章題',
   'singapore-number-bond-jap':
     '全体がどんな数に分かれるかを、円をつないだ図で考える',
+  'singapore-ten-frame':
+    'Count, make 10, and add or subtract within 20 with ten frames',
+  'singapore-ten-frame-jap':
+    '10のわくで数をとらえ、10をつくるたし算・10からひくひき算を考える',
 
   // お金の計算
   'money-change-jap': '100円で68円のお菓子を買ったら、おつりはいくら？',

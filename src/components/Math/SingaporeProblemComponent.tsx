@@ -4,6 +4,7 @@ import { BarModelDiagramComponent } from './diagrams/BarModelDiagram';
 import { NumberBondDiagramComponent } from './diagrams/NumberBondDiagram';
 import { ComparisonDiagramComponent } from './diagrams/ComparisonDiagram';
 import { UnitBarDiagramComponent } from './diagrams/UnitBarDiagram';
+import { TenFrameDiagramComponent } from './diagrams/TenFrameDiagram';
 import { EquationLine } from './EquationLine';
 import {
   wordProblemAnswerRowStyle,
@@ -28,6 +29,8 @@ export const SingaporeProblemComponent: React.FC<
 }) => {
   const { diagram, problemText, answer, unit, category, language } = problem;
   const japanese = language === 'ja';
+  // 答えが1〜2けたの教材は記入欄を短くする
+  const shortAnswer = category === 'number-bond' || category === 'ten-frame';
 
   return (
     <div
@@ -56,6 +59,12 @@ export const SingaporeProblemComponent: React.FC<
           {diagram.diagramType === 'comparison' && (
             <ComparisonDiagramComponent diagram={diagram} />
           )}
+          {diagram.diagramType === 'ten-frame' && (
+            <TenFrameDiagramComponent
+              diagram={diagram}
+              showAnswer={showAnswer}
+            />
+          )}
           {diagram.diagramType === 'unit-bar' && (
             <UnitBarDiagramComponent
               diagram={diagram}
@@ -74,7 +83,7 @@ export const SingaporeProblemComponent: React.FC<
           label={japanese ? '式:' : 'Equation:'}
           labelColor="#000"
           labelFontSize="12px"
-          minWidth={category === 'number-bond' ? '2.5rem' : '3.5rem'}
+          minWidth={shortAnswer ? '2.5rem' : '3.5rem'}
         />
       )}
 
@@ -88,9 +97,9 @@ export const SingaporeProblemComponent: React.FC<
           data-answer={showAnswer ? String(answer) : undefined}
           style={{
             ...wordProblemAnswerUnderlineStyle,
-            flex: category === 'number-bond' ? '0 1 4rem' : '1 1 4.5rem',
-            minWidth: category === 'number-bond' ? '2.5rem' : '3.5rem',
-            maxWidth: category === 'number-bond' ? '5rem' : '10rem',
+            flex: shortAnswer ? '0 1 4rem' : '1 1 4.5rem',
+            minWidth: shortAnswer ? '2.5rem' : '3.5rem',
+            maxWidth: shortAnswer ? '5rem' : '10rem',
           }}
         >
           {showAnswer && (

@@ -5,7 +5,7 @@ import type {
   CalculationPattern,
   LayoutColumns,
 } from '../../types';
-import { PATTERN_LABELS } from '../../types';
+import { PATTERN_LABELS, PATTERNS_BY_GRADE } from '../../types';
 import { GRADES } from '../../config/grades';
 import {
   getStoriesForGrade,
@@ -75,8 +75,12 @@ export function parseUrlSettings(
 
   const patternParam = params.get('pattern');
   if (patternParam !== null) {
+    // 学年の一覧がある学年では、その学年で選べる教材だけを復元する
+    const gradePatterns = PATTERNS_BY_GRADE[result.grade ?? defaults.grade];
     if (
       Object.prototype.hasOwnProperty.call(PATTERN_LABELS, patternParam) &&
+      (!gradePatterns ||
+        gradePatterns.includes(patternParam as CalculationPattern)) &&
       (!isEnglishUnitPattern(patternParam) ||
         getStoriesForGrade(result.grade ?? defaults.grade, patternParam)
           .length > 0)

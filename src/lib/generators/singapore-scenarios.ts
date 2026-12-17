@@ -4,6 +4,7 @@
  */
 import type {
   NumberBondDiagram,
+  TenFrameDiagram,
   UnitBarDiagram,
   UnitBarPart,
 } from '../../types';
@@ -24,6 +25,9 @@ export type Scenario<T, D = UnitBarDiagram> = T & {
 
 /** Number Bond の問題の数と図 */
 export type BondScenario<T> = Scenario<T, NumberBondDiagram>;
+
+/** 10のわくの問題の数と図 */
+export type TenFrameScenario<T> = Scenario<T, TenFrameDiagram>;
 
 function units(count: number, value: number): UnitBarPart[] {
   return Array.from({ length: count }, () => ({ value }));
@@ -503,4 +507,107 @@ export function complementNumbers(): {
   const target = targets[randomInt(0, targets.length - 1)];
   const part = randomInt(Math.floor(target * 0.1), Math.floor(target * 0.9));
   return { target, part, answer: target - part };
+}
+
+/** ●の数を数える。11以上は10のまとまりと残りの2枠で見せる（1年） */
+export function countFrameScenario(): TenFrameScenario<{ count: number }> {
+  const count = randomInt(4, 19);
+  const frames =
+    count > 10 ? [{ filled: 10 }, { filled: count - 10 }] : [{ filled: count }];
+  return {
+    count,
+    answer: count,
+    diagram: { diagramType: 'ten-frame', frames, ask: 'total' },
+  };
+}
+
+/** あといくつで10になるか（1年） */
+export function makeTenFrameScenario(): TenFrameScenario<{ filled: number }> {
+  const filled = randomInt(1, 9);
+  return {
+    filled,
+    answer: 10 - filled,
+    diagram: { diagramType: 'ten-frame', frames: [{ filled }], ask: 'missing' },
+  };
+}
+
+/** 10までのたし算。●に○を足す（1年） */
+export function addWithinTenScenario(): TenFrameScenario<{
+  first: number;
+  second: number;
+}> {
+  const first = randomInt(2, 8);
+  const second = randomInt(1, 10 - first);
+  return {
+    first,
+    second,
+    answer: first + second,
+    diagram: {
+      diagramType: 'ten-frame',
+      frames: [{ filled: first, added: second }],
+      ask: 'total',
+    },
+  };
+}
+
+/** くり上がりのあるたし算。○で1枠目を10にしてから残りを2枠目に置く（1年） */
+export function makeTenAddScenario(): TenFrameScenario<{
+  first: number;
+  second: number;
+}> {
+  const first = randomInt(6, 9);
+  const second = randomInt(11 - first, 9);
+  const toTen = 10 - first;
+  return {
+    first,
+    second,
+    answer: first + second,
+    diagram: {
+      diagramType: 'ten-frame',
+      frames: [
+        { filled: first, added: toTen },
+        { filled: 0, added: second - toTen },
+      ],
+      ask: 'total',
+    },
+  };
+}
+
+/** 10までのひき算。●の後ろから×で消す（1年） */
+export function takeAwayFrameScenario(): TenFrameScenario<{
+  whole: number;
+  taken: number;
+}> {
+  const whole = randomInt(5, 10);
+  const taken = randomInt(1, whole - 1);
+  return {
+    whole,
+    taken,
+    answer: whole - taken,
+    diagram: {
+      diagramType: 'ten-frame',
+      frames: [{ filled: whole, crossed: taken }],
+      ask: 'remaining',
+    },
+  };
+}
+
+/** くり下がりのあるひき算。10のまとまりから引く（1年） */
+export function subtractFromTenScenario(): TenFrameScenario<{
+  whole: number;
+  taken: number;
+}> {
+  const ones = randomInt(1, 8);
+  const taken = randomInt(ones + 1, 9);
+  const whole = 10 + ones;
+  return {
+    whole,
+    taken,
+    answer: whole - taken,
+    diagram: {
+      diagramType: 'ten-frame',
+      frames: [{ filled: 10, crossed: taken }, { filled: ones }],
+      ask: 'remaining',
+    },
+  };
 }
