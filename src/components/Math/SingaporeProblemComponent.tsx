@@ -14,11 +14,18 @@ interface SingaporeProblemComponentProps {
   problem: SingaporeProblem;
   showAnswer?: boolean;
   showEquationLine?: boolean;
+  /** 列幅が狭いときに線分図を縮小せず、列幅に合わせて描く */
+  compact?: boolean;
 }
 
 export const SingaporeProblemComponent: React.FC<
   SingaporeProblemComponentProps
-> = ({ problem, showAnswer = false, showEquationLine = false }) => {
+> = ({
+  problem,
+  showAnswer = false,
+  showEquationLine = false,
+  compact = false,
+}) => {
   const { diagram, problemText, answer, unit, category, language } = problem;
   const japanese = language === 'ja';
 
@@ -53,6 +60,7 @@ export const SingaporeProblemComponent: React.FC<
             <UnitBarDiagramComponent
               diagram={diagram}
               showAnswer={showAnswer}
+              compact={compact}
             />
           )}
         </div>
@@ -76,6 +84,8 @@ export const SingaporeProblemComponent: React.FC<
           {japanese ? '答え:' : 'Answer:'}
         </span>
         <div
+          // 印刷チェックで、図の赤字が答えと一致するかを確かめるために使う
+          data-answer={showAnswer ? String(answer) : undefined}
           style={{
             ...wordProblemAnswerUnderlineStyle,
             flex: category === 'number-bond' ? '0 1 4rem' : '1 1 4.5rem',

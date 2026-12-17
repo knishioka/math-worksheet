@@ -606,6 +606,8 @@ function toColumnCounts([one, two, three]: ColumnCounts): Record<
  * Singapore Math の図付き問題の問題数（1列・2列・3列）。
  * 図の高さが学年で変わるため、学年と式欄の有無ごとに実測した。5・6年の線分図は
  * 2段の図と括弧が多く、Number Bond は2年から3〜4つに分ける図が加わる。
+ * 3列の線分図は文字が小さくならないよう列幅に合わせて描くため、図が少し高くなる。
+ * 実測は scripts/check-singapore-layout.mjs で行う。
  */
 const SINGAPORE_DIAGRAM_COUNTS: Record<
   'bar-model' | 'bar-model-jap' | 'number-bond',
@@ -613,7 +615,7 @@ const SINGAPORE_DIAGRAM_COUNTS: Record<
 > = {
   'bar-model': (grade) =>
     grade >= 5
-      ? { plain: [4, 8, 12], equation: [4, 6, 9] }
+      ? { plain: [4, 8, 9], equation: [4, 6, 9] }
       : { plain: [6, 10, 12], equation: [5, 8, 12] },
   // 日本語版は文章に数をすべて書くため、1・2年と5・6年の3列で英語版より長くなる
   'bar-model-jap': (grade) =>
@@ -712,18 +714,8 @@ export function getEffectiveCounts(
     grade,
     showEquationLine
   );
-  if (singapore) {
-    // 他の教材別の上限と同じく、警告の閾値はテンプレートの閾値を超えない
-    const { threshold } = template.fitsInA4;
-    return {
-      ...singapore,
-      thresholds: {
-        1: Math.min(threshold[1], singapore.maxCounts[1]),
-        2: Math.min(threshold[2], singapore.maxCounts[2]),
-        3: Math.min(threshold[3], singapore.maxCounts[3]),
-      },
-    };
-  }
+  // 図付きの Singapore Math は学年ごとに実測した上限を、そのまま警告の閾値にする
+  if (singapore) return singapore;
   const override = calculationPattern
     ? PATTERN_COUNT_OVERRIDES[calculationPattern]
     : undefined;

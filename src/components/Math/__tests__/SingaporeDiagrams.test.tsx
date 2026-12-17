@@ -39,6 +39,33 @@ describe('UnitBarDiagramComponent', () => {
     );
     expect(new Set(widths).size).toBe(1);
   });
+
+  it('fits a narrow column without shrinking the text in compact mode', () => {
+    const { container } = render(
+      <UnitBarDiagramComponent diagram={diagram} compact />
+    );
+    const svg = container.querySelector('svg')!;
+    const [, , width] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+    // 3列の1マス（約185px）に縮小せずに収まる
+    expect(width).toBeLessThanOrEqual(180);
+    expect(screen.getByText('Maya')).toHaveAttribute('font-size', '11');
+  });
+
+  it('keeps the bars wide enough when a name is very long', () => {
+    const longName: UnitBarDiagram = {
+      ...diagram,
+      rows: [
+        { ...diagram.rows[0], name: 'ながいながいなまえのひと' },
+        diagram.rows[1],
+      ],
+    };
+    const { container } = render(
+      <UnitBarDiagramComponent diagram={longName} compact />
+    );
+    for (const rect of container.querySelectorAll('rect')) {
+      expect(Number(rect.getAttribute('width'))).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('existing diagrams on the answer sheet', () => {

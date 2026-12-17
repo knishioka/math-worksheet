@@ -41,14 +41,32 @@ function sameValue(a: number, b: number): boolean {
   return Math.abs(a - b) < 1e-9;
 }
 
+function isPositive(value: number): boolean {
+  return Number.isFinite(value) && value > 0;
+}
+
+/** 行の番号が整数で、図の行の範囲にあるか */
+function isRowIndex(diagram: UnitBarDiagram, row: number): boolean {
+  return Number.isInteger(row) && row >= 0 && row < diagram.rows.length;
+}
+
 function getUnitBarErrors(diagram: UnitBarDiagram): string[] {
   const errors: string[] = [];
-  if (diagram.rows.length === 0) errors.push('unit-bar has no rows');
+  if (diagram.rows.length === 0) {
+    errors.push('unit-bar has no rows');
+    return errors;
+  }
 
   diagram.rows.forEach((row, i) => {
     if (row.parts.length === 0) errors.push(`row ${i} has no parts`);
+    if (
+      row.offset !== undefined &&
+      !(Number.isFinite(row.offset) && row.offset >= 0)
+    ) {
+      errors.push(`row ${i} has an invalid offset ${row.offset}`);
+    }
     row.parts.forEach((part, j) => {
-      if (!(part.value > 0)) {
+      if (!isPositive(part.value)) {
         errors.push(`row ${i} part ${j} has non-positive value`);
       }
       // 区間の中の数は、その区間の長さと一致させる
@@ -64,10 +82,13 @@ function getUnitBarErrors(diagram: UnitBarDiagram): string[] {
     });
   });
 
+  if (!isPositive(getUnitBarExtent(diagram))) {
+    errors.push('unit-bar has no length');
+  }
+
   const brackets = diagram.brackets ?? [];
   brackets.forEach((bracket, i) => {
-    const row = diagram.rows[bracket.row];
-    if (!row) {
+    if (!isRowIndex(diagram, bracket.row)) {
       errors.push(`bracket ${i} points to missing row ${bracket.row}`);
       return;
     }
@@ -108,8 +129,8 @@ function getUnitBarErrors(diagram: UnitBarDiagram): string[] {
 
   (diagram.sideBraces ?? []).forEach((brace, i) => {
     if (
-      brace.fromRow < 0 ||
-      brace.toRow >= diagram.rows.length ||
+      !isRowIndex(diagram, brace.fromRow) ||
+      !isRowIndex(diagram, brace.toRow) ||
       brace.fromRow > brace.toRow
     ) {
       errors.push(`side brace ${i} has invalid rows`);
@@ -176,8 +197,9 @@ export function getHiddenDiagramValues(diagram: SingaporeDiagram): string[] {
 
 /**
  * 図の数の整合性を調べる。
+ * - 値は正の有限数で、行・部分の番号は図の範囲にある
  * - 部分の合計が全体と一致する
- * - 伏せた値の1つが正答と一致する（図から答えを読み取れる）
+ * - 伏せた値は正答と一致する（図から答えを読み取れる）
  */
 export function getSingaporeDiagramErrors(
   diagram: SingaporeDiagram,
@@ -188,6 +210,22 @@ export function getSingaporeDiagramErrors(
     errors.push(...getUnitBarErrors(diagram));
   }
   if (diagram.diagramType === 'number-bond') {
+    if (diagram.parts.length < 2) {
+      errors.push('number bond needs at least 2 parts');
+    }
+    if (!isPositive(diagram.whole) || !diagram.parts.every(isPositive)) {
+      errors.push('number bond values must be positive');
+    }
+    if (
+      diagram.hidden !== 'whole' &&
+      !(
+        Number.isInteger(diagram.hidden) &&
+        diagram.hidden >= 0 &&
+        diagram.hidden < diagram.parts.length
+      )
+    ) {
+      errors.push(`number bond hides missing part ${diagram.hidden}`);
+    }
     const sum = diagram.parts.reduce((a, b) => a + b, 0);
     if (!sameValue(sum, diagram.whole)) {
       errors.push(`number bond parts sum ${sum} != whole ${diagram.whole}`);
@@ -200,10 +238,15 @@ export function getSingaporeDiagramErrors(
     }
   }
 
+  // 伏せた値は答えだけにする（`?` が2種類あると何を答えるか分からない）
   const hidden = getHiddenDiagramValues(diagram);
   if (hidden.length === 0) errors.push('diagram has no hidden value');
   if (!hidden.includes(String(answer))) {
     errors.push(`no hidden value equals the answer ${answer}`);
+  }
+  const others = hidden.filter((value) => value !== String(answer));
+  if (others.length > 0) {
+    errors.push(`hidden values ${others.join(', ')} differ from the answer`);
   }
   return errors;
 }
@@ -219,4 +262,57 @@ export function assertValidSingaporeDiagram(
   if (errors.length > 0) {
     throw new Error(`Invalid diagram (${context}): ${errors.join('; ')}`);
   }
+}
+
+/** 同じ段に並ぶ文字どうしの最小のすき間 */
+const LABEL_GAP = 4;
+
+/**
+ * 同じ段に並ぶ文字が重ならないよう、左から順に中心をずらし、
+ * 右端を越えたぶんは右から押し戻す。全体の幅が足りなければ中央にそろえる。
+ */
+export function spreadLabelCenters(
+  labels: { center: number; width: number }[],
+  left: number,
+  right: number
+): number[] {
+  const order = labels
+    .map((label, index) => ({ ...label, index }))
+    .sort((a, b) => a.center - b.center);
+  const total =
+    order.reduce((sum, label) => sum + label.width, 0) +
+    LABEL_GAP * Math.max(order.length - 1, 0);
+  // 幅が足りないときは、はみ出しを左右に分けて中央に並べる
+  if (total > right - left) {
+    let x = (left + right) / 2 - total / 2;
+    const result: number[] = [];
+    order.forEach((label) => {
+      result[label.index] = x + label.width / 2;
+      x += label.width + LABEL_GAP;
+    });
+    return result;
+  }
+  const centers = order.map((label) => label.center);
+  order.forEach((label, i) => {
+    const min =
+      i === 0
+        ? left + label.width / 2
+        : centers[i - 1] + order[i - 1].width / 2 + LABEL_GAP + label.width / 2;
+    centers[i] = Math.max(centers[i], min);
+  });
+  for (let i = order.length - 1; i >= 0; i--) {
+    const max =
+      i === order.length - 1
+        ? right - order[i].width / 2
+        : centers[i + 1] -
+          order[i + 1].width / 2 -
+          LABEL_GAP -
+          order[i].width / 2;
+    centers[i] = Math.min(centers[i], max);
+  }
+  const result: number[] = [];
+  order.forEach((label, i) => {
+    result[label.index] = centers[i];
+  });
+  return result;
 }
