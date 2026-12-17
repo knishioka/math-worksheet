@@ -78,7 +78,8 @@ try {
     .getByRole('listitem')
     .filter({ has: page.locator('a[href*="pattern=singapore-bar-model"]') });
   await model.getByRole('combobox').selectOption('5');
-  await model.getByRole('link').click();
+  // 英語版と日本語版の2つのリンクが同じカードに並ぶため、英語版を指定する
+  await model.locator('#open-singapore-bar-model').click();
   await expect(worksheetGrade).toHaveValue('5');
   await page.goBack();
   await expect(model.getByRole('combobox')).toHaveValue('5');
