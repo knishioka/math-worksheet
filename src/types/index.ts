@@ -273,11 +273,36 @@ export interface UnitBarDiagram {
   sideBraces?: UnitBarSideBrace[];
 }
 
+/**
+ * 10のわくの1枠（2段×5マス）。左上から横に詰めて、●・○の順に並べる。
+ */
+export interface TenFrame {
+  /** はじめからある●の数 */
+  filled: number;
+  /** たす数として●の後ろに並べる○の数 */
+  added?: number;
+  /** ひく数として●の後ろから×で消す数 */
+  crossed?: number;
+}
+
+/**
+ * 10のわく（Ten Frame）。1年生の数の合成・分解と、10をつくるたし算・ひき算に使う。
+ * - total: ●と○を合わせた数（数える・たす）
+ * - missing: 10にするのに足りない数。解答用紙で空いたマスに赤い●を描く
+ * - remaining: ×で消したあとに残る●の数（ひく）
+ */
+export interface TenFrameDiagram {
+  diagramType: 'ten-frame';
+  frames: TenFrame[];
+  ask: 'total' | 'missing' | 'remaining';
+}
+
 export type SingaporeDiagram =
   | BarModelDiagram
   | NumberBondDiagram
   | ComparisonDiagram
-  | UnitBarDiagram;
+  | UnitBarDiagram
+  | TenFrameDiagram;
 
 export interface SingaporeProblem {
   id: string;
@@ -289,6 +314,7 @@ export interface SingaporeProblem {
   category:
     | 'bar-model'
     | 'number-bond'
+    | 'ten-frame'
     | 'comparison'
     | 'multi-step'
     | 'fraction-set'

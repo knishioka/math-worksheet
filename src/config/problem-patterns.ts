@@ -17,6 +17,8 @@ export const SINGAPORE_MATH_PATTERNS: readonly CalculationPattern[] = [
   'singapore-number-bond',
   'singapore-bar-model-jap',
   'singapore-number-bond-jap',
+  'singapore-ten-frame',
+  'singapore-ten-frame-jap',
 ] as const;
 
 export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
@@ -233,13 +235,29 @@ export function isSingaporePattern(pattern?: CalculationPattern): boolean {
 /**
  * Singapore Mathパターンのうちダイアグラム付きのもの
  * Bar Model は全学年、Number Bond は1〜4年で図を付ける（5・6年は文章と式のみ）。
+ * Ten Frame は1年生だけの教材で、すべての問題に図がある。
  */
 const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
   'singapore-bar-model',
   'singapore-number-bond',
   'singapore-bar-model-jap',
   'singapore-number-bond-jap',
+  'singapore-ten-frame',
+  'singapore-ten-frame-jap',
 ] as const;
+
+/**
+ * 1枚の中で題型を問題数に合わせて易しい順に並べる教材。
+ * 末尾を足したり削ったりすると題型の偏った用紙になるため、問題数が変わったら作り直す。
+ */
+const SEQUENCED_SHEET_PATTERNS: readonly CalculationPattern[] = [
+  'singapore-ten-frame',
+  'singapore-ten-frame-jap',
+] as const;
+
+export function isSequencedSheetPattern(pattern?: CalculationPattern): boolean {
+  return pattern !== undefined && SEQUENCED_SHEET_PATTERNS.includes(pattern);
+}
 
 /**
  * ダイアグラム付きSingapore Mathかどうかを判定

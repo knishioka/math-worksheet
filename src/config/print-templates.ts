@@ -610,7 +610,7 @@ function toColumnCounts([one, two, three]: ColumnCounts): Record<
  * 実測は scripts/check-singapore-layout.mjs で行う。
  */
 const SINGAPORE_DIAGRAM_COUNTS: Record<
-  'bar-model' | 'bar-model-jap' | 'number-bond',
+  'bar-model' | 'bar-model-jap' | 'number-bond' | 'ten-frame' | 'ten-frame-jap',
   (grade: Grade) => { plain: ColumnCounts; equation: ColumnCounts }
 > = {
   'bar-model': (grade) =>
@@ -624,6 +624,10 @@ const SINGAPORE_DIAGRAM_COUNTS: Record<
       : grade <= 4
         ? { plain: [6, 10, 12], equation: [5, 8, 12] }
         : { plain: [4, 8, 9], equation: [4, 6, 9] },
+  // 1年生だけの教材。図が低いので3列では18問まで並べられる。
+  // 日本語版は文章が2行になりやすく、2列（式欄なし）を少なくする
+  'ten-frame': () => ({ plain: [7, 14, 18], equation: [6, 10, 15] }),
+  'ten-frame-jap': () => ({ plain: [7, 12, 18], equation: [6, 10, 15] }),
   // 日本語版も英語版と同じ数で収まる
   'number-bond': (grade) =>
     grade === 1
@@ -646,7 +650,11 @@ function getSingaporeDiagramCounts(
         : pattern === 'singapore-number-bond' ||
             pattern === 'singapore-number-bond-jap'
           ? 'number-bond'
-          : undefined;
+          : pattern === 'singapore-ten-frame'
+            ? 'ten-frame'
+            : pattern === 'singapore-ten-frame-jap'
+              ? 'ten-frame-jap'
+              : undefined;
   if (!kind) return undefined;
   const counts = SINGAPORE_DIAGRAM_COUNTS[kind](grade ?? 1);
   const maxCounts = toColumnCounts(

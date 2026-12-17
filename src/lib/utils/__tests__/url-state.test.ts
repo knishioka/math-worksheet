@@ -151,15 +151,27 @@ describe('parseUrlSettings', () => {
 
   it('parses all params together', () => {
     const result = parseUrlSettings(
-      '?grade=3&type=basic&pattern=add-single-digit&cols=2&count=10',
+      '?grade=1&type=basic&pattern=add-single-digit&cols=2&count=10',
       defaults
     );
-    expect(result.grade).toBe(3);
+    expect(result.grade).toBe(1);
     expect(result.problemType).toBe('basic');
     expect(result.calculationPattern).toBe('add-single-digit');
     expect(result.operation).toBe('addition');
     expect(result.layoutColumns).toBe(2);
     expect(result.problemCount).toBe(10);
+  });
+
+  it('ignores a pattern that the grade does not offer', () => {
+    // 10のわくは1年生だけの教材
+    expect(
+      parseUrlSettings('?grade=2&pattern=singapore-ten-frame', defaults)
+        .calculationPattern
+    ).toBeUndefined();
+    expect(
+      parseUrlSettings('?grade=1&pattern=singapore-ten-frame-jap', defaults)
+        .calculationPattern
+    ).toBe('singapore-ten-frame-jap');
   });
 
   it('parses equation line flag for word problem settings', () => {

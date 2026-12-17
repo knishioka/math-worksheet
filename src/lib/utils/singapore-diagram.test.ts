@@ -152,6 +152,75 @@ describe('getSingaporeDiagramErrors', () => {
   });
 });
 
+describe('10のわくの検査', () => {
+  it('accepts 8 + 5 drawn as a full ten and 3 more', () => {
+    expect(
+      getSingaporeDiagramErrors(
+        {
+          diagramType: 'ten-frame',
+          frames: [
+            { filled: 8, added: 2 },
+            { filled: 0, added: 3 },
+          ],
+          ask: 'total',
+        },
+        13
+      )
+    ).toEqual([]);
+  });
+
+  it('rejects an overfilled frame and a second frame after a partial first', () => {
+    const errors = getSingaporeDiagramErrors(
+      {
+        diagramType: 'ten-frame',
+        frames: [{ filled: 7, added: 4 }, { filled: 2 }],
+        ask: 'total',
+      },
+      13
+    );
+    expect(errors).toContain('frame 0 has more than 10 counters');
+    expect(errors).toContain('the first frame must be full before the second');
+  });
+
+  it('rejects crossing out more counters than there are', () => {
+    expect(
+      getSingaporeDiagramErrors(
+        {
+          diagramType: 'ten-frame',
+          frames: [{ filled: 3, crossed: 5 }],
+          ask: 'remaining',
+        },
+        -2
+      )
+    ).toContain('frame 0 crosses out more than it has');
+  });
+});
+
+describe('10のわくの印と問い', () => {
+  it('rejects crosses on a total question and open circles on a remaining one', () => {
+    expect(
+      getSingaporeDiagramErrors(
+        {
+          diagramType: 'ten-frame',
+          frames: [{ filled: 7, crossed: 3 }],
+          ask: 'total',
+        },
+        7
+      )
+    ).toContain('total must not cross out counters');
+    expect(
+      getSingaporeDiagramErrors(
+        {
+          diagramType: 'ten-frame',
+          frames: [{ filled: 4, added: 2 }],
+          ask: 'remaining',
+        },
+        4
+      )
+    ).toContain('remaining must not add counters');
+  });
+});
+
 describe('spreadLabelCenters', () => {
   it('keeps labels that already fit where they are', () => {
     expect(

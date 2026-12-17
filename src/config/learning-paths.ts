@@ -172,6 +172,8 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: '同じ数を足す練習と引く練習を、行き来しよう。',
       check: '8＋3＝11なら、11−3はいくつ？ 10のまとまりも使おう。',
       patterns: [
+        // 10のわくで10のまとまりを目で見てから、式だけの練習へ進む
+        'singapore-ten-frame-jap',
         'add-to-10',
         'sub-from-10',
         'add-10-plus',

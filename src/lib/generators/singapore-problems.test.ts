@@ -126,14 +126,18 @@ describe('Singapore Math 日本語版', () => {
     const singapore = buildWorksheetCatalog().filter(
       (m) => m.category === 'singapore'
     );
-    expect(singapore).toHaveLength(2);
+    expect(singapore).toHaveLength(3);
     singapore.forEach((material) => {
       expect(material.versions.map((v) => v.language).sort()).toEqual([
         'en',
         'ja',
       ]);
+      // Ten Frame は1年生だけ、線分図とナンバーボンドは全学年
+      const tenFrame = material.versions.some((v) =>
+        v.pattern?.startsWith('singapore-ten-frame')
+      );
       material.versions.forEach((v) =>
-        expect(v.grades).toEqual([1, 2, 3, 4, 5, 6])
+        expect(v.grades).toEqual(tenFrame ? [1] : [1, 2, 3, 4, 5, 6])
       );
     });
   });

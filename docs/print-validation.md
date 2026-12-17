@@ -31,7 +31,7 @@ npm run check:singapore -- "$url" 2
 | `check:layout` | 筆算・暗算・文章題などの代表例で、用紙の高さや余白を確認する | `.playwright-cli/layout-check/` |
 | `check:curriculum -- … --print-only` | 印刷用 iframe からの複数ページPDF、超過時の印刷中止、学習画面の操作を確認する | `.playwright-cli/curriculum-check/` |
 | `check:catalog` | 教材一覧の絞り込み、例題、言語別のプリント、ブラウザの「戻る」を確認する | `.playwright-cli/catalog/` |
-| `check:singapore -- … 2` | Singapore Math の図付きプリント144通りを上限の問題数で開き、問題用紙と解答用紙のそれぞれで A4 の超過、列からのはみ出し、図の文字の大きさ（10px 以上）と重なり、答えの赤字を確認する。末尾の数は作り直す回数で、問題数の上限を決めるときは 6 以上にする | 失敗したときだけ `.playwright-cli/singapore-layout/` |
+| `check:singapore -- … 2` | Singapore Math の図付きプリント（線分図・ナンバーボンドの144通りと1年生の10のわく12通り）を上限の問題数で開き、問題用紙と解答用紙のそれぞれで A4 の超過、列からのはみ出し、図の文字の大きさ（10px 以上）と重なり、答えの赤字（10のわくは赤い●の数）を確認する。末尾の数は作り直す回数で、問題数の上限を決めるときは 6 以上にする | 失敗したときだけ `.playwright-cli/singapore-layout/` |
 
 GitHub Actions はアプリの変更を含むPRでテスト・lint・型チェック付きビルドと上記のブラウザ検証を実行します。文書だけのPRではこれらを省略し、`main` へのpushではテスト・lint・ビルドの成功後に GitHub Pages へ公開します。[ワークフロー](../.github/workflows/deploy.yml)
 

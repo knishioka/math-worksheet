@@ -335,6 +335,8 @@ const BASE_DIFFICULTY: Partial<Record<CalculationPattern, DifficultyLevel>> = {
   'singapore-number-bond': 1,
   'singapore-bar-model-jap': 2,
   'singapore-number-bond-jap': 1,
+  'singapore-ten-frame': 1,
+  'singapore-ten-frame-jap': 1,
 
   // === 暗算のコツ (anzan) ===
   'anzan-complement-10': 1,

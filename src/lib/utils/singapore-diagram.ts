@@ -1,5 +1,6 @@
 import type {
   SingaporeDiagram,
+  TenFrameDiagram,
   UnitBarDiagram,
   UnitBarLabel,
   UnitBarRow,
@@ -152,9 +153,67 @@ function getUnitBarErrors(diagram: UnitBarDiagram): string[] {
   return errors;
 }
 
+/** 10のわくで問われている数（数える・足りない・残り） */
+export function getTenFrameValue(diagram: TenFrameDiagram): number {
+  const sum = (
+    pick: (frame: TenFrameDiagram['frames'][number]) => number
+  ): number => diagram.frames.reduce((total, frame) => total + pick(frame), 0);
+  switch (diagram.ask) {
+    case 'total':
+      return sum((frame) => frame.filled + (frame.added ?? 0));
+    case 'missing':
+      return sum((frame) => 10 - frame.filled - (frame.added ?? 0));
+    case 'remaining':
+      return sum((frame) => frame.filled - (frame.crossed ?? 0));
+  }
+}
+
+function isCount(value: number | undefined): boolean {
+  return value === undefined || (Number.isInteger(value) && value >= 0);
+}
+
+function getTenFrameErrors(diagram: TenFrameDiagram): string[] {
+  const errors: string[] = [];
+  if (diagram.frames.length < 1 || diagram.frames.length > 2) {
+    errors.push('ten frame needs 1 or 2 frames');
+  }
+  diagram.frames.forEach((frame, i) => {
+    if (![frame.filled, frame.added, frame.crossed].every(isCount)) {
+      errors.push(`frame ${i} counts must be whole numbers`);
+    }
+    if (frame.filled + (frame.added ?? 0) > 10) {
+      errors.push(`frame ${i} has more than 10 counters`);
+    }
+    if ((frame.crossed ?? 0) > frame.filled) {
+      errors.push(`frame ${i} crosses out more than it has`);
+    }
+    if (frame.added && frame.crossed) {
+      errors.push(`frame ${i} both adds and crosses out`);
+    }
+  });
+  // 2枠目を使うのは1枠目が10でいっぱいのときだけ（10のまとまりを見せる）
+  const [first, second] = diagram.frames;
+  if (second && first.filled + (first.added ?? 0) !== 10) {
+    errors.push('the first frame must be full before the second');
+  }
+  if (diagram.ask === 'missing' && diagram.frames.length !== 1) {
+    errors.push('missing asks about a single frame');
+  }
+  // ○は「あわせて」、×は「のこり」の問題だけで使う（図と問いを食い違わせない）
+  if (diagram.ask !== 'total' && diagram.frames.some((f) => f.added)) {
+    errors.push(`${diagram.ask} must not add counters`);
+  }
+  if (diagram.ask !== 'remaining' && diagram.frames.some((f) => f.crossed)) {
+    errors.push(`${diagram.ask} must not cross out counters`);
+  }
+  return errors;
+}
+
 /** 図の中で伏せている値（問題用紙で `?` になる値）を返す */
 export function getHiddenDiagramValues(diagram: SingaporeDiagram): string[] {
   switch (diagram.diagramType) {
+    case 'ten-frame':
+      return [String(getTenFrameValue(diagram))];
     case 'unit-bar':
       return collectUnitBarLabels(diagram)
         .filter((label) => label.hidden)
@@ -208,6 +267,9 @@ export function getSingaporeDiagramErrors(
   const errors: string[] = [];
   if (diagram.diagramType === 'unit-bar') {
     errors.push(...getUnitBarErrors(diagram));
+  }
+  if (diagram.diagramType === 'ten-frame') {
+    errors.push(...getTenFrameErrors(diagram));
   }
   if (diagram.diagramType === 'number-bond') {
     if (diagram.parts.length < 2) {
