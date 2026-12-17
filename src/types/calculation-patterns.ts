@@ -103,6 +103,8 @@ export type CalculationPattern =
   | 'word-en' // English word problems for international schools
   | 'singapore-bar-model' // Singapore Math: bar model problems
   | 'singapore-number-bond' // Singapore Math: number bond decomposition
+  | 'singapore-bar-model-jap' // Singapore Math 日本語版: 線分図
+  | 'singapore-number-bond-jap' // Singapore Math 日本語版: ナンバーボンド
 
   // お金の計算（1-4年生）
   | 'money-change-jap' // おつりの計算（日本円）
@@ -236,6 +238,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'word-en',
     'singapore-bar-model',
     'singapore-number-bond',
+    'singapore-bar-model-jap',
+    'singapore-number-bond-jap',
     'money-change-jap',
     'money-total-jap',
     'money-change-en',
@@ -266,6 +270,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'money-payment-en',
     'singapore-bar-model',
     'singapore-number-bond',
+    'singapore-bar-model-jap',
+    'singapore-number-bond-jap',
     'time-reading-jap',
     'time-elapsed-jap',
     'time-reading-en',
@@ -316,6 +322,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'money-payment-en',
     'singapore-bar-model',
     'singapore-number-bond',
+    'singapore-bar-model-jap',
+    'singapore-number-bond-jap',
     'time-reading-jap',
     'time-elapsed-jap',
     'time-calc-jap',
@@ -399,6 +407,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'money-payment-en',
     'singapore-bar-model',
     'singapore-number-bond',
+    'singapore-bar-model-jap',
+    'singapore-number-bond-jap',
     'time-reading-jap',
     'time-elapsed-jap',
     'time-calc-jap',
@@ -476,6 +486,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'word-en',
     'singapore-bar-model',
     'singapore-number-bond',
+    'singapore-bar-model-jap',
+    'singapore-number-bond-jap',
     'unit-length-jap',
     'unit-weight-jap',
     'unit-capacity-jap',
@@ -534,6 +546,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'word-en',
     'singapore-bar-model',
     'singapore-number-bond',
+    'singapore-bar-model-jap',
+    'singapore-number-bond-jap',
     'unit-length-jap',
     'unit-weight-jap',
     'unit-capacity-jap',
@@ -682,6 +696,8 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   'word-en': '英語の文章題｜学年別ミックス',
   'singapore-bar-model': 'Singapore Math: Bar Model',
   'singapore-number-bond': 'Singapore Math: Number Bond',
+  'singapore-bar-model-jap': 'Singapore Math: 線分図（バーモデル）',
+  'singapore-number-bond-jap': 'Singapore Math: ナンバーボンド（数の分解）',
 
   // お金の計算
   'money-change-jap': 'おつりの計算',
@@ -890,6 +906,10 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
     'Singapore bar model problems focusing on part-whole and comparison reasoning',
   'singapore-number-bond':
     'Number bond decomposition problems that break a whole into related parts',
+  'singapore-bar-model-jap':
+    '線分図で全体と部分・ちがい・倍・比を読み取って解く文章題',
+  'singapore-number-bond-jap':
+    '全体がどんな数に分かれるかを、円をつないだ図で考える',
 
   // お金の計算
   'money-change-jap': '100円で68円のお菓子を買ったら、おつりはいくら？',

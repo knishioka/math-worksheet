@@ -34,6 +34,10 @@ import {
   generateSingaporeNumberBond,
 } from '../singapore-problems-en';
 import {
+  generateSingaporeBarModelJa,
+  generateSingaporeNumberBondJa,
+} from '../singapore-problems';
+import {
   generateComplement10,
   generateComplement100,
   generateChangeMaking,
@@ -323,6 +327,10 @@ export function generatePatternProblems(
       return generateSingaporeBarModel(settings.grade, count);
     case 'singapore-number-bond':
       return generateSingaporeNumberBond(settings.grade, count);
+    case 'singapore-bar-model-jap':
+      return generateSingaporeBarModelJa(settings.grade, count);
+    case 'singapore-number-bond-jap':
+      return generateSingaporeNumberBondJa(settings.grade, count);
 
     // お金の計算（日本円）
     case 'money-change-jap':

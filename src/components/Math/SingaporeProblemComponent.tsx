@@ -19,7 +19,8 @@ interface SingaporeProblemComponentProps {
 export const SingaporeProblemComponent: React.FC<
   SingaporeProblemComponentProps
 > = ({ problem, showAnswer = false, showEquationLine = false }) => {
-  const { diagram, problemText, answer, unit, category } = problem;
+  const { diagram, problemText, answer, unit, category, language } = problem;
+  const japanese = language === 'ja';
 
   return (
     <div
@@ -62,7 +63,7 @@ export const SingaporeProblemComponent: React.FC<
 
       {showEquationLine && (
         <EquationLine
-          label="Equation:"
+          label={japanese ? '式:' : 'Equation:'}
           labelColor="#000"
           labelFontSize="12px"
           minWidth={category === 'number-bond' ? '2.5rem' : '3.5rem'}
@@ -71,7 +72,9 @@ export const SingaporeProblemComponent: React.FC<
 
       {/* Answer line — shown for all Singapore Math categories */}
       <div style={wordProblemAnswerRowStyle}>
-        <span style={{ color: '#000', fontSize: '12px' }}>Answer:</span>
+        <span style={{ color: '#000', fontSize: '12px' }}>
+          {japanese ? '答え:' : 'Answer:'}
+        </span>
         <div
           style={{
             ...wordProblemAnswerUnderlineStyle,
@@ -83,10 +86,12 @@ export const SingaporeProblemComponent: React.FC<
           {showAnswer && (
             <span style={{ fontWeight: 500, color: '#000' }}>
               {answer}
-              {unit && ` ${unit}`}
+              {unit && !japanese && ` ${unit}`}
             </span>
           )}
         </div>
+        {/* 日本語版は他の文章題と同じく、単位を記入欄の後ろに書く */}
+        {japanese && unit && <span style={{ fontSize: '14px' }}>{unit}</span>}
       </div>
     </div>
   );
