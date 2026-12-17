@@ -3,6 +3,7 @@ import type { UnitBarDiagram } from '../../types';
 import {
   getSingaporeDiagramErrors,
   getUnitBarExtent,
+  spreadLabelCenters,
 } from './singapore-diagram';
 
 const ratioDiagram: UnitBarDiagram = {
@@ -82,5 +83,124 @@ describe('getSingaporeDiagramErrors', () => {
         6
       )
     ).toContain('number bond parts sum 9 != whole 10');
+  });
+
+  it('rejects negative offsets and a diagram without length', () => {
+    const shifted: UnitBarDiagram = {
+      ...ratioDiagram,
+      rows: [{ ...ratioDiagram.rows[0], offset: -100 }, ratioDiagram.rows[1]],
+    };
+    expect(getSingaporeDiagramErrors(shifted, 100)).toContain(
+      'row 0 has an invalid offset -100'
+    );
+    const empty: UnitBarDiagram = {
+      diagramType: 'unit-bar',
+      rows: [
+        {
+          offset: -5,
+          parts: [{ value: 5, label: { text: '5', hidden: true } }],
+        },
+      ],
+    };
+    expect(getSingaporeDiagramErrors(empty, 5)).toContain(
+      'unit-bar has no length'
+    );
+  });
+
+  it('rejects side braces and brackets that point between rows', () => {
+    const fractional: UnitBarDiagram = {
+      ...ratioDiagram,
+      sideBraces: [{ fromRow: 0.5, toRow: 1, label: { text: 'all' } }],
+    };
+    expect(getSingaporeDiagramErrors(fractional, 100)).toContain(
+      'side brace 0 has invalid rows'
+    );
+  });
+
+  it('rejects malformed number bonds', () => {
+    expect(
+      getSingaporeDiagramErrors(
+        { diagramType: 'number-bond', whole: 4, parts: [7, -3], hidden: 0 },
+        7
+      )
+    ).toContain('number bond values must be positive');
+    expect(
+      getSingaporeDiagramErrors(
+        { diagramType: 'number-bond', whole: 5, parts: [5], hidden: 'whole' },
+        5
+      )
+    ).toContain('number bond needs at least 2 parts');
+  });
+
+  it('rejects a second hidden value that is not the answer', () => {
+    const twoUnknowns: UnitBarDiagram = {
+      ...ratioDiagram,
+      brackets: [
+        ratioDiagram.brackets![0],
+        {
+          row: 1,
+          side: 'below',
+          from: 100,
+          to: 150,
+          label: { text: '50', hidden: true },
+        },
+      ],
+    };
+    expect(getSingaporeDiagramErrors(twoUnknowns, 100)).toContain(
+      'hidden values 50 differ from the answer'
+    );
+  });
+});
+
+describe('spreadLabelCenters', () => {
+  it('keeps labels that already fit where they are', () => {
+    expect(
+      spreadLabelCenters(
+        [
+          { center: 20, width: 10 },
+          { center: 80, width: 10 },
+        ],
+        0,
+        100
+      )
+    ).toEqual([20, 80]);
+  });
+
+  it('pushes a wide label away from its neighbour and inside the edges', () => {
+    const labels = [
+      { center: 10, width: 33 },
+      { center: 30, width: 14 },
+    ];
+    const [a, b] = spreadLabelCenters(labels, 0, 100);
+    expect(a - 33 / 2).toBeGreaterThanOrEqual(0);
+    expect(b - 14 / 2).toBeGreaterThanOrEqual(a + 33 / 2 + 4);
+  });
+
+  it('pulls labels back from the right edge', () => {
+    const [a, b] = spreadLabelCenters(
+      [
+        { center: 95, width: 20 },
+        { center: 85, width: 20 },
+      ],
+      0,
+      100
+    );
+    expect(a + 10).toBeLessThanOrEqual(100);
+    expect(b + 10 + 4).toBeLessThanOrEqual(a - 10);
+  });
+
+  it('centres labels that are wider than the range together', () => {
+    const [a, b] = spreadLabelCenters(
+      [
+        { center: 20, width: 60 },
+        { center: 70, width: 60 },
+      ],
+      0,
+      100
+    );
+    // 重ならず、はみ出しは左右に半分ずつ
+    expect(b - a).toBe(64);
+    expect(a - 30).toBeCloseTo(-12);
+    expect(b + 30).toBeCloseTo(112);
   });
 });

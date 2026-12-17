@@ -334,6 +334,7 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
                       number={number}
                       showAnswer={showAnswers}
                       showEquationLine={showEquationLine}
+                      compact={layoutColumns === 3}
                     />
                   </div>
                 );
@@ -545,6 +546,8 @@ interface ProblemItemProps {
   number: number;
   showAnswer?: boolean;
   showEquationLine?: boolean;
+  /** 3列のように列幅が狭いときに図を列幅に合わせて描く */
+  compact?: boolean;
 }
 
 const isDecFrac = (problem: Problem): problem is DecFracProblem =>
@@ -564,6 +567,7 @@ export function ProblemItem({
   number,
   showAnswer = false,
   showEquationLine = false,
+  compact = false,
 }: ProblemItemProps): React.ReactElement {
   const operationSymbol = {
     addition: '+',
@@ -854,6 +858,7 @@ export function ProblemItem({
             problem={sgProblem}
             showAnswer={showAnswer}
             showEquationLine={showEquationLine}
+            compact={compact}
           />
         </div>
       </div>

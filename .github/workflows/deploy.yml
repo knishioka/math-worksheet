@@ -82,6 +82,7 @@ jobs:
           npm run check:layout -- http://127.0.0.1:4173/math-worksheet/
           npm run check:curriculum -- http://127.0.0.1:4173/math-worksheet/ --print-only
           npm run check:catalog -- http://127.0.0.1:4173/math-worksheet/
+          npm run check:singapore -- http://127.0.0.1:4173/math-worksheet/ 2
 
       - name: Setup Pages
         if: github.ref == 'refs/heads/main'

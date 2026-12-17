@@ -381,7 +381,7 @@ describe('Print Templates', () => {
       // 5・6年の線分図は2段の図があるため少なくする
       expect(
         getEffectiveCounts('singapore', 'singapore-bar-model', 6).maxCounts
-      ).toEqual({ 1: 4, 2: 8, 3: 12 });
+      ).toEqual({ 1: 4, 2: 8, 3: 9 });
       // 2〜4年の Number Bond は3〜4つに分ける図があるため少なくする
       expect(
         getEffectiveCounts('singapore', 'singapore-number-bond', 3).maxCounts
@@ -433,16 +433,34 @@ describe('Print Templates', () => {
       );
     });
 
-    it('オーバーライドのA4閾値はテンプレートの閾値を超えない', () => {
-      const counts = getEffectiveCounts('singapore', 'singapore-bar-model', 4);
-      const template = getPrintTemplate('singapore');
-      for (const column of [1, 2, 3] as const) {
-        expect(counts.thresholds[column]).toBeLessThanOrEqual(
-          template.fitsInA4.threshold[column]
-        );
-        expect(counts.thresholds[column]).toBeLessThanOrEqual(
-          counts.maxCounts[column]
-        );
+    it('Singapore Math の推奨数・警告の閾値・上限は矛盾しない', () => {
+      const patterns = [
+        'singapore-bar-model',
+        'singapore-bar-model-jap',
+        'singapore-number-bond',
+        'singapore-number-bond-jap',
+      ] as const;
+      for (const pattern of patterns) {
+        for (const grade of [1, 2, 3, 4, 5, 6] as const) {
+          for (const equation of [false, true]) {
+            const counts = getEffectiveCounts(
+              'singapore',
+              pattern,
+              grade,
+              equation
+            );
+            for (const column of [1, 2, 3] as const) {
+              const label = `${pattern} ${grade}年 ${column}列 式欄${equation}`;
+              expect(
+                counts.recommendedCounts[column],
+                label
+              ).toBeLessThanOrEqual(counts.thresholds[column]);
+              expect(counts.thresholds[column], label).toBe(
+                counts.maxCounts[column]
+              );
+            }
+          }
+        }
       }
     });
   });
