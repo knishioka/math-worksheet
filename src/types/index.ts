@@ -223,10 +223,61 @@ export interface ComparisonDiagram {
   hidden: 'difference' | number;
 }
 
+/**
+ * 線分図のラベル。`hidden` のラベルは問題用紙で `?` に、解答用紙で `text` になる。
+ */
+export interface UnitBarLabel {
+  text: string;
+  hidden?: boolean;
+}
+
+/** 線分図の1区間。長さは図の中の値の単位で持ち、`unit` は同じ長さのユニット。 */
+export interface UnitBarPart {
+  value: number;
+  label?: UnitBarLabel;
+  /** 'shaded' は使った・あげた部分、'dashed' は増える前のまだない部分 */
+  style?: 'plain' | 'shaded' | 'dashed';
+}
+
+export interface UnitBarRow {
+  /** 行の左に書く名前（人物名など） */
+  name?: string;
+  /** 行の始まりの位置（値の単位）。前の行の残りの部分の下にそろえるときに使う */
+  offset?: number;
+  parts: UnitBarPart[];
+}
+
+/** 1つの行の上か下に付ける括弧。from と to は値の単位の位置 */
+export interface UnitBarBracket {
+  row: number;
+  side: 'above' | 'below';
+  from: number;
+  to: number;
+  label: UnitBarLabel;
+}
+
+/** 複数の行をまとめる右側の括弧（「合わせて」など） */
+export interface UnitBarSideBrace {
+  fromRow: number;
+  toRow: number;
+  label: UnitBarLabel;
+}
+
+/**
+ * 同じ長さのユニットで表す線分図。倍・比・分数・やりとり・変化の前後を描く。
+ */
+export interface UnitBarDiagram {
+  diagramType: 'unit-bar';
+  rows: UnitBarRow[];
+  brackets?: UnitBarBracket[];
+  sideBraces?: UnitBarSideBrace[];
+}
+
 export type SingaporeDiagram =
   | BarModelDiagram
   | NumberBondDiagram
-  | ComparisonDiagram;
+  | ComparisonDiagram
+  | UnitBarDiagram;
 
 export interface SingaporeProblem {
   id: string;

@@ -5,6 +5,7 @@ import {
   generateSingaporeBarModel,
   generateSingaporeNumberBond,
 } from './singapore-problems-en';
+import { getSingaporeDiagramErrors } from '../utils/singapore-diagram';
 
 describe('singapore-problems-en generators', () => {
   it('generates bar model problems with diagrams for grade 1-2', () => {
@@ -18,16 +19,19 @@ describe('singapore-problems-en generators', () => {
     });
   });
 
-  it('generates bar model problems without diagrams for grade 3+', () => {
-    const problems = generateSingaporeBarModel(4, 12);
-    expect(problems).toHaveLength(12);
-    problems.forEach((problem) => {
-      expect(problem.type).toBe('singapore');
-      expect(problem.category).toBe('bar-model');
-      expect(typeof problem.answer).toBe('number');
-      expect(problem.diagram).toBeUndefined();
-    });
-  });
+  it.each([1, 2, 3, 4, 5, 6] as const)(
+    'generates grade %i bar model problems with consistent unit-bar diagrams',
+    (grade) => {
+      const problems = generateSingaporeBarModel(grade, 200);
+      problems.forEach((problem) => {
+        expect(problem.category).toBe('bar-model');
+        expect(problem.diagram?.diagramType).toBe('unit-bar');
+        expect(
+          getSingaporeDiagramErrors(problem.diagram!, problem.answer)
+        ).toEqual([]);
+      });
+    }
+  );
 
   it('generates number bond problems with diagrams for grade 1', () => {
     const problems = generateSingaporeNumberBond(1, 10);
@@ -40,15 +44,22 @@ describe('singapore-problems-en generators', () => {
     });
   });
 
-  it('generates number bond problems without diagrams for grade 2+', () => {
-    const problems = generateSingaporeNumberBond(4, 10);
-    expect(problems).toHaveLength(10);
-    problems.forEach((problem) => {
-      expect(problem.type).toBe('singapore');
-      expect(problem.category).toBe('number-bond');
-      expect(typeof problem.answer).toBe('number');
-      expect(problem.diagram).toBeUndefined();
-    });
+  it.each([1, 2, 3, 4] as const)(
+    'generates grade %i number bond problems with consistent diagrams',
+    (grade) => {
+      const problems = generateSingaporeNumberBond(grade, 200);
+      problems.forEach((problem) => {
+        expect(problem.diagram?.diagramType).toBe('number-bond');
+        expect(
+          getSingaporeDiagramErrors(problem.diagram!, problem.answer)
+        ).toEqual([]);
+      });
+    }
+  );
+
+  it('keeps grade 5-6 number bond problems text-only', () => {
+    const problems = generateSingaporeNumberBond(6, 50);
+    problems.forEach((problem) => expect(problem.diagram).toBeUndefined());
   });
 
   it('never reuses the same name in two-person Singapore prompts', () => {
@@ -104,11 +115,17 @@ describe('bar model structure diversity', () => {
   });
 });
 
+it('uses ratios in simplest form', () => {
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  generateSingaporeBarModel(6, 300)
+    .map((p) => p.problemText.match(/is (\d+) : (\d+)\./))
+    .filter((m): m is RegExpMatchArray => m !== null)
+    .forEach((m) => expect(gcd(Number(m[1]), Number(m[2]))).toBe(1));
+});
+
 describe('number bond structure diversity', () => {
-  it('grade 3-4: produces 4-digit place value, sum-difference, and 3-part text problems', () => {
+  it('grade 3-4: produces 4-digit place value, sum-difference, and 3-part problems', () => {
     const problems = generateSingaporeNumberBond(4, 200);
-    // All grade 3-4 are text-only (no diagram)
-    problems.forEach((p) => expect(p.diagram).toBeUndefined());
     const has4Digit = problems.some(
       (p) => p.problemText.includes(' + ? + ') || p.problemText.match(/\d{4} =/)
     );

@@ -1,8 +1,25 @@
 import React from 'react';
 import type { BarModelDiagram } from '../../../types';
+import { answerDisplayStyle } from '../../../config/styles';
 
 interface BarModelDiagramProps {
   diagram: BarModelDiagram;
+  /** 解答用紙では伏せた値を赤字で書き入れる */
+  showAnswer?: boolean;
+}
+
+/** 伏せた値は問題用紙で `?`、解答用紙で赤字の値にする */
+function HiddenValue({
+  hidden,
+  value,
+  showAnswer,
+}: {
+  hidden: boolean;
+  value: number;
+  showAnswer: boolean;
+}): React.ReactElement {
+  if (!hidden) return <>{value}</>;
+  return showAnswer ? <span style={answerDisplayStyle}>{value}</span> : <>?</>;
 }
 
 const BAR_HEIGHT = 28;
@@ -31,8 +48,10 @@ const labelStyle: React.CSSProperties = {
 
 function PartWholeDiagram({
   diagram,
+  showAnswer,
 }: {
   diagram: Extract<BarModelDiagram, { variant: 'part-whole' }>;
+  showAnswer: boolean;
 }): React.ReactElement {
   const { totalValue, segments, hidden } = diagram;
   const hideTotal = hidden === 'total';
@@ -66,7 +85,11 @@ function PartWholeDiagram({
           />
         </svg>
         <div style={{ ...barStyle, flex: 1, background: '#f0f0f0' }}>
-          {hideTotal ? '?' : totalValue}
+          <HiddenValue
+            hidden={hideTotal}
+            value={totalValue}
+            showAnswer={showAnswer}
+          />
         </div>
       </div>
 
@@ -89,7 +112,11 @@ function PartWholeDiagram({
                   borderLeft: i === 0 ? '1.5px solid #000' : 'none',
                 }}
               >
-                {isHidden ? '?' : seg.value}
+                <HiddenValue
+                  hidden={isHidden}
+                  value={seg.value}
+                  showAnswer={showAnswer}
+                />
               </div>
               {seg.label && <div style={labelStyle}>{seg.label}</div>}
             </div>
@@ -102,8 +129,10 @@ function PartWholeDiagram({
 
 function ComparisonBarDiagram({
   diagram,
+  showAnswer,
 }: {
   diagram: Extract<BarModelDiagram, { variant: 'comparison' }>;
+  showAnswer: boolean;
 }): React.ReactElement {
   const { bars, differenceValue, hidden } = diagram;
   const maxValue = Math.max(...bars.map((b) => b.value));
@@ -151,7 +180,11 @@ function ComparisonBarDiagram({
                 flex: 'none',
               }}
             >
-              {isHidden ? '?' : bar.value}
+              <HiddenValue
+                hidden={isHidden}
+                value={bar.value}
+                showAnswer={showAnswer}
+              />
             </div>
           </div>
         );
@@ -175,7 +208,11 @@ function ComparisonBarDiagram({
               paddingTop: '1px',
             }}
           >
-            {hideDifference ? '?' : differenceValue}
+            <HiddenValue
+              hidden={hideDifference}
+              value={differenceValue}
+              showAnswer={showAnswer}
+            />
           </div>
         </div>
       )}
@@ -185,9 +222,10 @@ function ComparisonBarDiagram({
 
 export const BarModelDiagramComponent: React.FC<BarModelDiagramProps> = ({
   diagram,
+  showAnswer = false,
 }) => {
   if (diagram.variant === 'part-whole') {
-    return <PartWholeDiagram diagram={diagram} />;
+    return <PartWholeDiagram diagram={diagram} showAnswer={showAnswer} />;
   }
-  return <ComparisonBarDiagram diagram={diagram} />;
+  return <ComparisonBarDiagram diagram={diagram} showAnswer={showAnswer} />;
 };

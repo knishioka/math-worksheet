@@ -558,18 +558,6 @@ export const PATTERN_COUNT_OVERRIDES: Partial<
     recommendedCounts: { 1: 4, 2: 8, 3: 12 },
     maxCounts: { 1: 4, 2: 8, 3: 12 },
   },
-  // Singapore Math with diagrams — larger minProblemHeight
-  ...Object.fromEntries(
-    (['singapore-bar-model', 'singapore-number-bond'] as const).map(
-      (pattern) => [
-        pattern,
-        {
-          recommendedCounts: { 1: 5, 2: 8, 3: 12 },
-          maxCounts: { 1: 6, 2: 10, 3: 12 },
-        },
-      ]
-    )
-  ),
 };
 
 /**
@@ -603,6 +591,58 @@ const WORD_EN_ADVANCED_COUNTS: EffectiveCounts = {
   maxCounts: { 1: 10, 2: 12, 3: 12 },
   thresholds: { 1: 8, 2: 12, 3: 12 },
 };
+
+/** 1列・2列・3列の問題数 */
+type ColumnCounts = readonly [number, number, number];
+
+function toColumnCounts([one, two, three]: ColumnCounts): Record<
+  LayoutColumns,
+  number
+> {
+  return { 1: one, 2: two, 3: three };
+}
+
+/**
+ * Singapore Math の図付き問題の問題数（1列・2列・3列）。
+ * 図の高さが学年で変わるため、学年と式欄の有無ごとに実測した。5・6年の線分図は
+ * 2段の図と括弧が多く、Number Bond は2年から3〜4つに分ける図が加わる。
+ */
+const SINGAPORE_DIAGRAM_COUNTS: Record<
+  'bar-model' | 'number-bond',
+  (grade: Grade) => { plain: ColumnCounts; equation: ColumnCounts }
+> = {
+  'bar-model': (grade) =>
+    grade >= 5
+      ? { plain: [4, 8, 12], equation: [4, 6, 9] }
+      : { plain: [6, 10, 12], equation: [5, 8, 12] },
+  'number-bond': (grade) =>
+    grade === 1
+      ? { plain: [5, 10, 12], equation: [4, 8, 12] }
+      : grade <= 4
+        ? { plain: [5, 8, 12], equation: [4, 8, 9] }
+        : { plain: [6, 10, 12], equation: [6, 10, 12] },
+};
+
+function getSingaporeDiagramCounts(
+  pattern: CalculationPattern | undefined,
+  grade: Grade | undefined,
+  showEquationLine: boolean
+): EffectiveCounts | undefined {
+  const kind =
+    pattern === 'singapore-bar-model'
+      ? 'bar-model'
+      : pattern === 'singapore-number-bond'
+        ? 'number-bond'
+        : undefined;
+  if (!kind) return undefined;
+  const counts = SINGAPORE_DIAGRAM_COUNTS[kind](grade ?? 1);
+  const maxCounts = toColumnCounts(
+    showEquationLine ? counts.equation : counts.plain
+  );
+  // 推奨数は式欄があっても収まる数にそろえる
+  const recommendedCounts = toColumnCounts(counts.equation);
+  return { recommendedCounts, maxCounts, thresholds: maxCounts };
+}
 
 // 単元内の長い問題が各行に並んだ場合の実測行数。式の記入欄は1問につき約32px。
 const storyRows = {
@@ -656,6 +696,23 @@ export function getEffectiveCounts(
   showEquationLine = false
 ): EffectiveCounts {
   const template = PRINT_TEMPLATES[effectiveType];
+  const singapore = getSingaporeDiagramCounts(
+    calculationPattern,
+    grade,
+    showEquationLine
+  );
+  if (singapore) {
+    // 他の教材別の上限と同じく、警告の閾値はテンプレートの閾値を超えない
+    const { threshold } = template.fitsInA4;
+    return {
+      ...singapore,
+      thresholds: {
+        1: Math.min(threshold[1], singapore.maxCounts[1]),
+        2: Math.min(threshold[2], singapore.maxCounts[2]),
+        3: Math.min(threshold[3], singapore.maxCounts[3]),
+      },
+    };
+  }
   const override = calculationPattern
     ? PATTERN_COUNT_OVERRIDES[calculationPattern]
     : undefined;
