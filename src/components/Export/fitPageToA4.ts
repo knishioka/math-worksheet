@@ -37,7 +37,8 @@ export interface FitResult {
   scale: number;
 }
 
-const roundMargin = (margin: number): number => Number(margin.toFixed(MARGIN_PRECISION));
+const roundMargin = (margin: number): number =>
+  Number(margin.toFixed(MARGIN_PRECISION));
 
 export interface LayoutEstimateInput {
   problemCount: number;
@@ -74,7 +75,8 @@ export const estimatePageLayout = ({
   template,
 }: LayoutEstimateInput): LayoutEstimateResult => {
   const rows = Math.max(1, Math.ceil(problemCount / columns));
-  const minProblemHeightMm = parseFloat(template.layout.minProblemHeight) * MM_PER_PX;
+  const minProblemHeightMm =
+    parseFloat(template.layout.minProblemHeight) * MM_PER_PX;
   const rowGapMm = parseFloat(template.layout.rowGap) * MM_PER_PX;
   const contentHeightMm =
     HEADER_HEIGHT_MM + rows * (minProblemHeightMm + rowGapMm);
@@ -83,7 +85,7 @@ export const estimatePageLayout = ({
 
   let topMargin = Math.min(
     MAX_INITIAL_TOP_MARGIN_MM,
-    marginBudget * TOP_MARGIN_RATIO,
+    marginBudget * TOP_MARGIN_RATIO
   );
   let bottomMargin = marginBudget - topMargin;
 
@@ -130,7 +132,7 @@ export const estimatePageLayout = ({
 export const fitPageToA4 = (
   pageElement: HTMLDivElement,
   initialTop: number,
-  initialBottom: number,
+  initialBottom: number
 ): FitResult => {
   // 不正な値のバリデーション
   if (!Number.isFinite(initialTop) || initialTop < 0) {
@@ -148,8 +150,12 @@ export const fitPageToA4 = (
     }
   }
 
-  let top = Number.isFinite(initialTop) && initialTop >= 0 ? initialTop : MIN_MARGIN_MM;
-  let bottom = Number.isFinite(initialBottom) && initialBottom >= 0 ? initialBottom : MIN_MARGIN_MM;
+  let top =
+    Number.isFinite(initialTop) && initialTop >= 0 ? initialTop : MIN_MARGIN_MM;
+  let bottom =
+    Number.isFinite(initialBottom) && initialBottom >= 0
+      ? initialBottom
+      : MIN_MARGIN_MM;
 
   const setPadding = (): void => {
     const safeTop = Math.max(MIN_MARGIN_MM, roundMargin(top));
@@ -186,8 +192,12 @@ export const fitPageToA4 = (
     }
 
     // 上下余白から比例配分で削減量を計算
-    const topShare = totalAvailable === 0 ? EQUAL_SHARE_RATIO : availableTop / totalAvailable;
-    const bottomShare = totalAvailable === 0 ? EQUAL_SHARE_RATIO : availableBottom / totalAvailable;
+    const topShare =
+      totalAvailable === 0 ? EQUAL_SHARE_RATIO : availableTop / totalAvailable;
+    const bottomShare =
+      totalAvailable === 0
+        ? EQUAL_SHARE_RATIO
+        : availableBottom / totalAvailable;
 
     const topReduction = Math.min(availableTop, overflowMm * topShare);
     const bottomReduction = Math.min(availableBottom, overflowMm * bottomShare);
@@ -220,7 +230,10 @@ export const fitPageToA4 = (
     // スケール倍率を計算（0.85以上1.0以下に制限）
     const proposedScale =
       contentHeightPx > 0 ? availableContentPx / contentHeightPx : 1;
-    const scale = Math.min(1, Math.max(MIN_SCALE, Number(proposedScale.toFixed(SCALE_PRECISION))));
+    const scale = Math.min(
+      1,
+      Math.max(MIN_SCALE, Number(proposedScale.toFixed(SCALE_PRECISION)))
+    );
 
     if (import.meta.env.DEV && proposedScale < MIN_SCALE) {
       console.warn(
@@ -236,9 +249,8 @@ export const fitPageToA4 = (
 
       const scaledTopPaddingMm = expandPaddingForScale(top);
       const scaledBottomPaddingMm = expandPaddingForScale(bottom);
-      const scaledHorizontalPaddingMm = expandPaddingForScale(
-        HORIZONTAL_MARGIN_MM,
-      );
+      const scaledHorizontalPaddingMm =
+        expandPaddingForScale(HORIZONTAL_MARGIN_MM);
       const effectiveWidthMm = 210 / scale; // A4幅をスケールで割る
 
       // CSSでスケーリングを適用

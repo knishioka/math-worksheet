@@ -11,7 +11,10 @@ import { randomIntByGrade, rangeByGrade } from './grade-utils';
  * 温度差の計算問題を生成
  * Generate temperature difference problems
  */
-export function generateTemperatureDiff(grade: Grade, count: number): WordProblem[] {
+export function generateTemperatureDiff(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -26,11 +29,13 @@ export function generateTemperatureDiff(grade: Grade, count: number): WordProble
         middle: { min: 6, max: 22 },
         upper: { min: 8, max: 26 },
       });
-      const noonTemp = morningTemp + randomIntByGrade(grade, {
-        lower: { min: 4, max: 8 },
-        middle: { min: 5, max: 12 },
-        upper: { min: 6, max: 15 },
-      });
+      const noonTemp =
+        morningTemp +
+        randomIntByGrade(grade, {
+          lower: { min: 4, max: 8 },
+          middle: { min: 5, max: 12 },
+          upper: { min: 6, max: 15 },
+        });
       const tempRise = noonTemp - morningTemp;
 
       problemText = `朝の気温は${morningTemp}℃でした。昼には${noonTemp}℃になりました。何度上がりましたか？`;
@@ -42,11 +47,13 @@ export function generateTemperatureDiff(grade: Grade, count: number): WordProble
         middle: { min: 20, max: 32 },
         upper: { min: 22, max: 35 },
       });
-      const eveningTemp = afternoonTemp - randomIntByGrade(grade, {
-        lower: { min: 3, max: 7 },
-        middle: { min: 4, max: 10 },
-        upper: { min: 5, max: 12 },
-      });
+      const eveningTemp =
+        afternoonTemp -
+        randomIntByGrade(grade, {
+          lower: { min: 3, max: 7 },
+          middle: { min: 4, max: 10 },
+          upper: { min: 5, max: 12 },
+        });
       const tempDrop = afternoonTemp - eveningTemp;
 
       problemText = `午後の気温は${afternoonTemp}℃でした。夕方には${eveningTemp}℃になりました。何度下がりましたか？`;
@@ -58,11 +65,13 @@ export function generateTemperatureDiff(grade: Grade, count: number): WordProble
         middle: { min: 5, max: 18 },
         upper: { min: 6, max: 20 },
       });
-      const maxTemp = minTemp + randomIntByGrade(grade, {
-        lower: { min: 6, max: 10 },
-        middle: { min: 7, max: 15 },
-        upper: { min: 8, max: 18 },
-      });
+      const maxTemp =
+        minTemp +
+        randomIntByGrade(grade, {
+          lower: { min: 6, max: 10 },
+          middle: { min: 7, max: 15 },
+          upper: { min: 8, max: 18 },
+        });
       const tempDiff = maxTemp - minTemp;
 
       problemText = `今日の最低気温は${minTemp}℃、最高気温は${maxTemp}℃でした。気温差は何度ですか？`;
@@ -86,7 +95,10 @@ export function generateTemperatureDiff(grade: Grade, count: number): WordProble
  * 温度の変換問題を生成（高学年向け）
  * Generate temperature conversion problems (for higher grades)
  */
-export function generateTemperatureConversion(grade: Grade, count: number): WordProblem[] {
+export function generateTemperatureConversion(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -101,7 +113,7 @@ export function generateTemperatureConversion(grade: Grade, count: number): Word
         middle: { min: -2, max: 35 },
         upper: { min: -5, max: 40 },
       });
-      const fahrenheit = Math.round((celsius * 9 / 5) + 32);
+      const fahrenheit = Math.round((celsius * 9) / 5 + 32);
 
       problemText = `摂氏${celsius}℃は華氏何度ですか？（計算式：℉ = ℃ × 9/5 + 32）`;
       answer = fahrenheit;
@@ -113,7 +125,7 @@ export function generateTemperatureConversion(grade: Grade, count: number): Word
         upper: { min: 20, max: 108 },
       });
       const fahrenheit = randomInt(fahrenheitRange.min, fahrenheitRange.max);
-      const celsius = Math.round((fahrenheit - 32) * 5 / 9);
+      const celsius = Math.round(((fahrenheit - 32) * 5) / 9);
 
       problemText = `華氏${fahrenheit}℉は摂氏何度ですか？（計算式：℃ = (℉ - 32) × 5/9）`;
       answer = celsius;
@@ -122,7 +134,10 @@ export function generateTemperatureConversion(grade: Grade, count: number): Word
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: grade >= 5 ? ('multiplication' as Operation) : ('addition' as Operation),
+      operation:
+        grade >= 5
+          ? ('multiplication' as Operation)
+          : ('addition' as Operation),
       problemText,
       answer,
       unit: conversionType === 0 ? '℉' : '℃',

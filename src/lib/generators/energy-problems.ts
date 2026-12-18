@@ -11,7 +11,10 @@ import { randomIntByGrade, rangeByGrade, scaleByGrade } from './grade-utils';
  * 電気使用量の計算問題を生成
  * Generate energy usage problems
  */
-export function generateEnergyUsage(grade: Grade, count: number): WordProblem[] {
+export function generateEnergyUsage(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   const appliances = [
@@ -32,11 +35,14 @@ export function generateEnergyUsage(grade: Grade, count: number): WordProblem[] 
       const appliance = appliances[randomInt(0, appliances.length - 1)];
       const wattChoices = appliance.wattHour.slice(
         0,
-        Math.min(appliance.wattHour.length, scaleByGrade(grade, {
-          lower: 2,
-          middle: 3,
-          upper: appliance.wattHour.length,
-        }))
+        Math.min(
+          appliance.wattHour.length,
+          scaleByGrade(grade, {
+            lower: 2,
+            middle: 3,
+            upper: appliance.wattHour.length,
+          })
+        )
       );
       const wattHour = wattChoices[randomInt(0, wattChoices.length - 1)];
       const hours = randomIntByGrade(grade, {
@@ -50,11 +56,12 @@ export function generateEnergyUsage(grade: Grade, count: number): WordProblem[] 
       answer = totalWh;
     } else {
       // 1日の使用量から1ヶ月を計算
-      const dailyWh = randomIntByGrade(grade, {
-        lower: { min: 4, max: 12 },
-        middle: { min: 6, max: 18 },
-        upper: { min: 10, max: 24 },
-      }) * 100;
+      const dailyWh =
+        randomIntByGrade(grade, {
+          lower: { min: 4, max: 12 },
+          middle: { min: 6, max: 18 },
+          upper: { min: 10, max: 24 },
+        }) * 100;
       const days = rangeByGrade(grade, {
         lower: { min: 20, max: 25 },
         middle: { min: 25, max: 30 },
@@ -84,7 +91,10 @@ export function generateEnergyUsage(grade: Grade, count: number): WordProblem[] 
  * 節約額の計算問題を生成
  * Generate energy saving problems
  */
-export function generateEnergySaving(grade: Grade, count: number): WordProblem[] {
+export function generateEnergySaving(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -94,25 +104,28 @@ export function generateEnergySaving(grade: Grade, count: number): WordProblem[]
 
     if (problemType === 0) {
       // 月々の節約額から年間節約額を計算
-      const monthlySaving = randomIntByGrade(grade, {
-        lower: { min: 2, max: 8 },
-        middle: { min: 3, max: 12 },
-        upper: { min: 5, max: 18 },
-      }) * 100;
+      const monthlySaving =
+        randomIntByGrade(grade, {
+          lower: { min: 2, max: 8 },
+          middle: { min: 3, max: 12 },
+          upper: { min: 5, max: 18 },
+        }) * 100;
       const yearlySaving = monthlySaving * 12;
 
       problemText = `LED電球に変えて、月に${monthlySaving}円節約できました。1年間では何円節約できますか？`;
       answer = yearlySaving;
     } else {
       // 電気使用量の削減
-      const beforeWh = randomIntByGrade(grade, {
-        lower: { min: 35, max: 70 },
-        middle: { min: 45, max: 100 },
-        upper: { min: 60, max: 140 },
-      }) * 100;
+      const beforeWh =
+        randomIntByGrade(grade, {
+          lower: { min: 35, max: 70 },
+          middle: { min: 45, max: 100 },
+          upper: { min: 60, max: 140 },
+        }) * 100;
       const reductionOptions = grade <= 3 ? [10, 15, 20] : [15, 20, 25, 30, 35];
-      const reductionPercent = reductionOptions[randomInt(0, reductionOptions.length - 1)];
-      const reductionWh = Math.floor(beforeWh * reductionPercent / 100);
+      const reductionPercent =
+        reductionOptions[randomInt(0, reductionOptions.length - 1)];
+      const reductionWh = Math.floor((beforeWh * reductionPercent) / 100);
 
       problemText = `月に${beforeWh}Whの電気を使っていましたが、${reductionPercent}%削減しました。何Wh減りましたか？`;
       answer = reductionWh;
@@ -121,7 +134,10 @@ export function generateEnergySaving(grade: Grade, count: number): WordProblem[]
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: problemType === 0 ? ('multiplication' as Operation) : ('division' as Operation),
+      operation:
+        problemType === 0
+          ? ('multiplication' as Operation)
+          : ('division' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '円' : 'Wh',

@@ -26,11 +26,12 @@ export function generateUnitLength(grade: Grade, count: number): WordProblem[] {
         middle: { min: 2, max: 9 },
         upper: { min: 3, max: 12 },
       });
-      const centimeters = randomIntByGrade(grade, {
-        lower: { min: 0, max: 5 },
-        middle: { min: 0, max: 8 },
-        upper: { min: 0, max: 9 },
-      }) * 10;
+      const centimeters =
+        randomIntByGrade(grade, {
+          lower: { min: 0, max: 5 },
+          middle: { min: 0, max: 8 },
+          upper: { min: 0, max: 9 },
+        }) * 10;
       const totalCm = meters * 100 + centimeters;
 
       problemText = `${meters}m ${centimeters}cm は何cmですか？`;
@@ -54,11 +55,12 @@ export function generateUnitLength(grade: Grade, count: number): WordProblem[] {
         middle: { min: 1, max: 5 },
         upper: { min: 2, max: 8 },
       });
-      const meters = randomIntByGrade(grade, {
-        lower: { min: 0, max: 6 },
-        middle: { min: 0, max: 8 },
-        upper: { min: 0, max: 9 },
-      }) * 100;
+      const meters =
+        randomIntByGrade(grade, {
+          lower: { min: 0, max: 6 },
+          middle: { min: 0, max: 8 },
+          upper: { min: 0, max: 9 },
+        }) * 100;
       const totalM = kilometers * 1000 + meters;
 
       problemText = `${kilometers}km ${meters}m は何mですか？`;
@@ -108,11 +110,12 @@ export function generateUnitWeight(grade: Grade, count: number): WordProblem[] {
         middle: { min: 1, max: 5 },
         upper: { min: 2, max: 7 },
       });
-      const grams = randomIntByGrade(grade, {
-        lower: { min: 0, max: 5 },
-        middle: { min: 0, max: 8 },
-        upper: { min: 0, max: 9 },
-      }) * 100;
+      const grams =
+        randomIntByGrade(grade, {
+          lower: { min: 0, max: 5 },
+          middle: { min: 0, max: 8 },
+          upper: { min: 0, max: 9 },
+        }) * 100;
       const totalG = kilograms * 1000 + grams;
 
       problemText = `${kilograms}kg ${grams}g は何gですか？`;
@@ -148,7 +151,10 @@ export function generateUnitWeight(grade: Grade, count: number): WordProblem[] {
  * かさの単位変換問題を生成
  * Generate capacity unit conversion problems
  */
-export function generateUnitCapacity(grade: Grade, count: number): WordProblem[] {
+export function generateUnitCapacity(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -163,11 +169,12 @@ export function generateUnitCapacity(grade: Grade, count: number): WordProblem[]
         middle: { min: 1, max: 5 },
         upper: { min: 2, max: 7 },
       });
-      const milliliters = randomIntByGrade(grade, {
-        lower: { min: 0, max: 5 },
-        middle: { min: 0, max: 8 },
-        upper: { min: 0, max: 9 },
-      }) * 100;
+      const milliliters =
+        randomIntByGrade(grade, {
+          lower: { min: 0, max: 5 },
+          middle: { min: 0, max: 8 },
+          upper: { min: 0, max: 9 },
+        }) * 100;
       const totalMl = liters * 1000 + milliliters;
 
       problemText = `${liters}L ${milliliters}mL は何mLですか？`;

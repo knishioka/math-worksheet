@@ -11,7 +11,10 @@ import { rangeByGrade, randomIntByGrade, scaleByGrade } from './grade-utils';
  * 日数の計算問題を生成（英語）
  * Generate days calculation problems (English)
  */
-export function generateCalendarDaysEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateCalendarDaysEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   const months = [
@@ -51,7 +54,7 @@ export function generateCalendarDaysEn(grade: Grade, count: number): WordProblem
       const endDay = startDay + daysToAdd;
 
       const ordinal = (n: number): string => {
-        const s = ["th", "st", "nd", "rd"];
+        const s = ['th', 'st', 'nd', 'rd'];
         const v = n % 100;
         return n + (s[(v - 20) % 10] || s[v] || s[0]);
       };
@@ -60,7 +63,8 @@ export function generateCalendarDaysEn(grade: Grade, count: number): WordProblem
         problemText = `Today is ${month.name} ${ordinal(startDay)}. What date is it ${daysToAdd} days later?`;
         answer = `${month.name} ${ordinal(endDay)}`;
       } else {
-        const nextMonthIndex = (months.findIndex(m => m.name === month.name) + 1) % 12;
+        const nextMonthIndex =
+          (months.findIndex((m) => m.name === month.name) + 1) % 12;
         const nextMonth = months[nextMonthIndex];
         const nextMonthDay = endDay - month.days;
         problemText = `Today is ${month.name} ${ordinal(startDay)}. What date is it ${daysToAdd} days later?`;
@@ -96,7 +100,10 @@ export function generateCalendarDaysEn(grade: Grade, count: number): WordProblem
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 2 ? ('addition' as Operation) : ('subtraction' as Operation),
+      operation:
+        problemType === 2
+          ? ('addition' as Operation)
+          : ('subtraction' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '' : 'days',
@@ -112,7 +119,10 @@ export function generateCalendarDaysEn(grade: Grade, count: number): WordProblem
  * 週数の計算問題を生成（英語）
  * Generate weeks calculation problems (English)
  */
-export function generateCalendarWeekEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateCalendarWeekEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -146,7 +156,10 @@ export function generateCalendarWeekEn(grade: Grade, count: number): WordProblem
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('division' as Operation) : ('multiplication' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('multiplication' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? 'weeks' : 'days',
@@ -162,7 +175,10 @@ export function generateCalendarWeekEn(grade: Grade, count: number): WordProblem
  * 年齢の計算問題を生成（英語）
  * Generate age calculation problems (English)
  */
-export function generateCalendarAgeEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateCalendarAgeEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   const currentYear = new Date().getFullYear();
@@ -195,11 +211,15 @@ export function generateCalendarAgeEn(grade: Grade, count: number): WordProblemE
         upper: 4,
       });
       const youngerMax = age1 - youngerBuffer;
-      const youngerMin = Math.max(5, youngerMax - scaleByGrade(grade, {
-        lower: 2,
-        middle: 3,
-        upper: 4,
-      }));
+      const youngerMin = Math.max(
+        5,
+        youngerMax -
+          scaleByGrade(grade, {
+            lower: 2,
+            middle: 3,
+            upper: 4,
+          })
+      );
       const age2 = randomInt(Math.min(youngerMin, youngerMax - 1), youngerMax);
       const ageDiff = age1 - age2;
 

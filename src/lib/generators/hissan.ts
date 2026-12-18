@@ -57,7 +57,9 @@ function getNumberRange(grade: Grade, operation: Operation): [number, number] {
 /**
  * 筆算のたし算問題を生成
  */
-function generateHissanAddition(options: HissanGeneratorOptions): HissanProblem {
+function generateHissanAddition(
+  options: HissanGeneratorOptions
+): HissanProblem {
   const [min, max] = getNumberRange(options.grade, 'addition');
 
   const operand1 = Math.floor(Math.random() * (max - min + 1)) + min;
@@ -161,7 +163,8 @@ function generateHissanDivision(
   }
 
   const dividend = divisor * quotient;
-  const remainder = options.grade >= 4 ? Math.floor(Math.random() * divisor) : 0;
+  const remainder =
+    options.grade >= 4 ? Math.floor(Math.random() * divisor) : 0;
   const finalDividend = dividend + remainder;
 
   return {

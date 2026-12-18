@@ -10,15 +10,20 @@ import { randomInt, generateId } from '../utils/math';
  * 時刻の計算問題（○分後）を生成（英語）
  * Generate time calculation problems (minutes after) (English)
  */
-export function generateTimeReadingEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateTimeReadingEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
     const startHour = randomInt(1, 11);
-    const startMinute = grade === 2 ? randomInt(0, 11) * 5 : randomInt(0, 5) * 10;
+    const startMinute =
+      grade === 2 ? randomInt(0, 11) * 5 : randomInt(0, 5) * 10;
 
     // Elapsed time (minutes)
-    const elapsedMinutes = grade === 2 ? randomInt(1, 6) * 10 : randomInt(1, 12) * 5;
+    const elapsedMinutes =
+      grade === 2 ? randomInt(1, 6) * 10 : randomInt(1, 12) * 5;
 
     // Calculate end time
     const endTotalMinutes = startHour * 60 + startMinute + elapsedMinutes;
@@ -56,12 +61,16 @@ export function generateTimeReadingEn(grade: Grade, count: number): WordProblemE
  * 経過時間の問題を生成（英語）
  * Generate elapsed time problems (English)
  */
-export function generateTimeElapsedEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateTimeElapsedEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
     const startHour = randomInt(1, 10);
-    const startMinute = grade === 2 ? randomInt(0, 11) * 5 : randomInt(0, 5) * 10;
+    const startMinute =
+      grade === 2 ? randomInt(0, 11) * 5 : randomInt(0, 5) * 10;
 
     let elapsedHours: number;
     let elapsedMinutes: number;
@@ -88,7 +97,9 @@ export function generateTimeElapsedEn(grade: Grade, count: number): WordProblemE
     const formatTime = (h: number, m: number): string => {
       const ampm = h < 12 ? 'AM' : 'PM';
       const displayHour = h > 12 ? h - 12 : h;
-      return m === 0 ? `${displayHour}:00 ${ampm}` : `${displayHour}:${m < 10 ? '0' + m : m} ${ampm}`;
+      return m === 0
+        ? `${displayHour}:00 ${ampm}`
+        : `${displayHour}:${m < 10 ? '0' + m : m} ${ampm}`;
     };
 
     const startTime = formatTime(startHour, startMinute);
@@ -120,7 +131,10 @@ export function generateTimeElapsedEn(grade: Grade, count: number): WordProblemE
  * 時間の計算問題を生成（英語）
  * Generate time calculation problems (English)
  */
-export function generateTimeCalcEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateTimeCalcEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -150,7 +164,9 @@ export function generateTimeCalcEn(grade: Grade, count: number): WordProblemEn[]
         : `${answerHours} hours ${answerMinutes} minutes`;
 
     const formatTime = (h: number, m: number, ampm: string): string => {
-      return m === 0 ? `${h}:00 ${ampm}` : `${h}:${m < 10 ? '0' + m : m} ${ampm}`;
+      return m === 0
+        ? `${h}:00 ${ampm}`
+        : `${h}:${m < 10 ? '0' + m : m} ${ampm}`;
     };
 
     const startTime = formatTime(startHour, startMinute, 'AM');

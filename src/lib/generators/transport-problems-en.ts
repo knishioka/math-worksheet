@@ -11,14 +11,13 @@ import { pickByGrade, randomIntByGrade, rangeByGrade } from './grade-utils';
  * 運賃の計算問題を生成（英語）
  * Generate fare calculation problems (English)
  */
-export function generateTransportFareEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateTransportFareEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
-  const transports = [
-    { name: 'bus' },
-    { name: 'train' },
-    { name: 'LRT' },
-  ];
+  const transports = [{ name: 'bus' }, { name: 'train' }, { name: 'LRT' }];
 
   const fareBands = pickByGrade(grade, {
     lower: [1.0, 1.5, 2.0],
@@ -75,7 +74,10 @@ export function generateTransportFareEn(grade: Grade, count: number): WordProble
  * おつりの計算問題を生成（英語）
  * Generate change calculation problems (English)
  */
-export function generateTransportChangeEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateTransportChangeEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   const ticketOptions = pickByGrade(grade, {
@@ -91,8 +93,11 @@ export function generateTransportChangeEn(grade: Grade, count: number): WordProb
 
   for (let i = 0; i < count; i++) {
     const ticketPrice = ticketOptions[randomInt(0, ticketOptions.length - 1)];
-    const affordablePayments = paymentOptions.filter((amount) => amount > ticketPrice);
-    const paymentPool = affordablePayments.length > 0 ? affordablePayments : paymentOptions;
+    const affordablePayments = paymentOptions.filter(
+      (amount) => amount > ticketPrice
+    );
+    const paymentPool =
+      affordablePayments.length > 0 ? affordablePayments : paymentOptions;
     const payment = paymentPool[randomInt(0, paymentPool.length - 1)];
     const change = payment - ticketPrice;
 
@@ -118,7 +123,10 @@ export function generateTransportChangeEn(grade: Grade, count: number): WordProb
  * 回数券・パスの計算問題を生成（英語）
  * Generate pass/ticket calculation problems (English)
  */
-export function generateTransportDiscountEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateTransportDiscountEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -145,11 +153,12 @@ export function generateTransportDiscountEn(grade: Grade, count: number): WordPr
       answer = perTrip;
     } else {
       // Monthly pass vs single tickets savings
-      const dailyFare = randomIntByGrade(grade, {
-        lower: { min: 18, max: 25 },
-        middle: { min: 20, max: 30 },
-        upper: { min: 25, max: 35 },
-      }) / 10;
+      const dailyFare =
+        randomIntByGrade(grade, {
+          lower: { min: 18, max: 25 },
+          middle: { min: 20, max: 30 },
+          upper: { min: 25, max: 35 },
+        }) / 10;
       const daysRange = rangeByGrade(grade, {
         lower: { min: 15, max: 18 },
         middle: { min: 18, max: 22 },
@@ -164,8 +173,14 @@ export function generateTransportDiscountEn(grade: Grade, count: number): WordPr
         upper: { min: 200, max: 650 },
       });
       const normalTotalCents = Math.round(normalTotal * 100);
-      const maxSavingCents = Math.max(50, Math.min(savingRange.max, normalTotalCents - 100));
-      const minSavingCents = Math.min(Math.max(50, savingRange.min), maxSavingCents);
+      const maxSavingCents = Math.max(
+        50,
+        Math.min(savingRange.max, normalTotalCents - 100)
+      );
+      const minSavingCents = Math.min(
+        Math.max(50, savingRange.min),
+        maxSavingCents
+      );
       const savingCents = randomInt(minSavingCents, maxSavingCents);
       const passPrice = (normalTotalCents - savingCents) / 100;
       const saving = savingCents / 100;
@@ -177,7 +192,10 @@ export function generateTransportDiscountEn(grade: Grade, count: number): WordPr
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('division' as Operation) : ('subtraction' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('subtraction' as Operation),
       problemText,
       answer,
       unit: 'RM',

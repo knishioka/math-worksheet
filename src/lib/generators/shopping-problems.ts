@@ -11,7 +11,10 @@ import { randomIntByGrade, rangeByGrade } from './grade-utils';
  * 割引計算問題を生成
  * Generate discount calculation problems
  */
-export function generateShoppingDiscount(grade: Grade, count: number): WordProblem[] {
+export function generateShoppingDiscount(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -27,9 +30,14 @@ export function generateShoppingDiscount(grade: Grade, count: number): WordProbl
         upper: { min: 8, max: 25 },
       });
       const originalPrice = randomInt(priceBand.min, priceBand.max) * 100;
-      const rateOptions = grade <= 2 ? [10, 15, 20] : grade <= 4 ? [10, 20, 25] : [15, 20, 25, 30];
+      const rateOptions =
+        grade <= 2
+          ? [10, 15, 20]
+          : grade <= 4
+            ? [10, 20, 25]
+            : [15, 20, 25, 30];
       const discountRate = rateOptions[randomInt(0, rateOptions.length - 1)];
-      const discountAmount = Math.floor(originalPrice * discountRate / 100);
+      const discountAmount = Math.floor((originalPrice * discountRate) / 100);
       const finalPrice = originalPrice - discountAmount;
 
       problemText = `${originalPrice}円の商品が${discountRate}%引きで売っています。いくらで買えますか？`;
@@ -41,12 +49,14 @@ export function generateShoppingDiscount(grade: Grade, count: number): WordProbl
         middle: { min: 8, max: 20 },
         upper: { min: 10, max: 25 },
       });
-      const originalPrice = randomInt(originalPriceRange.min, originalPriceRange.max) * 100;
-      const discountAmount = randomIntByGrade(grade, {
-        lower: { min: 1, max: 4 },
-        middle: { min: 2, max: 6 },
-        upper: { min: 3, max: 8 },
-      }) * 100;
+      const originalPrice =
+        randomInt(originalPriceRange.min, originalPriceRange.max) * 100;
+      const discountAmount =
+        randomIntByGrade(grade, {
+          lower: { min: 1, max: 4 },
+          middle: { min: 2, max: 6 },
+          upper: { min: 3, max: 8 },
+        }) * 100;
       const discountRate = Math.round((discountAmount / originalPrice) * 100);
 
       problemText = `${originalPrice}円の商品が${discountAmount}円引きで売っています。何%引きですか？`;
@@ -56,7 +66,8 @@ export function generateShoppingDiscount(grade: Grade, count: number): WordProbl
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: grade >= 5 ? ('division' as Operation) : ('subtraction' as Operation),
+      operation:
+        grade >= 5 ? ('division' as Operation) : ('subtraction' as Operation),
       problemText,
       answer,
       unit: discountType === 0 ? '円' : '%',
@@ -70,7 +81,10 @@ export function generateShoppingDiscount(grade: Grade, count: number): WordProbl
  * 予算内の買い物問題を生成
  * Generate shopping within budget problems
  */
-export function generateShoppingBudget(grade: Grade, count: number): WordProblem[] {
+export function generateShoppingBudget(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -80,37 +94,42 @@ export function generateShoppingBudget(grade: Grade, count: number): WordProblem
 
     if (budgetType === 0) {
       // 予算内で買える数を計算
-      const budget = randomIntByGrade(grade, {
-        lower: { min: 5, max: 12 },
-        middle: { min: 7, max: 18 },
-        upper: { min: 9, max: 22 },
-      }) * 100;
-      const itemPrice = randomIntByGrade(grade, {
-        lower: { min: 1, max: 4 },
-        middle: { min: 2, max: 5 },
-        upper: { min: 3, max: 6 },
-      }) * 100;
+      const budget =
+        randomIntByGrade(grade, {
+          lower: { min: 5, max: 12 },
+          middle: { min: 7, max: 18 },
+          upper: { min: 9, max: 22 },
+        }) * 100;
+      const itemPrice =
+        randomIntByGrade(grade, {
+          lower: { min: 1, max: 4 },
+          middle: { min: 2, max: 5 },
+          upper: { min: 3, max: 6 },
+        }) * 100;
       const quantity = Math.floor(budget / itemPrice);
 
       problemText = `${budget}円持っています。1個${itemPrice}円のお菓子は何個買えますか？`;
       answer = quantity;
     } else {
       // おつりを計算
-      const budget = randomIntByGrade(grade, {
-        lower: { min: 10, max: 18 },
-        middle: { min: 12, max: 24 },
-        upper: { min: 15, max: 30 },
-      }) * 100;
-      const item1Price = randomIntByGrade(grade, {
-        lower: { min: 2, max: 4 },
-        middle: { min: 3, max: 6 },
-        upper: { min: 4, max: 7 },
-      }) * 100;
-      const item2Price = randomIntByGrade(grade, {
-        lower: { min: 3, max: 5 },
-        middle: { min: 4, max: 7 },
-        upper: { min: 5, max: 9 },
-      }) * 100;
+      const budget =
+        randomIntByGrade(grade, {
+          lower: { min: 10, max: 18 },
+          middle: { min: 12, max: 24 },
+          upper: { min: 15, max: 30 },
+        }) * 100;
+      const item1Price =
+        randomIntByGrade(grade, {
+          lower: { min: 2, max: 4 },
+          middle: { min: 3, max: 6 },
+          upper: { min: 4, max: 7 },
+        }) * 100;
+      const item2Price =
+        randomIntByGrade(grade, {
+          lower: { min: 3, max: 5 },
+          middle: { min: 4, max: 7 },
+          upper: { min: 5, max: 9 },
+        }) * 100;
       const totalSpent = item1Price + item2Price;
       const change = budget - totalSpent;
 
@@ -121,7 +140,10 @@ export function generateShoppingBudget(grade: Grade, count: number): WordProblem
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: budgetType === 0 ? ('division' as Operation) : ('subtraction' as Operation),
+      operation:
+        budgetType === 0
+          ? ('division' as Operation)
+          : ('subtraction' as Operation),
       problemText,
       answer,
       unit: budgetType === 0 ? '個' : '円',
@@ -135,7 +157,10 @@ export function generateShoppingBudget(grade: Grade, count: number): WordProblem
  * 値段の比較問題を生成
  * Generate price comparison problems
  */
-export function generateShoppingComparison(grade: Grade, count: number): WordProblem[] {
+export function generateShoppingComparison(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -174,16 +199,18 @@ export function generateShoppingComparison(grade: Grade, count: number): WordPro
       answer = priceDiff;
     } else {
       // 合計金額の差を計算
-      const priceA = randomIntByGrade(grade, {
-        lower: { min: 3, max: 6 },
-        middle: { min: 4, max: 8 },
-        upper: { min: 5, max: 10 },
-      }) * 100;
-      const priceB = randomIntByGrade(grade, {
-        lower: { min: 4, max: 7 },
-        middle: { min: 5, max: 9 },
-        upper: { min: 6, max: 11 },
-      }) * 100;
+      const priceA =
+        randomIntByGrade(grade, {
+          lower: { min: 3, max: 6 },
+          middle: { min: 4, max: 8 },
+          upper: { min: 5, max: 10 },
+        }) * 100;
+      const priceB =
+        randomIntByGrade(grade, {
+          lower: { min: 4, max: 7 },
+          middle: { min: 5, max: 9 },
+          upper: { min: 6, max: 11 },
+        }) * 100;
       const quantity = randomIntByGrade(grade, {
         lower: { min: 2, max: 4 },
         middle: { min: 3, max: 6 },
@@ -217,7 +244,10 @@ export function generateShoppingComparison(grade: Grade, count: number): WordPro
 export function generateGradeShoppingProblems(
   grade: Grade,
   count: number,
-  pattern: 'shopping-discount-jap' | 'shopping-budget-jap' | 'shopping-comparison-jap'
+  pattern:
+    | 'shopping-discount-jap'
+    | 'shopping-budget-jap'
+    | 'shopping-comparison-jap'
 ): WordProblem[] {
   switch (pattern) {
     case 'shopping-discount-jap':

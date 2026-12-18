@@ -19,10 +19,14 @@ describe('generateTransportChange', () => {
 
   it('builds a varied scenario pool for grade 2', () => {
     const scenarios = buildTransportChangeScenarios(2);
-    const transportNames = new Set(scenarios.map((scenario) => scenario.transportName));
+    const transportNames = new Set(
+      scenarios.map((scenario) => scenario.transportName)
+    );
 
     expect(scenarios.length).toBeGreaterThanOrEqual(30);
     expect(transportNames.size).toBeGreaterThanOrEqual(3);
-    expect(scenarios.every((scenario) => scenario.payment > scenario.totalCost)).toBe(true);
+    expect(
+      scenarios.every((scenario) => scenario.payment > scenario.totalCost)
+    ).toBe(true);
   });
 });

@@ -102,19 +102,17 @@ export const HissanAddition: React.FC<HissanAdditionProps> = ({
 
       {/* 答え */}
       <div className="hissan-row answer-row">
-        {showAnswer ? (
-          paddedAnswer.map((digit, i) => (
-            <span key={i} className="hissan-digit answer">
-              {digit === null ? '' : digit}
-            </span>
-          ))
-        ) : (
-          Array(answerLength)
-            .fill(null)
-            .map((_, i) => (
-              <span key={i} className="hissan-answer-box"></span>
+        {showAnswer
+          ? paddedAnswer.map((digit, i) => (
+              <span key={i} className="hissan-digit answer">
+                {digit === null ? '' : digit}
+              </span>
             ))
-        )}
+          : Array(answerLength)
+              .fill(null)
+              .map((_, i) => (
+                <span key={i} className="hissan-answer-box"></span>
+              ))}
       </div>
     </div>
   );
@@ -205,19 +203,17 @@ export const HissanSubtraction: React.FC<HissanSubtractionProps> = ({
 
       {/* 答え */}
       <div className="hissan-row answer-row">
-        {showAnswer ? (
-          paddedAnswer.map((digit, i) => (
-            <span key={i} className="hissan-digit answer">
-              {digit === null ? '' : digit}
-            </span>
-          ))
-        ) : (
-          Array(maxLength)
-            .fill(null)
-            .map((_, i) => (
-              <span key={i} className="hissan-answer-box"></span>
+        {showAnswer
+          ? paddedAnswer.map((digit, i) => (
+              <span key={i} className="hissan-digit answer">
+                {digit === null ? '' : digit}
+              </span>
             ))
-        )}
+          : Array(maxLength)
+              .fill(null)
+              .map((_, i) => (
+                <span key={i} className="hissan-answer-box"></span>
+              ))}
       </div>
     </div>
   );
@@ -272,9 +268,7 @@ export const HissanMultiplication: React.FC<HissanMultiplicationProps> = ({
         style={{ display: 'flex', justifyContent: 'flex-end' }}
       >
         <span className="hissan-operator">×</span>
-        <span style={{ minWidth: '30px', textAlign: 'right' }}>
-          {operand2}
-        </span>
+        <span style={{ minWidth: '30px', textAlign: 'right' }}>{operand2}</span>
       </div>
 
       {/* 横線 */}

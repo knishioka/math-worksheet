@@ -5,7 +5,12 @@
 
 import type { WordProblem, Operation, Grade } from '../../types';
 import { randomInt, generateId } from '../utils/math';
-import { pickByGrade, randomIntByGrade, rangeByGrade, scaleByGrade } from './grade-utils';
+import {
+  pickByGrade,
+  randomIntByGrade,
+  rangeByGrade,
+  scaleByGrade,
+} from './grade-utils';
 
 type TransportChangeScenario = {
   transportName: string;
@@ -27,7 +32,10 @@ const TRANSPORT_CHANGE_LINES = [
  * 運賃の計算問題を生成
  * Generate fare calculation problems
  */
-export function generateTransportFare(grade: Grade, count: number): WordProblem[] {
+export function generateTransportFare(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   const transports = [
@@ -46,11 +54,14 @@ export function generateTransportFare(grade: Grade, count: number): WordProblem[
       const transport = transports[randomInt(0, transports.length - 1)];
       const fareOptions = transport.fare.slice(
         0,
-        Math.min(transport.fare.length, scaleByGrade(grade, {
-          lower: 2,
-          middle: 3,
-          upper: transport.fare.length,
-        }))
+        Math.min(
+          transport.fare.length,
+          scaleByGrade(grade, {
+            lower: 2,
+            middle: 3,
+            upper: transport.fare.length,
+          })
+        )
       );
       const fare = fareOptions[randomInt(0, fareOptions.length - 1)];
       const times = randomIntByGrade(grade, {
@@ -67,11 +78,14 @@ export function generateTransportFare(grade: Grade, count: number): WordProblem[
       const transport = transports[randomInt(0, transports.length - 1)];
       const fareOptions = transport.fare.slice(
         0,
-        Math.min(transport.fare.length, scaleByGrade(grade, {
-          lower: 2,
-          middle: 3,
-          upper: transport.fare.length,
-        }))
+        Math.min(
+          transport.fare.length,
+          scaleByGrade(grade, {
+            lower: 2,
+            middle: 3,
+            upper: transport.fare.length,
+          })
+        )
       );
       const oneWayFare = fareOptions[randomInt(0, fareOptions.length - 1)];
       const roundTripFare = oneWayFare * 2;
@@ -90,10 +104,12 @@ export function generateTransportFare(grade: Grade, count: number): WordProblem[
     });
   }
 
- return problems;
+  return problems;
 }
 
-export function buildTransportChangeScenarios(grade: Grade): TransportChangeScenario[] {
+export function buildTransportChangeScenarios(
+  grade: Grade
+): TransportChangeScenario[] {
   const scenarios: TransportChangeScenario[] = [];
   const passengerCounts = grade <= 2 ? [1, 2] : [1, 2, 3];
   const tripMultipliers = grade <= 2 ? [1, 2] : [1, 2];
@@ -164,7 +180,10 @@ function formatPassengerLabel(passengerCount: number): string {
  * おつりの計算問題を生成
  * Generate change calculation problems
  */
-export function generateTransportChange(grade: Grade, count: number): WordProblem[] {
+export function generateTransportChange(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
   const templates = [
     (scenario: TransportChangeScenario): string => {
@@ -218,7 +237,10 @@ function shuffleArray<T>(values: T[]): T[] {
  * 回数券・定期券の計算問題を生成
  * Generate pass/ticket calculation problems
  */
-export function generateTransportDiscount(grade: Grade, count: number): WordProblem[] {
+export function generateTransportDiscount(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -230,22 +252,24 @@ export function generateTransportDiscount(grade: Grade, count: number): WordProb
       // 回数券の1回あたりの値段
       const timesOptions = grade <= 3 ? [8, 10] : [10, 11, 12];
       const times = timesOptions[randomInt(0, timesOptions.length - 1)];
-      const ticketPrice = randomIntByGrade(grade, {
-        lower: { min: 9, max: 16 },
-        middle: { min: 10, max: 20 },
-        upper: { min: 12, max: 24 },
-      }) * 100;
+      const ticketPrice =
+        randomIntByGrade(grade, {
+          lower: { min: 9, max: 16 },
+          middle: { min: 10, max: 20 },
+          upper: { min: 12, max: 24 },
+        }) * 100;
       const perTicket = Math.floor(ticketPrice / times);
 
       problemText = `${times}回分で${ticketPrice}円の回数券があります。1回あたり何円ですか？`;
       answer = perTicket;
     } else {
       // 定期券とばら買いの差
-      const dailyFare = randomIntByGrade(grade, {
-        lower: { min: 12, max: 22 },
-        middle: { min: 15, max: 25 },
-        upper: { min: 18, max: 30 },
-      }) * 10;
+      const dailyFare =
+        randomIntByGrade(grade, {
+          lower: { min: 12, max: 22 },
+          middle: { min: 15, max: 25 },
+          upper: { min: 18, max: 30 },
+        }) * 10;
       const daysRange = rangeByGrade(grade, {
         lower: { min: 15, max: 18 },
         middle: { min: 18, max: 22 },
@@ -253,11 +277,12 @@ export function generateTransportDiscount(grade: Grade, count: number): WordProb
       });
       const commuteDays = randomInt(daysRange.min, daysRange.max);
       const normalTotal = dailyFare * commuteDays;
-      const passPrice = randomIntByGrade(grade, {
-        lower: { min: 22, max: 32 },
-        middle: { min: 25, max: 38 },
-        upper: { min: 28, max: 45 },
-      }) * 100;
+      const passPrice =
+        randomIntByGrade(grade, {
+          lower: { min: 22, max: 32 },
+          middle: { min: 25, max: 38 },
+          upper: { min: 28, max: 45 },
+        }) * 100;
       const saving = normalTotal - passPrice;
 
       problemText = `1日${dailyFare}円のバスに${commuteDays}日間乗ります。定期券は${passPrice}円です。定期券を買うと何円お得ですか？`;
@@ -267,7 +292,10 @@ export function generateTransportDiscount(grade: Grade, count: number): WordProb
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: problemType === 0 ? ('division' as Operation) : ('subtraction' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('subtraction' as Operation),
       problemText,
       answer,
       unit: '円',
@@ -284,7 +312,10 @@ export function generateTransportDiscount(grade: Grade, count: number): WordProb
 export function generateGradeTransportProblems(
   grade: Grade,
   count: number,
-  pattern: 'transport-fare-jap' | 'transport-change-jap' | 'transport-discount-jap'
+  pattern:
+    | 'transport-fare-jap'
+    | 'transport-change-jap'
+    | 'transport-discount-jap'
 ): WordProblem[] {
   switch (pattern) {
     case 'transport-fare-jap':

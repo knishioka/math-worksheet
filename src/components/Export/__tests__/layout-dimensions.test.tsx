@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { PRINT_TEMPLATES, getPrintTemplate } from '../../../config/print-templates';
+import {
+  PRINT_TEMPLATES,
+  getPrintTemplate,
+} from '../../../config/print-templates';
 import type { ProblemType, LayoutColumns } from '../../../types';
 import {
   estimatePageLayout,
@@ -219,17 +222,22 @@ describe('Layout Dimensions Tests', () => {
       );
 
       // 筆算の最小高さは100px以上
-      expect(parseInt(hissanTemplate.layout.minProblemHeight)).toBeGreaterThanOrEqual(
-        100
-      );
+      expect(
+        parseInt(hissanTemplate.layout.minProblemHeight)
+      ).toBeGreaterThanOrEqual(100);
     });
 
     it('should fit hissan recommended counts in A4', () => {
       const hissanTemplate = getPrintTemplate('hissan');
 
       ([1, 2, 3] as const).forEach((layoutColumns) => {
-        const recommendedCount = hissanTemplate.recommendedCounts[layoutColumns];
-        const stats = computeLayoutStats('hissan', layoutColumns, recommendedCount);
+        const recommendedCount =
+          hissanTemplate.recommendedCounts[layoutColumns];
+        const stats = computeLayoutStats(
+          'hissan',
+          layoutColumns,
+          recommendedCount
+        );
 
         expect(stats.totalHeightPx).toBeLessThanOrEqual(A4_HEIGHT_PX);
         expect(stats.topMarginMm).toBeGreaterThanOrEqual(MIN_MARGIN_MM);
@@ -243,9 +251,12 @@ describe('Layout Dimensions Tests', () => {
       const template = getPrintTemplate('basic');
       const stats = computeLayoutStats('basic', 1, 1);
 
-      const minProblemHeightMm = pxToMm(parseInt(template.layout.minProblemHeight));
+      const minProblemHeightMm = pxToMm(
+        parseInt(template.layout.minProblemHeight)
+      );
       const rowGapMm = pxToMm(parseInt(template.layout.rowGap));
-      const expectedContentMm = HEADER_HEIGHT_MM + minProblemHeightMm + rowGapMm;
+      const expectedContentMm =
+        HEADER_HEIGHT_MM + minProblemHeightMm + rowGapMm;
 
       expect(stats.contentHeightMm).toBeCloseTo(expectedContentMm, 3);
     });
