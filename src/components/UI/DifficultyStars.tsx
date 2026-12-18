@@ -42,9 +42,7 @@ export function DifficultyStars({
           </span>
         ))}
       </span>
-      {showLabel && (
-        <span className="text-xs text-gray-500 ml-1">{label}</span>
-      )}
+      {showLabel && <span className="text-xs text-gray-500 ml-1">{label}</span>}
     </span>
   );
 }

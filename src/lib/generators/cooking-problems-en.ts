@@ -11,7 +11,10 @@ import { rangeByGrade, randomIntByGrade, scaleByGrade } from './grade-utils';
  * 材料の量の計算問題を生成（英語）
  * Generate ingredient quantity problems (English)
  */
-export function generateCookingIngredientsEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateCookingIngredientsEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   const ingredients = [
@@ -36,14 +39,19 @@ export function generateCookingIngredientsEn(grade: Grade, count: number): WordP
     });
     const amountChoices = ingredient.baseAmount.slice(
       0,
-      Math.min(ingredient.baseAmount.length, scaleByGrade(grade, {
-        lower: 2,
-        middle: 3,
-        upper: ingredient.baseAmount.length,
-      }))
+      Math.min(
+        ingredient.baseAmount.length,
+        scaleByGrade(grade, {
+          lower: 2,
+          middle: 3,
+          upper: ingredient.baseAmount.length,
+        })
+      )
     );
     const baseAmount = amountChoices[randomInt(0, amountChoices.length - 1)];
-    const targetAmount = Math.round((baseAmount * targetServings) / baseServings);
+    const targetAmount = Math.round(
+      (baseAmount * targetServings) / baseServings
+    );
 
     const problemText = `A recipe for ${baseServings} people uses ${baseAmount}${ingredient.unit} of ${ingredient.name}. How much do you need for ${targetServings} people?`;
     const answer = targetAmount;
@@ -51,7 +59,10 @@ export function generateCookingIngredientsEn(grade: Grade, count: number): WordP
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: grade >= 4 ? ('multiplication' as Operation) : ('addition' as Operation),
+      operation:
+        grade >= 4
+          ? ('multiplication' as Operation)
+          : ('addition' as Operation),
       problemText,
       answer,
       unit: ingredient.unit,
@@ -67,7 +78,10 @@ export function generateCookingIngredientsEn(grade: Grade, count: number): WordP
  * 調理時間の計算問題を生成（英語）
  * Generate cooking time problems (English)
  */
-export function generateCookingTimeEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateCookingTimeEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -78,7 +92,8 @@ export function generateCookingTimeEn(grade: Grade, count: number): WordProblemE
     if (problemType === 0) {
       // Calculate start time for cooking
       const cookingChoices = grade <= 3 ? [25, 30, 35, 40] : [35, 45, 50, 60];
-      const cookingMinutes = cookingChoices[randomInt(0, cookingChoices.length - 1)];
+      const cookingMinutes =
+        cookingChoices[randomInt(0, cookingChoices.length - 1)];
       const targetHourRange = rangeByGrade(grade, {
         lower: { min: 12, max: 16 },
         middle: { min: 13, max: 17 },
@@ -95,8 +110,10 @@ export function generateCookingTimeEn(grade: Grade, count: number): WordProblemE
         startHour -= 1;
       }
 
-      const targetTime = targetMinute === 0 ? `${targetHour}:00` : `${targetHour}:30`;
-      const startTime = startMinute === 0 ? `${startHour}:00` : `${startHour}:${startMinute}`;
+      const targetTime =
+        targetMinute === 0 ? `${targetHour}:00` : `${targetHour}:30`;
+      const startTime =
+        startMinute === 0 ? `${startHour}:00` : `${startHour}:${startMinute}`;
 
       problemText = `Baking a cake takes ${cookingMinutes} minutes. You want to eat at ${targetTime}. What time should you start?`;
       answer = startTime;
@@ -130,7 +147,10 @@ export function generateCookingTimeEn(grade: Grade, count: number): WordProblemE
       });
       const totalMinutes = hours * 60 + minutes;
 
-      const timeStr = minutes === 0 ? `${hours} hour${hours > 1 ? 's' : ''}` : `${hours} hour${hours > 1 ? 's' : ''} ${minutes} minutes`;
+      const timeStr =
+        minutes === 0
+          ? `${hours} hour${hours > 1 ? 's' : ''}`
+          : `${hours} hour${hours > 1 ? 's' : ''} ${minutes} minutes`;
       problemText = `Stewing takes ${timeStr}. How many minutes in total?`;
       answer = totalMinutes;
     }
@@ -138,7 +158,10 @@ export function generateCookingTimeEn(grade: Grade, count: number): WordProblemE
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 2 ? ('multiplication' as Operation) : ('addition' as Operation),
+      operation:
+        problemType === 2
+          ? ('multiplication' as Operation)
+          : ('addition' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '' : 'minutes',
@@ -154,7 +177,10 @@ export function generateCookingTimeEn(grade: Grade, count: number): WordProblemE
  * 人数分の計算問題を生成（英語）
  * Generate serving size problems (English)
  */
-export function generateCookingServingEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateCookingServingEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -173,7 +199,9 @@ export function generateCookingServingEn(grade: Grade, count: number): WordProbl
       const people = peopleChoices[randomInt(0, peopleChoices.length - 1)];
       const perPerson = totalItems / people;
 
-      const items = ['cookies', 'donuts', 'sandwiches', 'muffins'][randomInt(0, 3)];
+      const items = ['cookies', 'donuts', 'sandwiches', 'muffins'][
+        randomInt(0, 3)
+      ];
       problemText = `Share ${totalItems} ${items} equally among ${people} people. How many each?`;
       answer = perPerson;
     } else {
@@ -199,7 +227,10 @@ export function generateCookingServingEn(grade: Grade, count: number): WordProbl
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('division' as Operation) : ('multiplication' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('multiplication' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '' : '',

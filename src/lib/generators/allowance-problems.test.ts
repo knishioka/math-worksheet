@@ -17,7 +17,7 @@ describe('allowance problem layout regression', () => {
       const problems = generateGradeAllowanceProblems(
         2,
         count,
-        'allowance-goal-jap',
+        'allowance-goal-jap'
       );
 
       expect(problems).toHaveLength(count);
@@ -36,7 +36,7 @@ describe('allowance problem layout regression', () => {
       const problems = generateGradeAllowanceProblems(
         2,
         count,
-        'allowance-saving-jap',
+        'allowance-saving-jap'
       );
 
       expect(problems).toHaveLength(count);
@@ -57,11 +57,13 @@ describe('allowance problem layout regression', () => {
       const problems = generateGradeAllowanceProblemsEn(
         2,
         count,
-        'allowance-goal-en',
+        'allowance-goal-en'
       );
 
       expect(problems).toHaveLength(count);
-      expect(problems.every((problem) => problem.type === 'word-en')).toBe(true);
+      expect(problems.every((problem) => problem.type === 'word-en')).toBe(
+        true
+      );
 
       const detectedType = detectPrimaryProblemType(problems);
       expect(detectedType).toBe('word-en');
@@ -76,11 +78,13 @@ describe('allowance problem layout regression', () => {
       const problems = generateGradeAllowanceProblemsEn(
         2,
         count,
-        'allowance-saving-en',
+        'allowance-saving-en'
       );
 
       expect(problems).toHaveLength(count);
-      expect(problems.every((problem) => problem.type === 'word-en')).toBe(true);
+      expect(problems.every((problem) => problem.type === 'word-en')).toBe(
+        true
+      );
 
       const detectedType = detectPrimaryProblemType(problems);
       expect(detectedType).toBe('word-en');

@@ -11,7 +11,10 @@ import { randomIntByGrade, rangeByGrade } from './grade-utils';
  * 歩く距離の計算問題を生成（英語）
  * Generate walking distance problems (English)
  */
-export function generateDistanceWalkEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateDistanceWalkEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -68,7 +71,10 @@ export function generateDistanceWalkEn(grade: Grade, count: number): WordProblem
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 1 ? ('division' as Operation) : ('addition' as Operation),
+      operation:
+        problemType === 1
+          ? ('division' as Operation)
+          : ('addition' as Operation),
       problemText,
       answer,
       unit: problemType === 1 ? '' : 'm',
@@ -84,7 +90,10 @@ export function generateDistanceWalkEn(grade: Grade, count: number): WordProblem
  * 地図の縮尺計算問題を生成（英語、高学年向け）
  * Generate map scale calculation problems (English, for higher grades)
  */
-export function generateDistanceMapScaleEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateDistanceMapScaleEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -99,7 +108,8 @@ export function generateDistanceMapScaleEn(grade: Grade, count: number): WordPro
         middle: { min: 3, max: 8 },
         upper: { min: 4, max: 10 },
       });
-      const scaleOptions = grade <= 3 ? [100, 200, 500] : [200, 500, 1000, 2000];
+      const scaleOptions =
+        grade <= 3 ? [100, 200, 500] : [200, 500, 1000, 2000];
       const scale = scaleOptions[randomInt(0, scaleOptions.length - 1)];
       const actualMeters = mapCm * scale;
 
@@ -114,7 +124,8 @@ export function generateDistanceMapScaleEn(grade: Grade, count: number): WordPro
         middle: { min: 4, max: 12 },
         upper: { min: 6, max: 18 },
       });
-      const actualMeters = randomInt(actualMultipliers.min, actualMultipliers.max) * scale; // appropriate multiples
+      const actualMeters =
+        randomInt(actualMultipliers.min, actualMultipliers.max) * scale; // appropriate multiples
       const mapCm = actualMeters / scale;
 
       problemText = `On a map, 1cm represents ${scale}m. If the actual distance is ${actualMeters}m, what is the distance on the map?`;
@@ -124,7 +135,10 @@ export function generateDistanceMapScaleEn(grade: Grade, count: number): WordPro
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('multiplication' as Operation) : ('division' as Operation),
+      operation:
+        problemType === 0
+          ? ('multiplication' as Operation)
+          : ('division' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? 'm' : 'cm',
@@ -140,7 +154,10 @@ export function generateDistanceMapScaleEn(grade: Grade, count: number): WordPro
  * 距離の比較問題を生成（英語）
  * Generate distance comparison problems (English)
  */
-export function generateDistanceComparisonEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateDistanceComparisonEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -150,11 +167,12 @@ export function generateDistanceComparisonEn(grade: Grade, count: number): WordP
 
     if (problemType === 0) {
       // Compare km and m
-      const distanceKm = randomIntByGrade(grade, {
-        lower: { min: 10, max: 30 },
-        middle: { min: 15, max: 40 },
-        upper: { min: 20, max: 60 },
-      }) / 10;
+      const distanceKm =
+        randomIntByGrade(grade, {
+          lower: { min: 10, max: 30 },
+          middle: { min: 15, max: 40 },
+          upper: { min: 20, max: 60 },
+        }) / 10;
       const distanceM = randomIntByGrade(grade, {
         lower: { min: 800, max: 2500 },
         middle: { min: 1200, max: 4500 },
@@ -163,7 +181,8 @@ export function generateDistanceComparisonEn(grade: Grade, count: number): WordP
       const distanceKmInM = Math.round(distanceKm * 1000);
       const difference = Math.abs(distanceKmInM - distanceM);
 
-      const longer = distanceKmInM > distanceM ? `${distanceKm}km` : `${distanceM}m`;
+      const longer =
+        distanceKmInM > distanceM ? `${distanceKm}km` : `${distanceM}m`;
       problemText = `Which is longer: ${distanceKm}km or ${distanceM}m? How much longer (in meters)?`;
       answer = `${longer}, ${difference}m`;
     } else {
@@ -206,7 +225,10 @@ export function generateDistanceComparisonEn(grade: Grade, count: number): WordP
 export function generateGradeDistanceProblemsEn(
   grade: Grade,
   count: number,
-  pattern: 'distance-walk-en' | 'distance-map-scale-en' | 'distance-comparison-en'
+  pattern:
+    | 'distance-walk-en'
+    | 'distance-map-scale-en'
+    | 'distance-comparison-en'
 ): WordProblemEn[] {
   switch (pattern) {
     case 'distance-walk-en':

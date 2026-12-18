@@ -10,7 +10,10 @@ import { randomInt, generateId } from '../utils/math';
  * おつりの計算問題を生成（リンギット）
  * Generate change calculation problems (Ringgit)
  */
-export function generateMoneyChangeEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateMoneyChangeEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -37,8 +40,16 @@ export function generateMoneyChangeEn(grade: Grade, count: number): WordProblemE
     }
 
     const items = [
-      'candy', 'pencil', 'eraser', 'notebook', 'juice',
-      'bread', 'rice ball', 'ice cream', 'gum', 'sticker'
+      'candy',
+      'pencil',
+      'eraser',
+      'notebook',
+      'juice',
+      'bread',
+      'rice ball',
+      'ice cream',
+      'gum',
+      'sticker',
     ];
     const item = items[randomInt(0, items.length - 1)];
 
@@ -63,7 +74,10 @@ export function generateMoneyChangeEn(grade: Grade, count: number): WordProblemE
  * お金の合計計算問題を生成（リンギット）
  * Generate money total calculation problems (Ringgit)
  */
-export function generateMoneyTotalEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateMoneyTotalEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -120,7 +134,10 @@ export function generateMoneyTotalEn(grade: Grade, count: number): WordProblemEn
  * 支払い方法の問題を生成（リンギット）
  * Generate payment method problems (Ringgit)
  */
-export function generateMoneyPaymentEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateMoneyPaymentEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {

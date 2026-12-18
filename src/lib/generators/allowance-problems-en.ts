@@ -11,7 +11,10 @@ import { randomIntByGrade, rangeByGrade } from './grade-utils';
  * 貯金の計算問題を生成（英語）
  * Generate saving calculation problems (English)
  */
-export function generateAllowanceSavingEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateAllowanceSavingEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -63,7 +66,10 @@ export function generateAllowanceSavingEn(grade: Grade, count: number): WordProb
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('division' as Operation) : ('multiplication' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('multiplication' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '' : 'RM',
@@ -79,7 +85,10 @@ export function generateAllowanceSavingEn(grade: Grade, count: number): WordProb
  * 目標達成までの計算問題を生成（英語）
  * Generate savings goal problems (English)
  */
-export function generateAllowanceGoalEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateAllowanceGoalEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -112,11 +121,23 @@ export function generateAllowanceGoalEn(grade: Grade, count: number): WordProble
         upper: { min: 120, max: 320 },
       });
       const savingsWindow = rangeByGrade(grade, {
-        lower: { min: Math.max(15, Math.floor(targetAmount * 0.3)), max: targetAmount - 10 },
-        middle: { min: Math.max(25, Math.floor(targetAmount * 0.35)), max: targetAmount - 15 },
-        upper: { min: Math.max(40, Math.floor(targetAmount * 0.4)), max: targetAmount - 20 },
+        lower: {
+          min: Math.max(15, Math.floor(targetAmount * 0.3)),
+          max: targetAmount - 10,
+        },
+        middle: {
+          min: Math.max(25, Math.floor(targetAmount * 0.35)),
+          max: targetAmount - 15,
+        },
+        upper: {
+          min: Math.max(40, Math.floor(targetAmount * 0.4)),
+          max: targetAmount - 20,
+        },
       });
-      const currentSaving = randomInt(savingsWindow.min, Math.max(savingsWindow.min + 1, savingsWindow.max));
+      const currentSaving = randomInt(
+        savingsWindow.min,
+        Math.max(savingsWindow.min + 1, savingsWindow.max)
+      );
       const remaining = targetAmount - currentSaving;
 
       problemText = `Your savings goal is RM${targetAmount}. You have saved RM${currentSaving}. How much more do you need?`;
@@ -126,7 +147,10 @@ export function generateAllowanceGoalEn(grade: Grade, count: number): WordProble
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('division' as Operation) : ('subtraction' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('subtraction' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? 'months' : 'RM',

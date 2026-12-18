@@ -23,7 +23,7 @@ interface HissanDivisionJapaneseProps {
  * SVGで）と横線を一体的に描画するコンポーネント
  */
 const DivisionBracket: React.FC<{
-  width: number;  // 横線の幅（px）
+  width: number; // 横線の幅（px）
   height: number; // 全体の高さ（px）
 }> = ({ width, height }) => {
   // 括弧部分の幅

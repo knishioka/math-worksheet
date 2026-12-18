@@ -11,7 +11,10 @@ import { rangeByGrade, randomIntByGrade, scaleByGrade } from './grade-utils';
  * 材料の量の計算問題を生成
  * Generate ingredient quantity problems
  */
-export function generateCookingIngredients(grade: Grade, count: number): WordProblem[] {
+export function generateCookingIngredients(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   const ingredients = [
@@ -36,14 +39,19 @@ export function generateCookingIngredients(grade: Grade, count: number): WordPro
     });
     const amountChoices = ingredient.baseAmount.slice(
       0,
-      Math.min(ingredient.baseAmount.length, scaleByGrade(grade, {
-        lower: 2,
-        middle: 3,
-        upper: ingredient.baseAmount.length,
-      }))
+      Math.min(
+        ingredient.baseAmount.length,
+        scaleByGrade(grade, {
+          lower: 2,
+          middle: 3,
+          upper: ingredient.baseAmount.length,
+        })
+      )
     );
     const baseAmount = amountChoices[randomInt(0, amountChoices.length - 1)];
-    const targetAmount = Math.round((baseAmount * targetServings) / baseServings);
+    const targetAmount = Math.round(
+      (baseAmount * targetServings) / baseServings
+    );
 
     const problemText = `${baseServings}人分のレシピで${ingredient.name}が${baseAmount}${ingredient.unit}必要です。${targetServings}人分作るには何${ingredient.unit}必要ですか？`;
     const answer = targetAmount;
@@ -51,7 +59,10 @@ export function generateCookingIngredients(grade: Grade, count: number): WordPro
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: grade >= 4 ? ('multiplication' as Operation) : ('addition' as Operation),
+      operation:
+        grade >= 4
+          ? ('multiplication' as Operation)
+          : ('addition' as Operation),
       problemText,
       answer,
       unit: ingredient.unit,
@@ -65,7 +76,10 @@ export function generateCookingIngredients(grade: Grade, count: number): WordPro
  * 調理時間の計算問題を生成
  * Generate cooking time problems
  */
-export function generateCookingTime(grade: Grade, count: number): WordProblem[] {
+export function generateCookingTime(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -76,7 +90,8 @@ export function generateCookingTime(grade: Grade, count: number): WordProblem[] 
     if (problemType === 0) {
       // 調理開始時刻を計算
       const cookingChoices = grade <= 3 ? [20, 25, 30, 40] : [30, 40, 50, 60];
-      const cookingMinutes = cookingChoices[randomInt(0, cookingChoices.length - 1)];
+      const cookingMinutes =
+        cookingChoices[randomInt(0, cookingChoices.length - 1)];
       const targetHourRange = rangeByGrade(grade, {
         lower: { min: 12, max: 16 },
         middle: { min: 13, max: 17 },
@@ -132,7 +147,10 @@ export function generateCookingTime(grade: Grade, count: number): WordProblem[] 
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: problemType === 2 ? ('multiplication' as Operation) : ('addition' as Operation),
+      operation:
+        problemType === 2
+          ? ('multiplication' as Operation)
+          : ('addition' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '' : '分',
@@ -146,7 +164,10 @@ export function generateCookingTime(grade: Grade, count: number): WordProblem[] 
  * 人数分の計算問題を生成
  * Generate serving size problems
  */
-export function generateCookingServing(grade: Grade, count: number): WordProblem[] {
+export function generateCookingServing(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -165,7 +186,9 @@ export function generateCookingServing(grade: Grade, count: number): WordProblem
       const people = peopleChoices[randomInt(0, peopleChoices.length - 1)];
       const perPerson = totalItems / people;
 
-      const items = ['クッキー', 'ドーナツ', 'おにぎり', 'サンドイッチ'][randomInt(0, 3)];
+      const items = ['クッキー', 'ドーナツ', 'おにぎり', 'サンドイッチ'][
+        randomInt(0, 3)
+      ];
       problemText = `${totalItems}個の${items}を${people}人で同じ数ずつ分けます。1人何個ずつになりますか？`;
       answer = perPerson;
     } else {
@@ -191,7 +214,10 @@ export function generateCookingServing(grade: Grade, count: number): WordProblem
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: problemType === 0 ? ('division' as Operation) : ('multiplication' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('multiplication' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '個' : '',
@@ -208,7 +234,10 @@ export function generateCookingServing(grade: Grade, count: number): WordProblem
 export function generateGradeCookingProblems(
   grade: Grade,
   count: number,
-  pattern: 'cooking-ingredients-jap' | 'cooking-time-jap' | 'cooking-serving-jap'
+  pattern:
+    | 'cooking-ingredients-jap'
+    | 'cooking-time-jap'
+    | 'cooking-serving-jap'
 ): WordProblem[] {
   switch (pattern) {
     case 'cooking-ingredients-jap':

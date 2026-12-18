@@ -11,7 +11,10 @@ import { rangeByGrade } from './grade-utils';
  * 貯金の計算問題を生成
  * Generate saving calculation problems
  */
-export function generateAllowanceSaving(grade: Grade, count: number): WordProblem[] {
+export function generateAllowanceSaving(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -63,7 +66,10 @@ export function generateAllowanceSaving(grade: Grade, count: number): WordProble
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: problemType === 0 ? ('division' as Operation) : ('multiplication' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('multiplication' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? '' : '円',
@@ -77,7 +83,10 @@ export function generateAllowanceSaving(grade: Grade, count: number): WordProble
  * 目標達成までの計算問題を生成
  * Generate savings goal problems
  */
-export function generateAllowanceGoal(grade: Grade, count: number): WordProblem[] {
+export function generateAllowanceGoal(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -113,7 +122,10 @@ export function generateAllowanceGoal(grade: Grade, count: number): WordProblem[
       });
       const targetAmount = randomInt(targetBand.min, targetBand.max) * 100;
       const savingsFloor = Math.max(2, Math.floor(targetBand.min * 0.4));
-      const savingsCeil = Math.max(savingsFloor + 1, Math.floor(targetAmount / 100) - 1);
+      const savingsCeil = Math.max(
+        savingsFloor + 1,
+        Math.floor(targetAmount / 100) - 1
+      );
       const currentSaving = randomInt(savingsFloor, savingsCeil) * 100;
       const remaining = targetAmount - currentSaving;
 
@@ -124,7 +136,10 @@ export function generateAllowanceGoal(grade: Grade, count: number): WordProblem[
     problems.push({
       id: generateId(),
       type: 'word',
-      operation: problemType === 0 ? ('division' as Operation) : ('subtraction' as Operation),
+      operation:
+        problemType === 0
+          ? ('division' as Operation)
+          : ('subtraction' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? 'ヶ月' : '円',

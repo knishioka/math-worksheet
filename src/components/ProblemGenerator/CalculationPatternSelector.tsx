@@ -228,7 +228,9 @@ export const CalculationPatternSelector: React.FC<
     previousSelectedRef.current = selectedPattern;
     if (!selectedPattern || previous === selectedPattern) return;
     setRecentPatterns((recent) => {
-      const touched = previous ? [selectedPattern, previous] : [selectedPattern];
+      const touched = previous
+        ? [selectedPattern, previous]
+        : [selectedPattern];
       const updated = [
         ...touched,
         ...recent.filter((pattern) => !touched.includes(pattern)),
@@ -357,7 +359,9 @@ export const CalculationPatternSelector: React.FC<
               <button
                 type="button"
                 disabled={!previousPattern}
-                onClick={() => previousPattern && jumpToPattern(previousPattern)}
+                onClick={() =>
+                  previousPattern && jumpToPattern(previousPattern)
+                }
                 title={previousPattern && PATTERN_LABELS[previousPattern]}
                 className="flex min-w-0 items-center gap-1 rounded-lg border border-teal-200 bg-white px-2 py-1.5 text-left text-xs font-medium text-teal-800 transition hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-40"
               >

@@ -11,7 +11,10 @@ import { randomIntByGrade, rangeByGrade, scaleByGrade } from './grade-utils';
  * 電気使用量の計算問題を生成（英語）
  * Generate energy usage problems (English)
  */
-export function generateEnergyUsageEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateEnergyUsageEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   const appliances = [
@@ -32,11 +35,14 @@ export function generateEnergyUsageEn(grade: Grade, count: number): WordProblemE
       const appliance = appliances[randomInt(0, appliances.length - 1)];
       const wattChoices = appliance.wattHour.slice(
         0,
-        Math.min(appliance.wattHour.length, scaleByGrade(grade, {
-          lower: 2,
-          middle: 3,
-          upper: appliance.wattHour.length,
-        }))
+        Math.min(
+          appliance.wattHour.length,
+          scaleByGrade(grade, {
+            lower: 2,
+            middle: 3,
+            upper: appliance.wattHour.length,
+          })
+        )
       );
       const wattHour = wattChoices[randomInt(0, wattChoices.length - 1)];
       const hours = randomIntByGrade(grade, {
@@ -50,11 +56,12 @@ export function generateEnergyUsageEn(grade: Grade, count: number): WordProblemE
       answer = totalWh;
     } else {
       // Daily usage to monthly usage
-      const dailyWh = randomIntByGrade(grade, {
-        lower: { min: 6, max: 14 },
-        middle: { min: 8, max: 20 },
-        upper: { min: 12, max: 28 },
-      }) * 100;
+      const dailyWh =
+        randomIntByGrade(grade, {
+          lower: { min: 6, max: 14 },
+          middle: { min: 8, max: 20 },
+          upper: { min: 12, max: 28 },
+        }) * 100;
       const days = rangeByGrade(grade, {
         lower: { min: 20, max: 25 },
         middle: { min: 25, max: 30 },
@@ -86,7 +93,10 @@ export function generateEnergyUsageEn(grade: Grade, count: number): WordProblemE
  * 節約額の計算問題を生成（英語）
  * Generate energy saving problems (English)
  */
-export function generateEnergySavingEn(grade: Grade, count: number): WordProblemEn[] {
+export function generateEnergySavingEn(
+  grade: Grade,
+  count: number
+): WordProblemEn[] {
   const problems: WordProblemEn[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -107,14 +117,16 @@ export function generateEnergySavingEn(grade: Grade, count: number): WordProblem
       answer = yearlySaving;
     } else {
       // Energy consumption reduction
-      const beforeWh = randomIntByGrade(grade, {
-        lower: { min: 40, max: 80 },
-        middle: { min: 60, max: 120 },
-        upper: { min: 80, max: 160 },
-      }) * 100;
+      const beforeWh =
+        randomIntByGrade(grade, {
+          lower: { min: 40, max: 80 },
+          middle: { min: 60, max: 120 },
+          upper: { min: 80, max: 160 },
+        }) * 100;
       const reductionOptions = grade <= 3 ? [10, 15, 20] : [15, 20, 25, 30, 35];
-      const reductionPercent = reductionOptions[randomInt(0, reductionOptions.length - 1)];
-      const reductionWh = Math.floor(beforeWh * reductionPercent / 100);
+      const reductionPercent =
+        reductionOptions[randomInt(0, reductionOptions.length - 1)];
+      const reductionWh = Math.floor((beforeWh * reductionPercent) / 100);
 
       problemText = `You used ${beforeWh}Wh per month, but reduced it by ${reductionPercent}%. How much Wh did you save?`;
       answer = reductionWh;
@@ -123,7 +135,10 @@ export function generateEnergySavingEn(grade: Grade, count: number): WordProblem
     problems.push({
       id: generateId(),
       type: 'word-en',
-      operation: problemType === 0 ? ('multiplication' as Operation) : ('division' as Operation),
+      operation:
+        problemType === 0
+          ? ('multiplication' as Operation)
+          : ('division' as Operation),
       problemText,
       answer,
       unit: problemType === 0 ? 'RM' : 'Wh',

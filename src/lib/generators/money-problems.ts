@@ -10,7 +10,10 @@ import { randomInt, generateId } from '../utils/math';
  * おつりの計算問題を生成
  * Generate change calculation problems
  */
-export function generateMoneyChange(grade: Grade, count: number): WordProblem[] {
+export function generateMoneyChange(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -37,8 +40,16 @@ export function generateMoneyChange(grade: Grade, count: number): WordProblem[] 
     }
 
     const items = [
-      'おかし', 'えんぴつ', '消しゴム', 'ノート', 'ジュース',
-      'パン', 'おにぎり', 'アイス', 'ガム', 'シール'
+      'おかし',
+      'えんぴつ',
+      '消しゴム',
+      'ノート',
+      'ジュース',
+      'パン',
+      'おにぎり',
+      'アイス',
+      'ガム',
+      'シール',
     ];
     const item = items[randomInt(0, items.length - 1)];
 
@@ -116,7 +127,10 @@ export function generateMoneyTotal(grade: Grade, count: number): WordProblem[] {
  * 支払い方法の問題を生成
  * Generate payment method problems
  */
-export function generateMoneyPayment(grade: Grade, count: number): WordProblem[] {
+export function generateMoneyPayment(
+  grade: Grade,
+  count: number
+): WordProblem[] {
   const problems: WordProblem[] = [];
 
   for (let i = 0; i < count; i++) {

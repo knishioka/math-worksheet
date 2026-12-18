@@ -48,12 +48,14 @@ describe('Print Validator', () => {
     });
 
     it('should validate mixed number problems', () => {
-      const html = '<math><mrow><mn>1</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>';
+      const html =
+        '<math><mrow><mn>1</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>';
       expect(validateProblemType(html, 'mixed')).toBe(true);
     });
 
     it('should validate word problems', () => {
-      const html = '<div>たろうくんは5個のりんごを持っています。答え: ___</div>';
+      const html =
+        '<div>たろうくんは5個のりんごを持っています。答え: ___</div>';
       expect(validateProblemType(html, 'word')).toBe(true);
     });
 
@@ -102,14 +104,19 @@ describe('Print Validator', () => {
       const result = validatePrintPreview(html, 2, 'fraction', 2);
 
       expect(result.isValid).toBe(false);
-      expect(result.errors.some(e => e.includes('問題タイプ'))).toBe(true);
+      expect(result.errors.some((e) => e.includes('問題タイプ'))).toBe(true);
     });
 
     it('should warn about A4 overflow', () => {
-      const html = Array.from({ length: 50 }, (_, i) => `<div>(${i + 1}) 5 + 3 = 8</div>`).join('');
+      const html = Array.from(
+        { length: 50 },
+        (_, i) => `<div>(${i + 1}) 5 + 3 = 8</div>`
+      ).join('');
       const result = validatePrintPreview(html, 50, 'basic', 2);
 
-      expect(result.warnings.some(w => w.includes('A4サイズを超える'))).toBe(true);
+      expect(result.warnings.some((w) => w.includes('A4サイズを超える'))).toBe(
+        true
+      );
     });
   });
 });
