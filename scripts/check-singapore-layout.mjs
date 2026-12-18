@@ -2,12 +2,12 @@
 /**
  * Singapore Math の図付きプリントの印刷レイアウトチェック。
  *
- *   node scripts/check-singapore-layout.mjs [url] [samples] [screenshotDir]
+ *   node scripts/check-singapore-layout.mjs [url] [samples] [screenshotDir] [教材IDの一部]
  *   node scripts/check-singapore-layout.mjs http://127.0.0.1:4173/math-worksheet/ 2
  *
  * 英語版・日本語版の線分図とナンバーボンドを、1〜6年・1〜3列・式欄の有無の
- * すべての組み合わせ（144通り）と1年生の Ten Frame（12通り）で、上限の問題数（getEffectiveCounts の maxCounts）
- * にして開く。問題を作り直しながら samples 回ずつ、同じプリントの問題用紙と
+ * すべての組み合わせと、対象学年の決まっている10のわく・位取りの円ばん・面積図・
+ * 数直線で、上限の問題数（getEffectiveCounts の maxCounts）にして開く。問題を作り直しながら samples 回ずつ、同じプリントの問題用紙と
  * 解答用紙を @media print で調べる。
  *
  * - 用紙の高さと幅が A4 を超えない（clientHeight と scrollHeight の大きいほう）
@@ -18,6 +18,8 @@
  * - 問題用紙の図には `?` があり、赤字も答えもない
  * - 解答用紙では `?` だった文字がすべて赤字の答えになり、`?` が残らない
  * - 10のわくは、「あといくつで10」の解答用紙だけに答えの数の赤い●がある
+ * - 位取りの円ばん・面積図・数直線は、図に描かれた印と数だけから答えを求め、正答と
+ *   一致する。自分で書き込む空欄は問題用紙で空き、解答用紙で正しい数が赤字になる
  * - ページのエラーが起きない
  *
  * 失敗した用紙は印刷時の見た目のまま screenshotDir に保存する。
@@ -33,7 +35,9 @@ const BASE_URL =
   process.argv[2] ?? 'https://knishioka.github.io/math-worksheet/';
 const SAMPLES = Number(process.argv[3] ?? 2);
 const SCREENSHOT_DIR =
-  process.argv[4] ?? join(ROOT, '.playwright-cli', 'singapore-layout');
+  process.argv[4] || join(ROOT, '.playwright-cli', 'singapore-layout');
+/** 調べる教材を ID の一部で絞り込む（省略するとすべて） */
+const PATTERN_FILTER = process.argv[5] ?? '';
 
 // 期待する問題数はアプリの URL ではなく、設定から直接読む
 const vite = await createServer({
@@ -54,7 +58,7 @@ const TOLERANCE = 1;
 const MIN_FONT_PX = 10;
 
 const ALL_GRADES = [1, 2, 3, 4, 5, 6];
-/** 教材と対象学年。Ten Frame は1年生だけ */
+/** 教材と対象学年 */
 const PATTERNS = [
   ['singapore-bar-model', ALL_GRADES],
   ['singapore-bar-model-jap', ALL_GRADES],
@@ -62,6 +66,12 @@ const PATTERNS = [
   ['singapore-number-bond-jap', ALL_GRADES],
   ['singapore-ten-frame', [1]],
   ['singapore-ten-frame-jap', [1]],
+  ['singapore-place-value', [2, 3, 4]],
+  ['singapore-place-value-jap', [2, 3, 4]],
+  ['singapore-area-model', [3, 4, 5]],
+  ['singapore-area-model-jap', [3, 4, 5]],
+  ['singapore-number-line', [1, 2, 3]],
+  ['singapore-number-line-jap', [1, 2, 3]],
 ];
 
 /** 5・6年の Number Bond は大きな数や分数を文章だけで扱う */
@@ -157,6 +167,8 @@ async function inspectSheet(page) {
           text: t.textContent.trim(),
           red: getComputedStyle(t).fill === 'rgb(255, 0, 0)',
           visible: visible(t),
+          // 自分で書き込む欄の答え（面積図の部分の積・数直線の途中の数）
+          blank: t.hasAttribute('data-blank'),
           font: parseFloat(getComputedStyle(t).fontSize) * scale,
         }));
         const boxes = elements.map((t) => t.getBoundingClientRect());
@@ -174,22 +186,48 @@ async function inspectSheet(page) {
             }
           }
         }
+        const read = (selector, root = svg) =>
+          [...root.querySelectorAll(selector)].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { text: el.textContent.trim(), x: (r.left + r.right) / 2 };
+          });
+        const countMarks = (root) =>
+          Object.fromEntries(
+            ['filled', 'added', 'crossed', 'traded', 'answer'].map((mark) => [
+              mark,
+              [...root.querySelectorAll(`[data-mark="${mark}"]`)].filter(
+                visible
+              ).length,
+            ])
+          );
         items.push({
           no,
           svg: true,
-          texts,
+          texts: texts.filter((t) => !t.blank),
+          blanks: texts.filter((t) => t.blank),
           answer,
+          columns: [...svg.querySelectorAll('[data-column]')].map((column) => ({
+            place: Number(column.querySelector('text').textContent),
+            marks: countMarks(column),
+          })),
+          factors: {
+            columns: read('[data-factor="column"]'),
+            rows: read('[data-factor="row"]'),
+          },
+          cells: [...svg.querySelectorAll('[data-cell]')].map((cell) =>
+            (cell.querySelector('text')?.textContent ?? '').trim()
+          ),
+          line: {
+            labels: read('[data-tick-label]'),
+            marks: read('[data-mark-label]'),
+            jumps: read('[data-jump]').map((t) => t.text),
+            blankBoxes: svg.querySelectorAll('[data-blank-box]').length,
+          },
           diagram: svg.getAttribute('data-diagram'),
           ask: svg.getAttribute('data-ask'),
           frames: svg.querySelectorAll('[data-frame]').length,
           // 見えている印だけを数え、図から答えを独立に求められるようにする
-          marks: Object.fromEntries(
-            ['filled', 'added', 'crossed', 'answer'].map((mark) => [
-              mark,
-              [...svg.querySelectorAll(`[data-mark="${mark}"]`)].filter(visible)
-                .length,
-            ])
-          ),
+          marks: countMarks(svg),
           redShapes: [...svg.querySelectorAll('circle, rect, path')].filter(
             (shape) =>
               visible(shape) &&
@@ -208,6 +246,113 @@ async function inspectSheet(page) {
       },
     }
   );
+}
+
+/** 「3/5」も小数も数にする */
+function toValue(text) {
+  const [n, d = '1'] = text.split('/');
+  return Number(n) / Number(d);
+}
+
+const same = (a, b) => Math.abs(a - b) < 1e-6;
+const total = (values) => values.reduce((sum, value) => sum + value, 0);
+
+/** 位取りの円ばんの印を位ごとに数え、答えと比べる */
+function checkPlaceValue(q, a) {
+  const problems = [];
+  const value = total(
+    q.columns.map(({ place, marks }) => place * (marks.filled + marks.added))
+  );
+  if (q.columns.length < 2 || !same(value, Number(a.answer))) {
+    problems.push(`の円ばんから求めた数 ${value} が答え ${a.answer} と違う`);
+  }
+  const { added, crossed, traded } = q.marks;
+  if ((q.ask === 'remaining') !== crossed > 0) {
+    problems.push(`の×の有無が問い（${q.ask}）と合わない`);
+  }
+  if (q.ask === 'remaining' ? added > 0 : traded > 0) {
+    problems.push(`の○の有無が問い（${q.ask}）と合わない`);
+  }
+  if (JSON.stringify(q.columns) !== JSON.stringify(a.columns)) {
+    problems.push('の円ばんが問題用紙と解答用紙で違う');
+  }
+  if ([...q.texts, ...a.texts].some((t) => t.red) || q.redShapes > 0) {
+    problems.push('の円ばんに赤い文字か図形がある');
+  }
+  return problems;
+}
+
+/** 面積図の辺の数から部分の積と全体の積を求め、マスの数・答えと比べる */
+function checkAreaModel(q, a) {
+  const problems = [];
+  const columns = q.factors.columns.map((t) => Number(t.text));
+  const rows = q.factors.rows.map((t) => Number(t.text));
+  const products = rows.flatMap((row) => columns.map((c) => row * c));
+  if (products.length < 2 || products.length !== a.cells.length) {
+    problems.push('の面積図のマスの数が辺と合わない');
+    return problems;
+  }
+  products.forEach((product, i) => {
+    if (!same(product, Number(a.cells[i]))) {
+      problems.push(`の面積図の部分の積 ${a.cells[i]} が ${product} と違う`);
+    }
+  });
+  if (q.ask === 'total') {
+    if (!same(total(columns) * total(rows), Number(a.answer))) {
+      problems.push(`の面積図から求めた積が答え ${a.answer} と違う`);
+    }
+    if (q.cells.some((text) => text !== '')) {
+      problems.push('の問題用紙の面積図が空欄でない');
+    }
+    if (a.blanks.length !== products.length || a.blanks.some((t) => !t.red)) {
+      problems.push('の解答用紙の面積図で部分の積が赤字でない');
+    }
+  } else if (q.cells.filter((text) => text === '?').length !== 1) {
+    problems.push('の問題用紙の面積図の ? が1つでない');
+  }
+  return problems;
+}
+
+/** 数直線の目もりの位置ととんだ数から `?` の値を求め、答えと比べる */
+function checkNumberLine(q, a) {
+  const problems = [];
+  const answer = toValue(a.answer);
+  const { labels, marks, jumps, blankBoxes } = q.line;
+  const hidden = marks.find((t) => t.text === '?');
+  if (!hidden) return ['の数直線に ? がない'];
+  if (labels.length > 0) {
+    const [first] = labels;
+    const last = labels[labels.length - 1];
+    const from = toValue(first.text);
+    const to = toValue(last.text);
+    const value =
+      from + ((hidden.x - first.x) / (last.x - first.x)) * (to - from);
+    if (Math.abs(value - answer) > (to - from) / 200) {
+      problems.push(
+        `の目もりの位置 ${value.toFixed(3)} が答え ${a.answer} と違う`
+      );
+    }
+  }
+  if (jumps.length > 0) {
+    const start = marks.find((t) => t.text !== '?');
+    const steps = jumps.map((text) => Number(text.replace('−', '-')));
+    const end = Number(start?.text) + total(steps);
+    if (!same(end, answer)) {
+      problems.push(`の数直線でとんだ先 ${end} が答え ${a.answer} と違う`);
+    }
+    if (blankBoxes > 0) {
+      const middle = Number(start?.text) + steps[0];
+      const [blank] = a.blanks;
+      if (
+        a.blanks.length !== 1 ||
+        !blank.red ||
+        Number(blank.text) !== middle
+      ) {
+        problems.push(`の解答用紙の途中の数が赤字の ${middle} でない`);
+      }
+    }
+  }
+  return problems;
 }
 
 /** 問題用紙と解答用紙の図を比べ、`?` が赤字の答えに置き換わっているかを調べる */
@@ -255,8 +400,26 @@ function compareSheets(question, answer, expectDiagram) {
       }
       continue;
     }
-    for (const t of [...q.texts, ...a.texts]) {
+    for (const t of [...q.texts, ...a.texts, ...a.blanks]) {
       if (t.visible) minFont = Math.min(minFont, t.font);
+    }
+    if (q.blanks.length > 0) {
+      problems.push(`(${q.no}) の問題用紙の空欄に答えがある`);
+    }
+    const checkDiagram = {
+      'place-value': checkPlaceValue,
+      'area-model': checkAreaModel,
+      'number-line': checkNumberLine,
+    }[q.diagram];
+    if (checkDiagram) {
+      problems.push(...checkDiagram(q, a).map((p) => `(${q.no}) ${p}`));
+    }
+    // 円ばんと、全体の積を求める面積図には `?` を書かない
+    if (
+      q.diagram === 'place-value' ||
+      (q.diagram === 'area-model' && q.ask === 'total')
+    ) {
+      continue;
     }
     if (q.texts.length === 0 || q.texts.some((t) => !t.visible)) {
       problems.push(`(${q.no}) の図の文字が見えない`);
@@ -309,7 +472,9 @@ async function main() {
 
   const failures = [];
   let checked = 0;
-  for (const [pattern, grades] of PATTERNS) {
+  const targets = PATTERNS.filter(([id]) => id.includes(PATTERN_FILTER));
+  if (targets.length === 0) throw new Error(`教材がない: ${PATTERN_FILTER}`);
+  for (const [pattern, grades] of targets) {
     for (const grade of grades) {
       for (const cols of [1, 2, 3]) {
         for (const eq of [0, 1]) {

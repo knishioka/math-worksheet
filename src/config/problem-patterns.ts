@@ -19,6 +19,12 @@ export const SINGAPORE_MATH_PATTERNS: readonly CalculationPattern[] = [
   'singapore-number-bond-jap',
   'singapore-ten-frame',
   'singapore-ten-frame-jap',
+  'singapore-place-value',
+  'singapore-place-value-jap',
+  'singapore-area-model',
+  'singapore-area-model-jap',
+  'singapore-number-line',
+  'singapore-number-line-jap',
 ] as const;
 
 export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
@@ -235,7 +241,7 @@ export function isSingaporePattern(pattern?: CalculationPattern): boolean {
 /**
  * Singapore Mathパターンのうちダイアグラム付きのもの
  * Bar Model は全学年、Number Bond は1〜4年で図を付ける（5・6年は文章と式のみ）。
- * Ten Frame は1年生だけの教材で、すべての問題に図がある。
+ * Ten Frame・Place Value Discs・Area Model・Number Line は、すべての問題に図がある。
  */
 const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
   'singapore-bar-model',
@@ -244,6 +250,12 @@ const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
   'singapore-number-bond-jap',
   'singapore-ten-frame',
   'singapore-ten-frame-jap',
+  'singapore-place-value',
+  'singapore-place-value-jap',
+  'singapore-area-model',
+  'singapore-area-model-jap',
+  'singapore-number-line',
+  'singapore-number-line-jap',
 ] as const;
 
 /**
@@ -253,6 +265,12 @@ const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
 const SEQUENCED_SHEET_PATTERNS: readonly CalculationPattern[] = [
   'singapore-ten-frame',
   'singapore-ten-frame-jap',
+  'singapore-place-value',
+  'singapore-place-value-jap',
+  'singapore-area-model',
+  'singapore-area-model-jap',
+  'singapore-number-line',
+  'singapore-number-line-jap',
 ] as const;
 
 export function isSequencedSheetPattern(pattern?: CalculationPattern): boolean {

@@ -42,6 +42,18 @@ import {
   generateSingaporeTenFrameJa,
 } from '../singapore-ten-frame';
 import {
+  generateSingaporePlaceValue,
+  generateSingaporePlaceValueJa,
+} from '../singapore-place-value';
+import {
+  generateSingaporeAreaModel,
+  generateSingaporeAreaModelJa,
+} from '../singapore-area-model';
+import {
+  generateSingaporeNumberLine,
+  generateSingaporeNumberLineJa,
+} from '../singapore-number-line';
+import {
   generateComplement10,
   generateComplement100,
   generateChangeMaking,
@@ -339,6 +351,18 @@ export function generatePatternProblems(
       return generateSingaporeTenFrame(count);
     case 'singapore-ten-frame-jap':
       return generateSingaporeTenFrameJa(count);
+    case 'singapore-place-value':
+      return generateSingaporePlaceValue(settings.grade, count);
+    case 'singapore-place-value-jap':
+      return generateSingaporePlaceValueJa(settings.grade, count);
+    case 'singapore-area-model':
+      return generateSingaporeAreaModel(settings.grade, count);
+    case 'singapore-area-model-jap':
+      return generateSingaporeAreaModelJa(settings.grade, count);
+    case 'singapore-number-line':
+      return generateSingaporeNumberLine(settings.grade, count);
+    case 'singapore-number-line-jap':
+      return generateSingaporeNumberLineJa(settings.grade, count);
 
     // お金の計算（日本円）
     case 'money-change-jap':

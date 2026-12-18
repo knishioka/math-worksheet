@@ -5,6 +5,9 @@ import { NumberBondDiagramComponent } from './diagrams/NumberBondDiagram';
 import { ComparisonDiagramComponent } from './diagrams/ComparisonDiagram';
 import { UnitBarDiagramComponent } from './diagrams/UnitBarDiagram';
 import { TenFrameDiagramComponent } from './diagrams/TenFrameDiagram';
+import { PlaceValueDiagramComponent } from './diagrams/PlaceValueDiagram';
+import { AreaModelDiagramComponent } from './diagrams/AreaModelDiagram';
+import { NumberLineDiagramComponent } from './diagrams/NumberLineDiagram';
 import { EquationLine } from './EquationLine';
 import {
   wordProblemAnswerRowStyle,
@@ -15,7 +18,7 @@ interface SingaporeProblemComponentProps {
   problem: SingaporeProblem;
   showAnswer?: boolean;
   showEquationLine?: boolean;
-  /** 列幅が狭いときに線分図を縮小せず、列幅に合わせて描く */
+  /** 列幅が狭いときに図を縮小せず、列幅に合わせて描く */
   compact?: boolean;
 }
 
@@ -29,8 +32,12 @@ export const SingaporeProblemComponent: React.FC<
 }) => {
   const { diagram, problemText, answer, unit, category, language } = problem;
   const japanese = language === 'ja';
-  // 答えが1〜2けたの教材は記入欄を短くする
-  const shortAnswer = category === 'number-bond' || category === 'ten-frame';
+  // 答えのけた数が少ない教材は記入欄を短くする
+  const shortAnswer =
+    category === 'number-bond' ||
+    category === 'ten-frame' ||
+    category === 'place-value' ||
+    category === 'number-line';
 
   return (
     <div
@@ -63,6 +70,23 @@ export const SingaporeProblemComponent: React.FC<
             <TenFrameDiagramComponent
               diagram={diagram}
               showAnswer={showAnswer}
+            />
+          )}
+          {diagram.diagramType === 'place-value' && (
+            <PlaceValueDiagramComponent diagram={diagram} compact={compact} />
+          )}
+          {diagram.diagramType === 'area-model' && (
+            <AreaModelDiagramComponent
+              diagram={diagram}
+              showAnswer={showAnswer}
+              compact={compact}
+            />
+          )}
+          {diagram.diagramType === 'number-line' && (
+            <NumberLineDiagramComponent
+              diagram={diagram}
+              showAnswer={showAnswer}
+              compact={compact}
             />
           )}
           {diagram.diagramType === 'unit-bar' && (

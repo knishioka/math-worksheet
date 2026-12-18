@@ -297,12 +297,83 @@ export interface TenFrameDiagram {
   ask: 'total' | 'missing' | 'remaining';
 }
 
+/** 位取りの円ばんの1つの位 */
+export interface PlaceValueColumn {
+  /** 位の大きさ（100、10、1、0.1 など） */
+  place: number;
+  /** はじめからある●の数 */
+  filled: number;
+  /** たす数として●の後ろに並べる○の数 */
+  added?: number;
+  /** ひく数として●の後ろから×で消す数 */
+  crossed?: number;
+  /** 1つ下の位の10こに替えた円ばんの数（●には数えず、点線の○で描く） */
+  traded?: number;
+}
+
+/**
+ * 位取りの円ばん（Place Value Discs）。左から大きい位の順に並べる。
+ * - total: ●と○を合わせた数（読む・たす）
+ * - remaining: ×で消したあとに残る数（ひく）
+ */
+export interface PlaceValueDiagram {
+  diagramType: 'place-value';
+  columns: PlaceValueColumn[];
+  ask: 'total' | 'remaining';
+}
+
+/**
+ * 面積図（Area Model）。かける数・かけられる数を位ごとに分けた長方形。
+ * - total: マスは空欄にし、解答用紙で部分の積を赤字で書く。答えは全体の積
+ * - part: 1つのマスだけを `?` にし、ほかの部分の積は示す
+ */
+export interface AreaModelDiagram {
+  diagramType: 'area-model';
+  /** 上に書く、横の辺を分けた数 */
+  columns: number[];
+  /** 左に書く、縦の辺を分けた数 */
+  rows: number[];
+  ask: 'total' | { row: number; column: number };
+}
+
+/** 数直線の印。`hidden` は答え（`?`）、`blank` は自分で書き込む途中の数 */
+export interface NumberLineMark {
+  value: number;
+  hidden?: boolean;
+  blank?: boolean;
+}
+
+/**
+ * 数直線（Number Line）。値は誤差を出さないよう、divisor で割る前の整数で持つ。
+ * scale があれば等しい目もりの数直線、なければ目もりのない数直線（Open Number Line）。
+ */
+export interface NumberLineDiagram {
+  diagramType: 'number-line';
+  /** 目もりは start から step おきに count 区間。labelEvery ごとに数を書く */
+  scale?: {
+    start: number;
+    step: number;
+    count: number;
+    labelEvery: number;
+  };
+  /** 値を割る数。10なら小数第1位、分数なら分母（省略時は1） */
+  divisor?: number;
+  /** 分数で表すか（省略時は整数・小数） */
+  fraction?: boolean;
+  marks: NumberLineMark[];
+  /** とぶ動き。前のとびの終わりから次が始まる */
+  jumps?: { from: number; to: number }[];
+}
+
 export type SingaporeDiagram =
   | BarModelDiagram
   | NumberBondDiagram
   | ComparisonDiagram
   | UnitBarDiagram
-  | TenFrameDiagram;
+  | TenFrameDiagram
+  | PlaceValueDiagram
+  | AreaModelDiagram
+  | NumberLineDiagram;
 
 export interface SingaporeProblem {
   id: string;
@@ -315,6 +386,9 @@ export interface SingaporeProblem {
     | 'bar-model'
     | 'number-bond'
     | 'ten-frame'
+    | 'place-value'
+    | 'area-model'
+    | 'number-line'
     | 'comparison'
     | 'multi-step'
     | 'fraction-set'

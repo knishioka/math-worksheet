@@ -3,10 +3,7 @@
  * 10までのたし算とひき算・くり上がり・くり下がりを、易しい順に並べる。
  * 数と図は共通の題型で作り、英語版と日本語版は文章だけを書き分ける。
  */
-import type { Operation, SingaporeProblem } from '../../types';
-import { generateId } from '../utils/math';
-import { assertValidSingaporeDiagram } from '../utils/singapore-diagram';
-import { assertValidProblem } from './assertions';
+import type { SingaporeProblem } from '../../types';
 import {
   addWithinTenScenario,
   countFrameScenario,
@@ -15,25 +12,17 @@ import {
   subtractFromTenScenario,
   takeAwayFrameScenario,
 } from './singapore-scenarios';
-
-type Language = SingaporeProblem['language'];
-
-/** 題型ごとに作る、問題文・正答・図・単位 */
-type Built = Pick<
-  SingaporeProblem,
-  'problemText' | 'answer' | 'diagram' | 'unit'
->;
-
-interface Kind {
-  operation: Operation;
-  build: (language: Language) => Built;
-}
+import {
+  buildSequencedSheet,
+  type BuiltProblem,
+  type SequencedKind,
+} from './singapore-sequenced';
 
 /** 1枚の中で易しい順に並べる題型 */
-const KINDS: Kind[] = [
+const KINDS: SequencedKind[] = [
   {
     operation: 'addition',
-    build: (language): Built => {
+    build: (language): BuiltProblem => {
       const { answer, diagram } = countFrameScenario();
       return language === 'ja'
         ? {
@@ -47,7 +36,7 @@ const KINDS: Kind[] = [
   },
   {
     operation: 'subtraction',
-    build: (language): Built => {
+    build: (language): BuiltProblem => {
       const { answer, diagram } = makeTenFrameScenario();
       return language === 'ja'
         ? {
@@ -61,7 +50,7 @@ const KINDS: Kind[] = [
   },
   {
     operation: 'addition',
-    build: (language): Built => {
+    build: (language): BuiltProblem => {
       const { first, second, answer, diagram } = addWithinTenScenario();
       return language === 'ja'
         ? {
@@ -79,7 +68,7 @@ const KINDS: Kind[] = [
   },
   {
     operation: 'subtraction',
-    build: (language): Built => {
+    build: (language): BuiltProblem => {
       const { whole, taken, answer, diagram } = takeAwayFrameScenario();
       return language === 'ja'
         ? {
@@ -97,7 +86,7 @@ const KINDS: Kind[] = [
   },
   {
     operation: 'addition',
-    build: (language): Built => {
+    build: (language): BuiltProblem => {
       const { first, second, answer, diagram } = makeTenAddScenario();
       return language === 'ja'
         ? {
@@ -114,7 +103,7 @@ const KINDS: Kind[] = [
   },
   {
     operation: 'subtraction',
-    build: (language): Built => {
+    build: (language): BuiltProblem => {
       const { whole, taken, answer, diagram } = subtractFromTenScenario();
       return language === 'ja'
         ? {
@@ -131,36 +120,22 @@ const KINDS: Kind[] = [
   },
 ];
 
-function generateTenFrame(
-  language: Language,
-  count: number,
-  pattern: string
-): SingaporeProblem[] {
-  const problems = Array.from({ length: count }, (_, i) => {
-    // 問題数に合わせて各題型を同じくらいずつ、易しい順に割り当てる
-    const kind = KINDS[Math.floor((i * KINDS.length) / count)];
-    const problem: SingaporeProblem = {
-      id: generateId(),
-      type: 'singapore',
-      category: 'ten-frame',
-      language,
-      showCalculation: false,
-      operation: kind.operation,
-      ...kind.build(language),
-    };
-    assertValidProblem(problem, pattern);
-    assertValidSingaporeDiagram(problem.diagram, problem.answer, pattern);
-    return problem;
-  });
-  return problems;
-}
-
 /** Ten Frame（英語版） */
 export function generateSingaporeTenFrame(count: number): SingaporeProblem[] {
-  return generateTenFrame('en', count, 'singapore-ten-frame');
+  return buildSequencedSheet(KINDS, {
+    category: 'ten-frame',
+    language: 'en',
+    count,
+    pattern: 'singapore-ten-frame',
+  });
 }
 
 /** 10のわく（日本語版） */
 export function generateSingaporeTenFrameJa(count: number): SingaporeProblem[] {
-  return generateTenFrame('ja', count, 'singapore-ten-frame-jap');
+  return buildSequencedSheet(KINDS, {
+    category: 'ten-frame',
+    language: 'ja',
+    count,
+    pattern: 'singapore-ten-frame-jap',
+  });
 }

@@ -602,6 +602,16 @@ function toColumnCounts([one, two, three]: ColumnCounts): Record<
   return { 1: one, 2: two, 3: three };
 }
 
+type SingaporeCountKind =
+  | 'bar-model'
+  | 'bar-model-jap'
+  | 'number-bond'
+  | 'ten-frame'
+  | 'ten-frame-jap'
+  | 'place-value'
+  | 'area-model'
+  | 'number-line';
+
 /**
  * Singapore Math の図付き問題の問題数（1列・2列・3列）。
  * 図の高さが学年で変わるため、学年と式欄の有無ごとに実測した。5・6年の線分図は
@@ -610,7 +620,7 @@ function toColumnCounts([one, two, three]: ColumnCounts): Record<
  * 実測は scripts/check-singapore-layout.mjs で行う。
  */
 const SINGAPORE_DIAGRAM_COUNTS: Record<
-  'bar-model' | 'bar-model-jap' | 'number-bond' | 'ten-frame' | 'ten-frame-jap',
+  SingaporeCountKind,
   (grade: Grade) => { plain: ColumnCounts; equation: ColumnCounts }
 > = {
   'bar-model': (grade) =>
@@ -628,6 +638,10 @@ const SINGAPORE_DIAGRAM_COUNTS: Record<
   // 日本語版は文章が2行になりやすく、2列（式欄なし）を少なくする
   'ten-frame': () => ({ plain: [7, 14, 18], equation: [6, 10, 15] }),
   'ten-frame-jap': () => ({ plain: [7, 12, 18], equation: [6, 10, 15] }),
+  'place-value': () => ({ plain: [5, 10, 12], equation: [5, 8, 12] }),
+  // 部分の積をたす計算を書けるよう、収まる数より少なくする
+  'area-model': () => ({ plain: [5, 10, 12], equation: [5, 8, 12] }),
+  'number-line': () => ({ plain: [6, 12, 15], equation: [5, 10, 12] }),
   // 日本語版も英語版と同じ数で収まる
   'number-bond': (grade) =>
     grade === 1
@@ -637,24 +651,29 @@ const SINGAPORE_DIAGRAM_COUNTS: Record<
         : { plain: [6, 10, 12], equation: [6, 10, 12] },
 };
 
+const SINGAPORE_COUNT_KINDS: Partial<
+  Record<CalculationPattern, SingaporeCountKind>
+> = {
+  'singapore-bar-model': 'bar-model',
+  'singapore-bar-model-jap': 'bar-model-jap',
+  'singapore-number-bond': 'number-bond',
+  'singapore-number-bond-jap': 'number-bond',
+  'singapore-ten-frame': 'ten-frame',
+  'singapore-ten-frame-jap': 'ten-frame-jap',
+  'singapore-place-value': 'place-value',
+  'singapore-place-value-jap': 'place-value',
+  'singapore-area-model': 'area-model',
+  'singapore-area-model-jap': 'area-model',
+  'singapore-number-line': 'number-line',
+  'singapore-number-line-jap': 'number-line',
+};
+
 function getSingaporeDiagramCounts(
   pattern: CalculationPattern | undefined,
   grade: Grade | undefined,
   showEquationLine: boolean
 ): EffectiveCounts | undefined {
-  const kind =
-    pattern === 'singapore-bar-model'
-      ? 'bar-model'
-      : pattern === 'singapore-bar-model-jap'
-        ? 'bar-model-jap'
-        : pattern === 'singapore-number-bond' ||
-            pattern === 'singapore-number-bond-jap'
-          ? 'number-bond'
-          : pattern === 'singapore-ten-frame'
-            ? 'ten-frame'
-            : pattern === 'singapore-ten-frame-jap'
-              ? 'ten-frame-jap'
-              : undefined;
+  const kind = pattern && SINGAPORE_COUNT_KINDS[pattern];
   if (!kind) return undefined;
   const counts = SINGAPORE_DIAGRAM_COUNTS[kind](grade ?? 1);
   const maxCounts = toColumnCounts(
