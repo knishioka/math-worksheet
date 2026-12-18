@@ -1,4 +1,7 @@
 import type {
+  AreaModelDiagram,
+  NumberLineDiagram,
+  PlaceValueDiagram,
   SingaporeDiagram,
   TenFrameDiagram,
   UnitBarDiagram,
@@ -209,11 +212,187 @@ function getTenFrameErrors(diagram: TenFrameDiagram): string[] {
   return errors;
 }
 
+/** 小数の計算で出る誤差を落とす（この教材の値は小数第2位まで） */
+export function roundDecimal(value: number): number {
+  return Number(value.toFixed(4));
+}
+
+/** 位取りの円ばんで問われている数 */
+export function getPlaceValueValue(diagram: PlaceValueDiagram): number {
+  return roundDecimal(
+    diagram.columns.reduce(
+      (sum, { place, filled, added = 0, crossed = 0 }) =>
+        sum +
+        place * (diagram.ask === 'total' ? filled + added : filled - crossed),
+      0
+    )
+  );
+}
+
+function getPlaceValueErrors(diagram: PlaceValueDiagram): string[] {
+  const errors: string[] = [];
+  const { columns, ask } = diagram;
+  if (columns.length < 2 || columns.length > 4) {
+    errors.push('place value chart needs 2 to 4 places');
+  }
+  columns.forEach((column, i) => {
+    const { place, filled, added, crossed, traded } = column;
+    const next = columns[i + 1];
+    if (![filled, added, crossed, traded].every(isCount)) {
+      errors.push(`place ${place} counts must be whole numbers`);
+    }
+    if ((crossed ?? 0) > filled) {
+      errors.push(`place ${place} crosses out more than it has`);
+    }
+    if (next && !sameValue(place, next.place * 10)) {
+      errors.push(`place ${next.place} must be a tenth of ${place}`);
+    }
+    if (ask === 'total' && (crossed || traded)) {
+      errors.push('total must not cross out or trade discs');
+    }
+    if (ask === 'remaining') {
+      if (added) errors.push('remaining must not add discs');
+      // 1つくずしたら、すぐ下の位に10こ増えている（逆も同じ）
+      const tens = next ? Math.floor(next.filled / 10) : 0;
+      if ((traded ?? 0) !== tens) {
+        errors.push(`place ${place} trades do not match the next place`);
+      }
+      if (i === 0 && filled > 9) {
+        errors.push('the largest place has more than 9 discs');
+      }
+    }
+  });
+  return errors;
+}
+
+/** 面積図の1マスの積 */
+export function getAreaModelCell(
+  diagram: AreaModelDiagram,
+  row: number,
+  column: number
+): number {
+  return roundDecimal(diagram.rows[row] * diagram.columns[column]);
+}
+
+/** 面積図全体の積 */
+export function getAreaModelValue(diagram: AreaModelDiagram): number {
+  const sum = (values: number[]): number =>
+    values.reduce((total, value) => total + value, 0);
+  return roundDecimal(sum(diagram.columns) * sum(diagram.rows));
+}
+
+function getAreaModelErrors(diagram: AreaModelDiagram): string[] {
+  const errors: string[] = [];
+  const { columns, rows, ask } = diagram;
+  if (columns.length < 2 || columns.length > 3) {
+    errors.push('area model needs 2 or 3 columns');
+  }
+  if (rows.length < 1 || rows.length > 2) {
+    errors.push('area model needs 1 or 2 rows');
+  }
+  if (![...columns, ...rows].every(isPositive)) {
+    errors.push('area model sides must be positive');
+  }
+  if (
+    ask !== 'total' &&
+    (rows[ask.row] === undefined || columns[ask.column] === undefined)
+  ) {
+    errors.push('area model asks about a missing part');
+  }
+  return errors;
+}
+
+/** 数直線の値を、図に書く文字にする */
+export function formatNumberLineValue(
+  diagram: NumberLineDiagram,
+  value: number
+): string {
+  const { divisor = 1, fraction } = diagram;
+  return fraction && value % divisor !== 0
+    ? `${value}/${divisor}`
+    : String(roundDecimal(value / divisor));
+}
+
+/** 数直線の `?` の値。整数・小数は数、分数は文字列で返す */
+export function getNumberLineAnswer(
+  diagram: NumberLineDiagram
+): number | string {
+  const mark = diagram.marks.find((m) => m.hidden);
+  if (!mark) throw new Error('number line has no hidden mark');
+  const text = formatNumberLineValue(diagram, mark.value);
+  return text.includes('/') ? text : Number(text);
+}
+
+function getNumberLineErrors(diagram: NumberLineDiagram): string[] {
+  const errors: string[] = [];
+  const { scale, marks, jumps = [], divisor = 1 } = diagram;
+  const values = [...marks.map((m) => m.value), ...jumps.map((j) => j.to)];
+  if (!values.every((v) => Number.isInteger(v) && v >= 0)) {
+    errors.push('number line values must be whole numbers');
+  }
+  if (!Number.isInteger(divisor) || divisor < 1) {
+    errors.push('number line divisor must be a whole number');
+  }
+  if (marks.filter((m) => m.hidden).length !== 1) {
+    errors.push('number line needs exactly one hidden mark');
+  }
+  if (new Set(marks.map((m) => m.value)).size !== marks.length) {
+    errors.push('number line marks must differ');
+  }
+  if (scale) {
+    const { start, step, count, labelEvery } = scale;
+    if (![step, count, labelEvery].every((n) => Number.isInteger(n) && n > 0)) {
+      errors.push('number line scale must be positive whole numbers');
+    }
+    values.forEach((value) => {
+      const index = (value - start) / step;
+      if (!Number.isInteger(index) || index < 0 || index > count) {
+        errors.push(`value ${value} is not on a tick`);
+      }
+    });
+    if (marks.some((m) => ((m.value - start) / step) % labelEvery === 0)) {
+      errors.push('a mark is already labelled on the scale');
+    }
+  } else if (jumps.length === 0) {
+    errors.push('an open number line needs jumps');
+  }
+  jumps.forEach((jump, i) => {
+    if (jump.from === jump.to) errors.push(`jump ${i} does not move`);
+    const start = i === 0 ? marks[0]?.value : jumps[i - 1].to;
+    if (jump.from !== start) errors.push(`jump ${i} does not continue`);
+    // 目もりのない数直線では、とぶ先が印になっていないと位置が決まらない
+    if (!scale && !marks.some((m) => m.value === jump.to)) {
+      errors.push(`jump ${i} lands on an unmarked value`);
+    }
+  });
+  if (
+    jumps.length > 0 &&
+    marks.find((m) => m.hidden)?.value !== jumps[jumps.length - 1].to
+  ) {
+    errors.push('the last jump must land on the hidden mark');
+  }
+  return errors;
+}
+
 /** 図の中で伏せている値（問題用紙で `?` になる値）を返す */
 export function getHiddenDiagramValues(diagram: SingaporeDiagram): string[] {
   switch (diagram.diagramType) {
     case 'ten-frame':
       return [String(getTenFrameValue(diagram))];
+    case 'place-value':
+      return [String(getPlaceValueValue(diagram))];
+    case 'area-model':
+      return [
+        String(
+          diagram.ask === 'total'
+            ? getAreaModelValue(diagram)
+            : getAreaModelCell(diagram, diagram.ask.row, diagram.ask.column)
+        ),
+      ];
+    case 'number-line':
+      return diagram.marks
+        .filter((mark) => mark.hidden)
+        .map((mark) => formatNumberLineValue(diagram, mark.value));
     case 'unit-bar':
       return collectUnitBarLabels(diagram)
         .filter((label) => label.hidden)
@@ -270,6 +449,15 @@ export function getSingaporeDiagramErrors(
   }
   if (diagram.diagramType === 'ten-frame') {
     errors.push(...getTenFrameErrors(diagram));
+  }
+  if (diagram.diagramType === 'place-value') {
+    errors.push(...getPlaceValueErrors(diagram));
+  }
+  if (diagram.diagramType === 'area-model') {
+    errors.push(...getAreaModelErrors(diagram));
+  }
+  if (diagram.diagramType === 'number-line') {
+    errors.push(...getNumberLineErrors(diagram));
   }
   if (diagram.diagramType === 'number-bond') {
     if (diagram.parts.length < 2) {

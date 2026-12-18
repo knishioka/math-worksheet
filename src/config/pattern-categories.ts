@@ -337,6 +337,12 @@ const BASE_DIFFICULTY: Partial<Record<CalculationPattern, DifficultyLevel>> = {
   'singapore-number-bond-jap': 1,
   'singapore-ten-frame': 1,
   'singapore-ten-frame-jap': 1,
+  'singapore-place-value': 2,
+  'singapore-place-value-jap': 2,
+  'singapore-area-model': 2,
+  'singapore-area-model-jap': 2,
+  'singapore-number-line': 1,
+  'singapore-number-line-jap': 1,
 
   // === 暗算のコツ (anzan) ===
   'anzan-complement-10': 1,

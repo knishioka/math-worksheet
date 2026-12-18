@@ -107,6 +107,12 @@ export type CalculationPattern =
   | 'singapore-number-bond-jap' // Singapore Math 日本語版: ナンバーボンド
   | 'singapore-ten-frame' // Singapore Math: ten frame (grade 1)
   | 'singapore-ten-frame-jap' // Singapore Math 日本語版: 10のわく（1年）
+  | 'singapore-place-value' // Singapore Math: place value discs (grades 2-4)
+  | 'singapore-place-value-jap' // Singapore Math 日本語版: 位取りの円ばん（2〜4年）
+  | 'singapore-area-model' // Singapore Math: area model (grades 3-5)
+  | 'singapore-area-model-jap' // Singapore Math 日本語版: 面積図（3〜5年）
+  | 'singapore-number-line' // Singapore Math: number line (grades 1-3)
+  | 'singapore-number-line-jap' // Singapore Math 日本語版: 数直線（1〜3年）
 
   // お金の計算（1-4年生）
   | 'money-change-jap' // おつりの計算（日本円）
@@ -244,6 +250,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'singapore-number-bond-jap',
     'singapore-ten-frame',
     'singapore-ten-frame-jap',
+    'singapore-number-line',
+    'singapore-number-line-jap',
     'money-change-jap',
     'money-total-jap',
     'money-change-en',
@@ -276,6 +284,10 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'singapore-number-bond',
     'singapore-bar-model-jap',
     'singapore-number-bond-jap',
+    'singapore-place-value',
+    'singapore-place-value-jap',
+    'singapore-number-line',
+    'singapore-number-line-jap',
     'time-reading-jap',
     'time-elapsed-jap',
     'time-reading-en',
@@ -328,6 +340,12 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'singapore-number-bond',
     'singapore-bar-model-jap',
     'singapore-number-bond-jap',
+    'singapore-place-value',
+    'singapore-place-value-jap',
+    'singapore-number-line',
+    'singapore-number-line-jap',
+    'singapore-area-model',
+    'singapore-area-model-jap',
     'time-reading-jap',
     'time-elapsed-jap',
     'time-calc-jap',
@@ -413,6 +431,10 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'singapore-number-bond',
     'singapore-bar-model-jap',
     'singapore-number-bond-jap',
+    'singapore-place-value',
+    'singapore-place-value-jap',
+    'singapore-area-model',
+    'singapore-area-model-jap',
     'time-reading-jap',
     'time-elapsed-jap',
     'time-calc-jap',
@@ -492,6 +514,8 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
     'singapore-number-bond',
     'singapore-bar-model-jap',
     'singapore-number-bond-jap',
+    'singapore-area-model',
+    'singapore-area-model-jap',
     'unit-length-jap',
     'unit-weight-jap',
     'unit-capacity-jap',
@@ -704,6 +728,12 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   'singapore-number-bond-jap': 'Singapore Math: ナンバーボンド（数の分解）',
   'singapore-ten-frame': 'Singapore Math: Ten Frame',
   'singapore-ten-frame-jap': 'Singapore Math: 10のわく（テンフレーム）',
+  'singapore-place-value': 'Singapore Math: Place Value Discs',
+  'singapore-place-value-jap': 'Singapore Math: 位取りの円ばん',
+  'singapore-area-model': 'Singapore Math: Area Model',
+  'singapore-area-model-jap': 'Singapore Math: 面積図でかけ算',
+  'singapore-number-line': 'Singapore Math: Number Line',
+  'singapore-number-line-jap': 'Singapore Math: 数直線',
 
   // お金の計算
   'money-change-jap': 'おつりの計算',
@@ -920,6 +950,18 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
     'Count, make 10, and add or subtract within 20 with ten frames',
   'singapore-ten-frame-jap':
     '10のわくで数をとらえ、10をつくるたし算・10からひくひき算を考える',
+  'singapore-place-value':
+    'Read numbers, then add and subtract by trading 10 discs with the next place',
+  'singapore-place-value-jap':
+    '位ごとに並べた円ばんで数を読み、10こずつ替えてくり上がり・くり下がりを考える',
+  'singapore-area-model':
+    'Split the factors by place value, fill in each part, then add the parts',
+  'singapore-area-model-jap':
+    'かけ算を位ごとの長方形に分け、部分の積をたして答えを求める',
+  'singapore-number-line':
+    'Read points on a number line and jump along it to add and subtract',
+  'singapore-number-line-jap':
+    '数直線の目もりを読み、とぶ動きでたし算・ひき算を考える',
 
   // お金の計算
   'money-change-jap': '100円で68円のお菓子を買ったら、おつりはいくら？',

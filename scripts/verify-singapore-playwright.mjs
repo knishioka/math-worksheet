@@ -29,6 +29,96 @@ const COMBOS = [
   // Grade 6
   { grade: 6, pattern: 'singapore-bar-model', slug: 'grade6-bar-model' },
   { grade: 6, pattern: 'singapore-number-bond', slug: 'grade6-number-bond' },
+  {
+    grade: 2,
+    pattern: 'singapore-place-value',
+    slug: 'grade2-place-value',
+  },
+  {
+    grade: 2,
+    pattern: 'singapore-place-value-jap',
+    slug: 'grade2-place-value-jap',
+  },
+  {
+    grade: 3,
+    pattern: 'singapore-place-value',
+    slug: 'grade3-place-value',
+  },
+  {
+    grade: 3,
+    pattern: 'singapore-place-value-jap',
+    slug: 'grade3-place-value-jap',
+  },
+  {
+    grade: 4,
+    pattern: 'singapore-place-value',
+    slug: 'grade4-place-value',
+  },
+  {
+    grade: 4,
+    pattern: 'singapore-place-value-jap',
+    slug: 'grade4-place-value-jap',
+  },
+  {
+    grade: 3,
+    pattern: 'singapore-area-model',
+    slug: 'grade3-area-model',
+  },
+  {
+    grade: 3,
+    pattern: 'singapore-area-model-jap',
+    slug: 'grade3-area-model-jap',
+  },
+  {
+    grade: 4,
+    pattern: 'singapore-area-model',
+    slug: 'grade4-area-model',
+  },
+  {
+    grade: 4,
+    pattern: 'singapore-area-model-jap',
+    slug: 'grade4-area-model-jap',
+  },
+  {
+    grade: 5,
+    pattern: 'singapore-area-model',
+    slug: 'grade5-area-model',
+  },
+  {
+    grade: 5,
+    pattern: 'singapore-area-model-jap',
+    slug: 'grade5-area-model-jap',
+  },
+  {
+    grade: 1,
+    pattern: 'singapore-number-line',
+    slug: 'grade1-number-line',
+  },
+  {
+    grade: 1,
+    pattern: 'singapore-number-line-jap',
+    slug: 'grade1-number-line-jap',
+  },
+  {
+    grade: 2,
+    pattern: 'singapore-number-line',
+    slug: 'grade2-number-line',
+  },
+  {
+    grade: 2,
+    pattern: 'singapore-number-line-jap',
+    slug: 'grade2-number-line-jap',
+  },
+  {
+    grade: 3,
+    pattern: 'singapore-number-line',
+    slug: 'grade3-number-line',
+  },
+  {
+    grade: 3,
+    pattern: 'singapore-number-line-jap',
+    slug: 'grade3-number-line-jap',
+  },
 ];
 
 const SELF_REFERENCE_RE =

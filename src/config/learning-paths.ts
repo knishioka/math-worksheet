@@ -203,6 +203,8 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       patterns: [
         'add-single-digit',
         'sub-single-digit',
+        // 数直線で10をこえるとび方を見てから、式だけの練習へ進む
+        'singapore-number-line-jap',
         'add-single-digit-carry',
         'sub-single-digit-borrow',
         'care-add-grade1-jap',
@@ -239,12 +241,16 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       patterns: [
         'add-double-digit-no-carry',
         'sub-double-digit-no-borrow',
+        // 10こを1つ上の位に替える動きを、円ばんで見てから計算する
+        'singapore-place-value-jap',
         'add-double-digit-carry',
         'sub-double-digit-borrow',
         'hissan-add-double',
         'hissan-sub-double',
         'care-add-grade2-jap',
         'care-sub-grade2-jap',
+        // 何十といくつに分けて、数直線の上をとぶ
+        'singapore-number-line-jap',
         'add-hundreds-simple',
         'sub-hundreds-simple',
       ],
@@ -290,9 +296,13 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'add-triple-digit',
         'sub-triple-digit',
         'add-sub-triple-mixed',
+        // 3けたのくり上がり・くり下がりを円ばんで確かめる
+        'singapore-place-value-jap',
         'hissan-add-triple',
         'hissan-sub-triple',
         'mult-double-digit',
+        // 位ごとの積を面積図で見てから、筆算へ進む
+        'singapore-area-model-jap',
         'hissan-mult-basic',
         'div-basic',
         'div-remainder-intro',
@@ -321,6 +331,8 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: '足す練習、引く練習、その後に混合問題へ。',
       check: '0.1がいくつ、1/5がいくつかを説明しよう。',
       patterns: [
+        // 小数・分数の大きさを数直線でとらえる
+        'singapore-number-line-jap',
         'add-dec-simple',
         'sub-dec-simple',
         'frac-same-add',
@@ -353,6 +365,8 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'sub-large-numbers',
         'add-sub-large-mixed',
         'mult-triple-digit',
+        // 2けた×2けたの4つの積を面積図で見てから、筆算へ進む
+        'singapore-area-model-jap',
         'hissan-mult-advanced',
         'div-with-remainder',
         'hissan-div-basic',
@@ -379,7 +393,13 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       title: '小数・帯分数へ',
       goal: '小数に整数をかける・整数で割る計算に進もう。',
       check: '答えの大きさを、整数の計算と比べて予想しよう。',
-      patterns: ['mult-dec-int', 'div-dec-int', 'frac-mixed-number'],
+      patterns: [
+        // 0.1が10こで1になることを円ばんで確かめる
+        'singapore-place-value-jap',
+        'mult-dec-int',
+        'div-dec-int',
+        'frac-mixed-number',
+      ],
     },
     {
       title: '面積・角・単位',
@@ -402,6 +422,8 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       check: '1より小さい数で割ったとき、答えはどうなる？',
       patterns: [
         'mult-dec-dec',
+        // 小数どうしの積を、位ごとの長方形に分けて考える
+        'singapore-area-model-jap',
         'care-dec-mult-grade5-jap',
         'div-dec-dec',
         'care-dec-div-grade5-jap',
