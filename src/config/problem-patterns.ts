@@ -1,4 +1,5 @@
 import type { CalculationPattern } from '../types/calculation-patterns';
+import { LEVEL_CHECKS } from './level-checks';
 import {
   isSupplementalPattern,
   SUPPLEMENTAL_PATTERNS,
@@ -27,6 +28,14 @@ export const SINGAPORE_MATH_PATTERNS: readonly CalculationPattern[] = [
   'singapore-number-line-jap',
 ] as const;
 
+export const SCHOOL_REVIEW_PATTERNS: readonly CalculationPattern[] = [
+  'percent-basic',
+  'shopping-discount-jap',
+  'area-volume',
+  'ratio-proportion',
+  'speed-time-distance',
+];
+
 export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
   // 1年生（入門）
   'add-counting', // かずをかぞえよう
@@ -35,10 +44,7 @@ export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
   // 高学年向け
   'frac-to-decimal', // 分数から小数への変換
   'decimal-to-frac', // 小数から分数への変換
-  'percent-basic', // 百分率
-  'area-volume', // 面積・体積
-  'ratio-proportion', // 比と比例
-  'speed-time-distance', // 速さ・時間・距離
+  ...SCHOOL_REVIEW_PATTERNS,
   'complex-calc', // 複雑な計算
 
   // 時刻・時間（日本語）
@@ -72,7 +78,6 @@ export const WORD_PROBLEM_PATTERNS: readonly CalculationPattern[] = [
   'unit-capacity-en', // Capacity Units
 
   // 買い物（日本語）
-  'shopping-discount-jap', // 割引計算
   'shopping-budget-jap', // 予算内の買い物
   'shopping-comparison-jap', // 値段の比較
 
@@ -206,6 +211,9 @@ export const ADD_SUB_MIXED_PATTERNS: readonly CalculationPattern[] = [
   'add-sub-double-mixed', // 2年: 2桁
   'add-sub-triple-mixed', // 3年: 3桁
   'add-sub-large-mixed', // 4年: 大きな数
+  'add-sub-three-mixed',
+  'add-sub-dec-tenth',
+  'add-sub-dec-hundredth',
 ] as const;
 
 export function isAddSubMixedPattern(pattern?: string): boolean {
@@ -259,10 +267,27 @@ const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
 ] as const;
 
 /**
- * 1枚の中で題型を問題数に合わせて易しい順に並べる教材。
+ * 1枚の中で問題数に合わせて題型の順序や配分を決める教材。
  * 末尾を足したり削ったりすると題型の偏った用紙になるため、問題数が変わったら作り直す。
  */
 const SEQUENCED_SHEET_PATTERNS: readonly CalculationPattern[] = [
+  ...Object.values(LEVEL_CHECKS).flat(),
+  'word-add-sub-jap',
+  'add-single-digit-mixed',
+  'sub-single-digit-mixed',
+  'word-difference-jap',
+  'word-two-changes-jap',
+  'word-equal-groups-jap',
+  'word-product-jap',
+  'word-product-change-jap',
+  'word-remainder-jap',
+  'word-decimal-scale-jap',
+  'word-simple-ratio-jap',
+  'word-equal-ratio-jap',
+  'word-ratio-share-jap',
+  'word-inverse-jap',
+  'shopping-discount-en',
+  ...SCHOOL_REVIEW_PATTERNS,
   'singapore-ten-frame',
   'singapore-ten-frame-jap',
   'singapore-place-value',

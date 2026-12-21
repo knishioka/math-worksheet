@@ -12,6 +12,38 @@ const settings: WorksheetSettings = {
 };
 
 describe('worksheet updates', () => {
+  it.each([
+    [3, 'word-remainder-jap', [/いっぱいになる/, /全部入れる/]],
+    [5, 'percent-basic', [/小数で/, /%は/, /何%/]],
+    [5, 'area-volume', [/長方形/, /三角形/, /直方体/, /立方体/]],
+    [5, 'speed-time-distance', [/時速は/, /時間は/, /距離は/]],
+    [6, 'ratio-proportion', [/簡単な整数/, /□/]],
+  ] as const)(
+    '%s年 %s は増減後も題型の件数差が1以内',
+    (grade, calculationPattern, kinds) => {
+      const sheet = { ...settings, grade, calculationPattern };
+      let previous = buildWorksheet(sheet);
+      for (const problemCount of [1, kinds.length, 11, 4, 12]) {
+        previous = buildWorksheet({ ...sheet, problemCount }, previous);
+        const counts = kinds.map(
+          (re) =>
+            previous.problems.filter(
+              (p) => p.type === 'word' && re.test(p.problemText)
+            ).length
+        );
+        expect(counts.reduce((a, b) => a + b, 0)).toBe(problemCount);
+        expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(
+          1
+        );
+        const relaid = buildWorksheet(
+          { ...sheet, problemCount, layoutColumns: 3 },
+          previous
+        );
+        expect(relaid.problems).toBe(previous.problems);
+      }
+    }
+  );
+
   it.each(['frac-to-decimal', 'decimal-to-frac'] as const)(
     'keeps %s unique through growth, shrinkage and layout changes',
     (calculationPattern) => {

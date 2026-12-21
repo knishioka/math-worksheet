@@ -62,6 +62,8 @@ import {
 import { estimateA4Fit } from '../../lib/utils/print-validator';
 import { useA4SheetOverflow } from './useA4SheetOverflow';
 import { buildPreviewTitle } from '../../lib/utils/previewTitle';
+import { isAddSubMixedPattern } from '../../config/problem-patterns';
+import { isWordCheck } from '../../config/level-checks';
 import { arrangeProblems } from '../../lib/utils/problem-layout';
 import {
   emptyA4ContainerStyle,
@@ -188,6 +190,10 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
       ? `Grade ${settings.grade} · ${englishTitle}`
       : buildPreviewTitle({
           settings,
+          labels:
+            pattern && isWordCheck(pattern)
+              ? { patternLabels: { [pattern]: '文章題のレベルチェック' } }
+              : undefined,
           format: { gradeFirst: true, wrapGradeInParentheses: false },
         });
 
@@ -333,6 +339,7 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
                       problem={problem}
                       number={number}
                       showAnswer={showAnswers}
+                      showRegrouping={isAddSubMixedPattern(pattern)}
                       showEquationLine={showEquationLine}
                       compact={layoutColumns === 3}
                     />
@@ -543,6 +550,7 @@ const PartialProductRows: React.FC<{
 
 interface ProblemItemProps {
   problem: Problem;
+  showRegrouping?: boolean;
   number: number;
   showAnswer?: boolean;
   showEquationLine?: boolean;
@@ -564,6 +572,7 @@ const isCare = (problem: Problem): problem is CareProblem =>
 
 export function ProblemItem({
   problem,
+  showRegrouping = false,
   number,
   showAnswer = false,
   showEquationLine = false,
@@ -984,14 +993,25 @@ export function ProblemItem({
 
   // 多項演算（3数以上）の場合
   if (basicProblem.operands && basicProblem.operators) {
+    const gap = compact ? '' : ' ';
+    const priority = basicProblem.operators.find(
+      (op) => op === 'multiplication' || op === 'division'
+    );
     return (
       <div className="problem-text" style={problemItemStyle}>
-        <div style={problemNumberStyle}>({number})</div>
+        <div style={problemNumberStyle}>
+          ({number})
+          {showAnswer && priority && (
+            <span className="ml-2">
+              先に{multiOperandSymbols[priority]}を計算
+            </span>
+          )}
+        </div>
         <div style={problemTextStyle}>
           {basicProblem.operands.map((operand, idx) => (
             <React.Fragment key={idx}>
               {idx > 0 &&
-                ` ${multiOperandSymbols[basicProblem.operators![idx - 1]]} `}
+                `${gap}${multiOperandSymbols[basicProblem.operators![idx - 1]]}${gap}`}
               {operand}
             </React.Fragment>
           ))}
@@ -1008,7 +1028,16 @@ export function ProblemItem({
 
   return (
     <div className="problem-text" style={problemItemStyle}>
-      <div style={problemNumberStyle}>({number})</div>
+      <div style={problemNumberStyle}>
+        ({number})
+        {showAnswer && showRegrouping && basicProblem.carryOver && (
+          <span className="ml-2">
+            {basicProblem.operation === 'addition'
+              ? 'くり上がり'
+              : 'くり下がり'}
+          </span>
+        )}
+      </div>
       <div style={problemTextStyle}>
         {/* operand1 */}
         {basicProblem.operand1 !== null ? (

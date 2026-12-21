@@ -31,6 +31,8 @@ const specificTopics: Record<string, readonly WordTopic[]> = {
   'distance-map-scale': ['ratio', 'measurement'],
   'calendar-age': ['age', 'time'],
   'shopping-discount': ['money', 'percent'],
+  'percent-basic': ['percent'],
+  'ratio-proportion': ['ratio'],
   'speed-time-distance': ['speed'],
 };
 

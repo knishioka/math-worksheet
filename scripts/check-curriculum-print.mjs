@@ -11,6 +11,18 @@ const vite = await createServer({
 const { SUPPLEMENTAL_PATTERNS } = await vite.ssrLoadModule(
   '/src/config/supplemental-patterns.ts'
 );
+const { SCHOOL_WORD_PATTERNS } = await vite.ssrLoadModule(
+  '/src/config/school-word-patterns.ts'
+);
+const { WORD_CHECKS, LEVEL_CHECKS } = await vite.ssrLoadModule(
+  '/src/config/level-checks.ts'
+);
+const { getEffectiveProblemType } = await vite.ssrLoadModule(
+  '/src/lib/utils/problem-type-detector.ts'
+);
+const { SCHOOL_REVIEW_PATTERNS } = await vite.ssrLoadModule(
+  '/src/config/problem-patterns.ts'
+);
 const { getEffectiveCounts } = await vite.ssrLoadModule(
   '/src/config/print-templates.ts'
 );
@@ -31,16 +43,42 @@ const minValues = process.argv.includes('--min-values');
 const patternPrefix = process.argv
   .find((argument) => argument.startsWith('--pattern-prefix='))
   ?.slice('--pattern-prefix='.length);
+const schoolWords = [
+  ...Object.keys(SCHOOL_WORD_PATTERNS),
+  ...Object.keys(WORD_CHECKS),
+  'word-add-sub-jap',
+  ...SCHOOL_REVIEW_PATTERNS,
+];
 const curriculumPatterns = [
   ...Object.entries(SUPPLEMENTAL_PATTERNS),
   ...Object.entries(PATTERNS_BY_GRADE).flatMap(([grade, patterns]) =>
     patterns
-      .filter(isEnglishUnitPattern)
-      .map((pattern) => [pattern, { grade: Number(grade), type: 'word-en' }])
+      .filter(
+        (pattern) =>
+          isEnglishUnitPattern(pattern) ||
+          SCHOOL_REVIEW_PATTERNS.includes(pattern)
+      )
+      .map((pattern) => [
+        pattern,
+        {
+          grade: Number(grade),
+          type: isEnglishUnitPattern(pattern) ? 'word-en' : 'word',
+        },
+      ])
   ),
 ];
-const selectedPatterns = curriculumPatterns.filter(
-  ([pattern]) => !patternPrefix || pattern.startsWith(patternPrefix)
+const levelChecks = Object.entries(LEVEL_CHECKS).flatMap(([grade, patterns]) =>
+  patterns.map((pattern) => [
+    pattern,
+    { grade: Number(grade), type: getEffectiveProblemType('basic', pattern) },
+  ])
+);
+const selectedPatterns = (
+  process.argv.includes('--level-checks') ? levelChecks : curriculumPatterns
+).filter(
+  ([pattern]) =>
+    (!patternPrefix || pattern.startsWith(patternPrefix)) &&
+    (!process.argv.includes('--school-words') || schoolWords.includes(pattern))
 );
 assert.ok(selectedPatterns.length > 0, 'Pattern filter must match a material');
 const output = '.playwright-cli/curriculum-check';
@@ -50,16 +88,16 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
 const pdfPage = await browser.newPage();
 if (maxValues || minValues) {
   await page.addInitScript(
-    (value) => {
-      if (
-        new URLSearchParams(location.search)
-          .get('pattern')
-          ?.startsWith('entrance-')
-      ) {
+    ({ value, schoolWords }) => {
+      const pattern = new URLSearchParams(location.search).get('pattern');
+      if (pattern?.startsWith('entrance-') || schoolWords.includes(pattern)) {
         Math.random = () => value;
       }
     },
-    maxValues ? 0.999999 : 0
+    {
+      value: maxValues ? 0.999999 : 0,
+      schoolWords: [...schoolWords, ...Object.values(LEVEL_CHECKS).flat()],
+    }
   );
 }
 const errors = [];
@@ -215,6 +253,23 @@ async function verifyCurriculum() {
             requestAnimationFrame(() => requestAnimationFrame(resolve))
           );
         });
+        if (
+          Object.hasOwn(SCHOOL_WORD_PATTERNS, pattern) ||
+          Object.hasOwn(WORD_CHECKS, pattern) ||
+          pattern === 'word-add-sub-jap' ||
+          pattern === 'complex-calc'
+        ) {
+          assert.equal(
+            await page.locator('[data-problem-number]').count(),
+            count,
+            pattern
+          );
+          assert.equal(
+            await page.getByRole('list', { name: '解き方' }).count(),
+            answers ? count : 0,
+            pattern
+          );
+        }
         const result = await page
           .locator('[data-a4-sheet]')
           .evaluate((sheet) => {
@@ -352,7 +407,7 @@ async function verifyCurriculum() {
     const gradeSelect = page.getByRole('combobox', { name: '学年を選ぶ' });
     await gradeSelect.selectOption('3');
     assert.equal(
-      await page.getByRole('group', { name: '学習コース' }).count(),
+      await page.getByRole('button', { name: '中学受験', exact: true }).count(),
       0
     );
     await gradeSelect.selectOption(String(grade));
@@ -362,6 +417,73 @@ async function verifyCurriculum() {
       .waitFor();
   }
   if (!patternPrefix) {
+    for (const [pattern, { grade }] of Object.entries(WORD_CHECKS)) {
+      await page.goto(
+        `${base}?grade=${grade}&type=basic&pattern=${pattern}&cols=1&count=6&eq=1`
+      );
+      await page
+        .getByRole('button', { name: 'レベルチェック', exact: true })
+        .click();
+      const route = page.locator('.learning-path');
+      assert.equal(
+        await route.locator('.path-lesson').count(),
+        LEVEL_CHECKS[grade].length
+      );
+      await route.getByRole('group', { name: '苦手なところを練習' }).waitFor();
+      for (const answers of [false, true]) {
+        await page
+          .getByRole('checkbox', { name: '解答表示' })
+          .setChecked(answers);
+        await checkSinglePagePdf(
+          `${output}/grade${grade}-check-${answers ? 'answers' : 'questions'}.pdf`,
+          6,
+          answers
+        );
+        assert.equal(await pdfPage.locator('output').count(), answers ? 6 : 0);
+        assert.equal(
+          await pdfPage.getByText('式:', { exact: true }).count(),
+          answers ? 0 : 6
+        );
+      }
+    }
+
+    for (const [grade, pattern, count] of [
+      [1, 'add-sub-mixed-carry', 20],
+      [2, 'calc-check-grade2', 18],
+      [3, 'calc-check-grade3', 20],
+      [4, 'calc-check-grade4', 16],
+      [5, 'calc-dec-check-grade5', 20],
+      [6, 'frac-check-grade6', 12],
+    ]) {
+      await page.goto(
+        `${base}?grade=${grade}&type=basic&pattern=${pattern}&cols=2&count=${count}`
+      );
+      for (const answers of [false, true]) {
+        await page
+          .getByRole('checkbox', { name: '解答表示' })
+          .setChecked(answers);
+        await checkSinglePagePdf(
+          `${output}/grade${grade}-mixed-${answers ? 'answers' : 'questions'}.pdf`,
+          count,
+          false
+        );
+        if (grade === 1) {
+          for (const cue of ['くり上がり', 'くり下がり']) {
+            assert.equal(
+              await pdfPage.getByText(cue, { exact: true }).count(),
+              answers ? 5 : 0
+            );
+          }
+        }
+        if (grade === 4) {
+          assert.equal(
+            await pdfPage.getByText(/^先に[×÷]を計算$/).count(),
+            answers ? count : 0
+          );
+        }
+      }
+    }
+
     // 動画配信のネットワーク状態に依存せず、再生操作と印刷対象を確認する。
     await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
       route.fulfill({ contentType: 'text/html', body: '<title>Lesson</title>' })

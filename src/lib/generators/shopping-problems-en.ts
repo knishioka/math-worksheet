@@ -4,78 +4,30 @@
  */
 
 import type { WordProblemEn, Operation, Grade } from '../../types';
-import { randomInt, generateId } from '../utils/math';
-import { randomIntByGrade, rangeByGrade } from './grade-utils';
+import { balancedVariants, randomInt, generateId } from '../utils/math';
+import { randomIntByGrade } from './grade-utils';
+import { discountAmounts } from './shopping-problems';
 
-/**
- * 割引計算問題を生成（英語）
- * Generate discount calculation problems (English)
- */
 export function generateShoppingDiscountEn(
   grade: Grade,
   count: number
 ): WordProblemEn[] {
-  const problems: WordProblemEn[] = [];
-
-  for (let i = 0; i < count; i++) {
-    const discountType = randomInt(0, 2);
-    let problemText: string;
-    let answer: number;
-
-    if (discountType === 0) {
-      // Calculate final price after discount
-      const priceBand = rangeByGrade(grade, {
-        lower: { min: 10, max: 30 },
-        middle: { min: 15, max: 45 },
-        upper: { min: 20, max: 60 },
-      });
-      const originalPrice = randomInt(priceBand.min, priceBand.max) * 2;
-      const rateOptions =
-        grade <= 2
-          ? [10, 15, 20]
-          : grade <= 4
-            ? [10, 20, 25]
-            : [15, 20, 25, 30];
-      const discountRate = rateOptions[randomInt(0, rateOptions.length - 1)];
-      const discountAmount = Math.floor((originalPrice * discountRate) / 100);
-      const finalPrice = originalPrice - discountAmount;
-
-      problemText = `A shirt costs RM${originalPrice}. It has a ${discountRate}% discount. How much do you pay?`;
-      answer = finalPrice;
-    } else {
-      // Calculate discount rate from discount amount
-      const originalPriceRange = rangeByGrade(grade, {
-        lower: { min: 20, max: 40 },
-        middle: { min: 25, max: 55 },
-        upper: { min: 30, max: 70 },
-      });
-      const originalPrice =
-        randomInt(originalPriceRange.min, originalPriceRange.max) * 2;
-      const discountAmount = randomIntByGrade(grade, {
-        lower: { min: 4, max: 12 },
-        middle: { min: 5, max: 18 },
-        upper: { min: 8, max: 25 },
-      });
-      const discountRate = Math.round((discountAmount / originalPrice) * 100);
-
-      problemText = `A toy costs RM${originalPrice}. The discount is RM${discountAmount}. What is the discount percentage?`;
-      answer = discountRate;
-    }
-
-    problems.push({
+  return balancedVariants(count, 2).map((kind) => {
+    const { price, rate, discount } = discountAmounts(grade, 'MYR');
+    const findPrice = kind === 0;
+    return {
       id: generateId(),
       type: 'word-en',
-      operation:
-        grade >= 5 ? ('division' as Operation) : ('subtraction' as Operation),
-      problemText,
-      answer,
-      unit: discountType === 0 ? 'RM' : '%',
+      operation: findPrice ? 'subtraction' : 'division',
+      problemText: findPrice
+        ? `A shirt costs RM${price}. It has a ${rate}% discount. How much do you pay?`
+        : `A toy costs RM${price}. The discount is RM${discount}. What is the discount percentage?`,
+      answer: findPrice ? price - discount : rate,
+      unit: findPrice ? 'RM' : '%',
       category: 'word-story',
       language: 'en',
-    });
-  }
-
-  return problems;
+    };
+  });
 }
 
 /**

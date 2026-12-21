@@ -1,4 +1,5 @@
 import type { CalculationPattern, Grade } from '../types';
+import { LEVEL_CHECKS } from './level-checks';
 
 export interface LearningStage {
   title: string;
@@ -6,7 +7,7 @@ export interface LearningStage {
   check: string;
   patterns: CalculationPattern[];
 }
-export type LearningCourse = 'school' | 'entrance';
+export type LearningCourse = 'school' | 'entrance' | 'check';
 
 export const ENTRANCE_LEARNING_PATHS: Partial<
   Record<Exclude<Grade, 0>, LearningStage[]>
@@ -176,8 +177,13 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'singapore-ten-frame-jap',
         'add-to-10',
         'sub-from-10',
+        'add-single-digit',
+        'sub-single-digit',
+        'add-sub-mixed-basic',
         'add-10-plus',
         'sub-take-10',
+        // ＋2以降は10をこえるので、先に数直線で確かめる。
+        'singapore-number-line-jap',
         'add-plus-two',
         'sub-minus-two',
         'add-plus-three',
@@ -198,24 +204,32 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
     },
     {
       title: '使い分けて考える',
-      goal: '繰り上がり・繰り下がりから、文章を式にする練習へ。',
+      goal: '繰り上がり・繰り下がりから、虫食い算に進もう。',
       check: 'まちがえた問題を○や式で説明し、もう一度解こう。',
       patterns: [
-        'add-single-digit',
-        'sub-single-digit',
-        // 数直線で10をこえるとび方を見てから、式だけの練習へ進む
-        'singapore-number-line-jap',
         'add-single-digit-carry',
         'sub-single-digit-borrow',
         'care-add-grade1-jap',
         'care-sub-grade1-jap',
         'add-single-digit-mixed',
         'sub-single-digit-mixed',
-        'add-sub-mixed-basic',
         'add-sub-mixed-carry',
+        'add-sub-three-mixed',
         'add-single-missing',
         'sub-single-missing',
+      ],
+    },
+    {
+      title: 'おはなしを式に',
+      goal: 'あわせる・のこる・くらべるの どれかを かんがえよう。',
+      check: 'ふえたり へったり したとき、はじめに なにを したかな？',
+      patterns: [
+        'word-add-ten-jap',
+        'word-sub-ten-jap',
+        'word-difference-jap',
         'word-add-sub-jap',
+        'word-two-changes-jap',
+        'word-check-grade1-jap',
       ],
     },
     {
@@ -249,6 +263,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'hissan-sub-double',
         'care-add-grade2-jap',
         'care-sub-grade2-jap',
+        'add-sub-double-mixed',
         // 何十といくつに分けて、数直線の上をとぶ
         'singapore-number-line-jap',
         'add-hundreds-simple',
@@ -257,9 +272,10 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
     },
     {
       title: '九九を一段ずつ',
-      goal: '2・5の段から始め、同じ数のまとまりを考えよう。',
+      goal: '同じ数をたしてから、2・5の段、ほかの段、文章題へ進もう。',
       check: '6×4を、6が4つある図に表してみよう。',
       patterns: [
+        'word-equal-groups-jap',
         'mult-table-two',
         'mult-table-five',
         'mult-table-three',
@@ -270,6 +286,9 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'mult-table-nine',
         'mult-table-one',
         'mult-single-digit',
+        'calc-check-grade2',
+        'word-product-jap',
+        'word-product-change-jap',
       ],
     },
     {
@@ -277,36 +296,47 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: '虫食い算・時刻・かたち・人数に取り組もう。',
       check: '答えの単位と、使った計算が合っているか確かめよう。',
       patterns: [
-        'add-sub-double-mixed',
         'mult-single-missing',
         'add-double-missing',
         'sub-double-missing',
         'time-reading-jap',
         'geometry-shapes-jap',
         'data-table-jap',
+        'word-check-grade2-jap',
       ],
     },
   ],
   3: [
     {
       title: '整数の計算を広げる',
-      goal: '3桁の加減と、かけ算・わり算の関係を学ぼう。',
-      check: 'わり算の答えを、かけ算でも確かめよう。',
+      goal: '3桁の加減と、2桁に1桁をかける計算を学ぼう。',
+      check: 'かけられる数を十の位と一の位に分けて説明しよう。',
       patterns: [
         'add-triple-digit',
         'sub-triple-digit',
-        'add-sub-triple-mixed',
         // 3けたのくり上がり・くり下がりを円ばんで確かめる
         'singapore-place-value-jap',
         'hissan-add-triple',
         'hissan-sub-triple',
+        'add-sub-triple-mixed',
         'mult-double-digit',
         // 位ごとの積を面積図で見てから、筆算へ進む
         'singapore-area-model-jap',
         'hissan-mult-basic',
+      ],
+    },
+    {
+      title: '分け方とあまり',
+      goal: '1人分を求めるわり算と、いくつ分かを求めるわり算を使おう。',
+      check: 'あまりが出たら、もう1箱いるのはどんなとき？',
+      patterns: [
+        'word-share-jap',
         'div-basic',
+        'word-group-count-jap',
         'div-remainder-intro',
+        'word-remainder-jap',
         'div-single-missing',
+        'calc-check-grade3',
       ],
     },
     {
@@ -335,6 +365,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'singapore-number-line-jap',
         'add-dec-simple',
         'sub-dec-simple',
+        'add-sub-dec-tenth',
         'frac-same-add',
         'frac-same-sub',
         'frac-same-denom',
@@ -351,6 +382,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'geometry-perimeter-jap',
         'data-bar-chart-jap',
         'time-calc-jap',
+        'word-check-grade3-jap',
       ],
     },
   ],
@@ -361,9 +393,9 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       check: 'わり算は「わる数×商＋あまり」で検算しよう。',
       patterns: [
         'add-large-numbers',
-        'number-rounding-jap',
         'sub-large-numbers',
         'add-sub-large-mixed',
+        'number-rounding-jap',
         'mult-triple-digit',
         // 2けた×2けたの4つの積を面積図で見てから、筆算へ進む
         'singapore-area-model-jap',
@@ -371,6 +403,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'div-with-remainder',
         'hissan-div-basic',
         'hissan-div-two-digit',
+        'calc-check-grade4',
       ],
     },
     {
@@ -390,14 +423,29 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       ],
     },
     {
+      title: '何倍かを考える',
+      goal: 'もとの長さ、比べる長さ、何倍かの関係を式にしよう。',
+      check: 'もとの長さに何倍かをかけると、比べる長さになるかな？',
+      patterns: [
+        'word-times-jap',
+        'word-times-factor-jap',
+        'word-times-original-jap',
+      ],
+    },
+    {
       title: '小数・帯分数へ',
       goal: '小数に整数をかける・整数で割る計算に進もう。',
       check: '答えの大きさを、整数の計算と比べて予想しよう。',
       patterns: [
         // 0.1が10こで1になることを円ばんで確かめる
         'singapore-place-value-jap',
+        'add-dec-simple',
+        'sub-dec-simple',
+        'add-sub-dec-hundredth',
         'mult-dec-int',
         'div-dec-int',
+        'frac-same-add',
+        'frac-same-sub',
         'frac-mixed-number',
       ],
     },
@@ -412,6 +460,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'unit-length-jap',
         'unit-weight-jap',
         'unit-capacity-jap',
+        'word-check-grade4-jap',
       ],
     },
   ],
@@ -421,12 +470,15 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: '小数をかける・小数で割る計算を身につけよう。',
       check: '1より小さい数で割ったとき、答えはどうなる？',
       patterns: [
+        'word-decimal-scale-jap',
+        'add-sub-dec-hundredth',
         'mult-dec-dec',
         // 小数どうしの積を、位ごとの長方形に分けて考える
         'singapore-area-model-jap',
         'care-dec-mult-grade5-jap',
         'div-dec-dec',
         'care-dec-div-grade5-jap',
+        'calc-dec-check-grade5',
       ],
     },
     {
@@ -434,6 +486,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: '分数の大きさを保って、分母をそろえよう。',
       check: '分子と分母を同じ数でかける理由を説明しよう。',
       patterns: [
+        'word-equal-fractions-jap',
         'number-gcd-jap',
         'number-lcm-jap',
         'frac-simplify',
@@ -444,15 +497,39 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       ],
     },
     {
-      title: '割合・量・平均',
-      goal: '割合、面積・体積、速さ、平均を場面で使おう。',
-      check: 'もとにする量や単位を書き、答えが自然か確かめよう。',
+      title: '割合と百分率',
+      goal: '全体を100と見て、一部の個数、割合、全体の個数を求めよう。',
+      check: 'もとにする量に割合をかけると、何が求められるかな？',
       patterns: [
+        'word-percent-hundred-jap',
+        'word-percent-part-jap',
+        'word-percent-rate-jap',
         'percent-basic',
-        'area-volume',
-        'data-average-jap',
-        'speed-time-distance',
         'shopping-discount-jap',
+        'word-percent-whole-jap',
+      ],
+    },
+    {
+      title: '平均と速さ',
+      goal: '1日あたり、1時間あたりの量から考えよう。',
+      check: '1時間あたりの道のりから、走った道のりを確かめよう。',
+      patterns: [
+        'word-hourly-speed-jap',
+        'data-average-jap',
+        'word-hourly-distance-jap',
+        'word-duration-jap',
+        'speed-time-distance',
+      ],
+    },
+    {
+      title: '体積と面積',
+      goal: '直方体と三角形の練習をしてから、形に合う公式を選ぼう。',
+      check: '答えの単位がcm²かcm³か、理由を説明しよう。',
+      patterns: [
+        'word-box-volume-jap',
+        'word-triangle-area-jap',
+        'area-volume',
+        'word-check-grade5-jap',
       ],
     },
   ],
@@ -462,21 +539,45 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: '分数のかけ算・わり算の意味を確かめよう。',
       check: '途中で約分できるか、答えが適切な大きさか確かめよう。',
       patterns: [
+        'frac-different-denom',
         'frac-mult-int',
         'frac-div-int',
         'frac-mult',
         'frac-div',
         'care-frac-mult-div-grade6-jap',
+        'frac-check-grade6',
       ],
     },
     {
-      title: '関係と図形',
-      goal: '比で数量の関係を捉え、円の面積を求めよう。',
-      check: '円の半径と直径を区別し、比は順番にも注意しよう。',
+      title: '比と分け方',
+      goal: '等しい比を使って、一方の量や合計から求めよう。',
+      check: '比の1つ分はどの量を何で割ると求められるかな？',
       patterns: [
+        'word-simple-ratio-jap',
+        'word-equal-ratio-jap',
         'ratio-proportion',
-        'geometry-circle-jap',
+        'word-ratio-share-jap',
+      ],
+    },
+    {
+      title: '比例と反比例',
+      goal: '2つの量が変わるとき、商と積のどちらが一定か考えよう。',
+      check: '一方を2倍にしたとき、もう一方はどう変わるかな？',
+      patterns: [
+        'word-proportion-intro-jap',
+        'word-proportional-jap',
+        'word-inverse-jap',
         'speed-time-distance',
+      ],
+    },
+    {
+      title: '円と縮図',
+      goal: '半径から面積を求めたり、縮図から実際の長さを求めたりしよう。',
+      check: '与えられた長さは何を表すかな？ 単位も確かめよう。',
+      patterns: [
+        'word-radius-jap',
+        'geometry-circle-jap',
+        'distance-map-scale-jap',
       ],
     },
     {
@@ -484,11 +585,13 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
       goal: 'データの特徴を読み、計算方法を選んで使おう。',
       check: '答えだけでなく、考え方を別の人に説明してみよう。',
       patterns: [
+        'word-range-jap',
         'data-median-jap',
+        'word-mode-jap',
         'data-combinations-jap',
         'complex-calc',
-        'distance-map-scale-jap',
         'anzan-mixed',
+        'word-check-grade6-jap',
       ],
     },
   ],
@@ -499,6 +602,17 @@ export function getLearningStages(
   course: LearningCourse = 'school'
 ): LearningStage[] {
   if (grade === 0) return [];
+  if (course === 'check') {
+    return [
+      {
+        title: 'レベルチェック',
+        goal: '計算で記号の読み分けを、文章題で式の選び方を確かめよう。文章題は6問で3つの場面を2通りずつ練習できます。',
+        check:
+          '解答の式と見比べて、式を選ぶところと、計算するところのどちらで迷ったか考えよう。',
+        patterns: LEVEL_CHECKS[grade],
+      },
+    ];
+  }
   return course === 'entrance'
     ? (ENTRANCE_LEARNING_PATHS[grade] ?? [])
     : LEARNING_PATHS[grade];

@@ -3,7 +3,7 @@ import type {
   FractionProblem,
   WorksheetSettings,
 } from '../../../types';
-import { generateId, randomInt } from '../../utils/math';
+import { generateId, mixBy, randomInt } from '../../utils/math';
 import { generateAddSubMix } from './add-sub-mix';
 
 // 3年生: 3桁のたし算
@@ -389,5 +389,5 @@ export function generateFracSameDenom(
     }
   }
 
-  return problems;
+  return mixBy(problems, (p) => p.operation);
 }

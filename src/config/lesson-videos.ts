@@ -81,6 +81,7 @@ const lessons = [
   ]),
   video('lPzrib8zUEw', '比の分配のしかた', [
     'entrance-ratio-sharing-jap',
+    'word-ratio-share-jap',
     'word-unit-ratio-en',
   ]),
   video('TSbMSdflthA', '比の分配・応用｜2つの比を1つにそろえる', [
@@ -149,9 +150,15 @@ const lessons = [
     'number-gcd-jap',
     'number-lcm-jap',
   ]),
-  video('mZGMNnbfGws', '割合｜もとにする量を1とみる', ['word-unit-percent-en']),
+  video('mZGMNnbfGws', '割合｜もとにする量を1とみる', [
+    'word-percent-part-jap',
+    'word-percent-rate-jap',
+    'word-percent-whole-jap',
+    'word-unit-percent-en',
+  ]),
   video('XLeSia6omQs', '割合｜百分率と歩合で表す', [
     'percent-basic',
+    'word-percent-hundred-jap',
     'word-unit-percent-en',
   ]),
   video('Ul6xbLYSubI', '割合と百分率・応用｜もとにする量をつないで考える', [
@@ -168,6 +175,9 @@ const lessons = [
   ]),
   video('bfkURZP9uoU', '速さの三用法｜道のりの帯で考える', [
     'speed-time-distance',
+    'word-hourly-speed-jap',
+    'word-hourly-distance-jap',
+    'word-duration-jap',
     'word-unit-speed-en',
   ]),
   video('A1y0GO9J8go', '等積変形｜底辺と高さで面積を比べる', [

@@ -4,7 +4,8 @@ import type {
   WordProblem,
   WorksheetSettings,
 } from '../../../types';
-import { generateId, randomInt } from '../../utils/math';
+import { mixedFractions } from './mixed-calculation';
+import { balancedVariants, generateId, randomInt } from '../../utils/math';
 
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
@@ -107,81 +108,7 @@ export function generateFracDifferentDenom(
   _settings: WorksheetSettings,
   count: number
 ): FractionProblem[] {
-  const problems: FractionProblem[] = [];
-
-  // 最小公倍数を求める
-  function lcm(a: number, b: number): number {
-    return (a * b) / gcd(a, b);
-  }
-
-  while (problems.length < count) {
-    const isAddition = problems.length % 2 === 0;
-    const denominator1 = randomInt(2, 12);
-    let denominator2 = randomInt(2, 12);
-
-    // 異なる分母にする
-    while (denominator2 === denominator1) {
-      denominator2 = randomInt(2, 12);
-    }
-
-    const commonDenom = lcm(denominator1, denominator2);
-
-    if (isAddition) {
-      const numerator1 = randomInt(1, denominator1 - 1);
-      const numerator2 = randomInt(1, denominator2 - 1);
-
-      const convertedNum1 = numerator1 * (commonDenom / denominator1);
-      const convertedNum2 = numerator2 * (commonDenom / denominator2);
-      const answerNum = convertedNum1 + convertedNum2;
-
-      // 約分
-      const g = gcd(answerNum, commonDenom);
-
-      problems.push({
-        id: generateId(),
-        type: 'fraction',
-        operation: 'addition',
-        numerator1: numerator1,
-        denominator1: denominator1,
-        numerator2: numerator2,
-        denominator2: denominator2,
-        answerNumerator: answerNum / g,
-        answerDenominator: commonDenom / g,
-        simplified: true,
-      });
-    } else {
-      const numerator1 = randomInt(1, denominator1 - 1);
-      const numerator2 = randomInt(1, denominator2 - 1);
-
-      const convertedNum1 = numerator1 * (commonDenom / denominator1);
-      const convertedNum2 = numerator2 * (commonDenom / denominator2);
-
-      // 引けるように調整
-      if (convertedNum1 < convertedNum2) {
-        continue;
-      }
-
-      const answerNum = convertedNum1 - convertedNum2;
-
-      // 約分
-      const g = answerNum === 0 ? 1 : gcd(answerNum, commonDenom);
-
-      problems.push({
-        id: generateId(),
-        type: 'fraction',
-        operation: 'subtraction',
-        numerator1: numerator1,
-        denominator1: denominator1,
-        numerator2: numerator2,
-        denominator2: denominator2,
-        answerNumerator: answerNum === 0 ? 0 : answerNum / g,
-        answerDenominator: answerNum === 0 ? 1 : commonDenom / g,
-        simplified: true,
-      });
-    }
-  }
-
-  return problems;
+  return mixedFractions(count, false);
 }
 
 // 5年生: 分数の約分
@@ -226,9 +153,7 @@ export function generatePercentBasic(
 ): WordProblem[] {
   const problems: WordProblem[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const patternType = randomInt(0, 2);
-
+  for (const patternType of balancedVariants(count, 3)) {
     if (patternType === 0) {
       // パーセントを小数に変換
       const percent = randomInt(1, 20) * 5; // 5%, 10%, 15%...100%
@@ -261,7 +186,7 @@ export function generatePercentBasic(
         type: 'word',
         operation: 'division',
         problemText: `${part}は${whole}の何%？`,
-        answer: (part / whole) * 100,
+        answer: (part * 100) / whole,
         unit: '%',
         showCalculation: true,
       });
@@ -278,9 +203,7 @@ export function generateAreaVolume(
 ): WordProblem[] {
   const problems: WordProblem[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const shapeType = randomInt(0, 3);
-
+  for (const shapeType of balancedVariants(count, 4)) {
     if (shapeType === 0) {
       // 長方形の面積
       const length = randomInt(2, 20);

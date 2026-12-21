@@ -1,5 +1,6 @@
 import type { BasicProblem, Problem, WorksheetSettings } from '../../../types';
-import { generateId, randomInt } from '../../utils/math';
+import { generatePlaceValueMix } from './add-sub-mix';
+import { generateId, mixBy, randomInt } from '../../utils/math';
 
 // 4年生: 大きな数のたし算
 export function generateAddLargeNumbers(
@@ -84,24 +85,11 @@ export function generateSubLargeNumbers(
   return problems;
 }
 
-// 4年生: 大きな数のたし算・ひき算混合
 export function generateAddSubLargeMixed(
-  settings: WorksheetSettings,
+  _settings: WorksheetSettings,
   count: number
 ): BasicProblem[] {
-  const additionCount = Math.ceil(count / 2);
-  const subtractionCount = count - additionCount;
-  const problems = [
-    ...generateAddLargeNumbers(settings, additionCount),
-    ...generateSubLargeNumbers(settings, subtractionCount),
-  ];
-
-  for (let i = problems.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [problems[i], problems[j]] = [problems[j], problems[i]];
-  }
-
-  return problems;
+  return generatePlaceValueMix(count, 4);
 }
 
 // 4年生: 3桁×1桁のかけ算
@@ -338,5 +326,5 @@ export function generateFracMixedNumber(
     }
   }
 
-  return problems;
+  return mixBy(problems, (p) => p.operation);
 }

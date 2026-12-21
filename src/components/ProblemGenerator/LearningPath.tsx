@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { CalculationPattern, Grade } from '../../types';
 import { PATTERN_LABELS, PATTERN_DESCRIPTIONS } from '../../types';
+import { getPatternDifficulty } from '../../config/pattern-categories';
+import { DifficultyStars } from '../UI/DifficultyStars';
+import { CHECK_REVIEW, LEVEL_CHECKS } from '../../config/level-checks';
 import {
   getLearningStages,
   type LearningCourse,
@@ -47,10 +50,12 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
   const [browsingCourse, setBrowsingCourse] = useState<LearningCourse | null>(
     null
   );
-  const course = hasEntranceCourse
-    ? (browsingCourse ??
-      (isEntranceExamPattern(pattern) ? 'entrance' : 'school'))
-    : 'school';
+  const course =
+    browsingCourse ??
+    (hasEntranceCourse && isEntranceExamPattern(pattern)
+      ? 'entrance'
+      : 'school');
+  const isCheck = course === 'check';
   const route = getLearningStages(grade, course);
   const stages =
     course === 'entrance' && isEntranceExamEnPattern(pattern)
@@ -70,7 +75,14 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
   const [storageNotice, setStorageNotice] = useState('');
   useEffect(() => {
     setBrowsingStage(null);
-    setBrowsingCourse(null);
+    setBrowsingCourse((current) =>
+      current === 'check' &&
+      grade !== 0 &&
+      pattern &&
+      LEVEL_CHECKS[grade].includes(pattern)
+        ? 'check'
+        : null
+    );
   }, [grade, pattern]);
   const stageIndex = browsingStage ?? Math.max(0, currentStage);
   const stage = stages[stageIndex];
@@ -107,7 +119,12 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
             id="learning-heading"
             className="mt-1 text-xl font-bold text-slate-900"
           >
-            {grade}年生の{course === 'entrance' ? '中学受験' : '学習'}の道すじ
+            {grade}年生の
+            {isCheck
+              ? 'レベルチェック'
+              : course === 'entrance'
+                ? '中学受験の道すじ'
+                : '学習の道すじ'}
           </h2>
         </div>
         <div className="text-right text-xs text-slate-600">
@@ -120,49 +137,58 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           <p className="mt-1">記録はこのブラウザに保存</p>
         </div>
       </div>
-      {hasEntranceCourse && (
+      <div
+        className="flex flex-wrap gap-2 my-3"
+        role="group"
+        aria-label="学習コース"
+      >
+        {(['school', 'check', 'entrance'] as const).map(
+          (item) =>
+            (item !== 'entrance' || hasEntranceCourse) && (
+              <button
+                type="button"
+                key={item}
+                className="secondary-button"
+                aria-pressed={course === item}
+                onClick={() => {
+                  setBrowsingCourse(item);
+                  setBrowsingStage(null);
+                }}
+              >
+                {item === 'school'
+                  ? '学校算数'
+                  : item === 'check'
+                    ? 'レベルチェック'
+                    : '中学受験'}
+              </button>
+            )
+        )}
+      </div>
+      {!isCheck && (
         <div
-          className="flex flex-wrap gap-2 my-3"
+          className={`path-stages ${STAGE_COLUMNS[stages.length] ?? ''}`}
           role="group"
-          aria-label="学習コース"
+          aria-label="学習段階"
         >
-          {(['school', 'entrance'] as const).map((item) => (
+          {stages.map((item, index) => (
             <button
               type="button"
-              key={item}
-              className="secondary-button"
-              aria-pressed={course === item}
-              onClick={() => {
-                setBrowsingCourse(item);
-                setBrowsingStage(null);
-              }}
+              key={item.title}
+              aria-pressed={stageIndex === index}
+              onClick={() => setBrowsingStage(index)}
+              className="path-stage"
             >
-              {item === 'school' ? '学校算数' : '中学受験'}
+              <span className="stage-number">0{index + 1}</span>
+              <span>
+                <span className="block text-xs mb-1">
+                  {STAGE_LABELS[index]}
+                </span>
+                <strong>{item.title}</strong>
+              </span>
             </button>
           ))}
         </div>
       )}
-      <div
-        className={`path-stages ${STAGE_COLUMNS[stages.length] ?? ''}`}
-        role="group"
-        aria-label="学習段階"
-      >
-        {stages.map((item, index) => (
-          <button
-            type="button"
-            key={item.title}
-            aria-pressed={stageIndex === index}
-            onClick={() => setBrowsingStage(index)}
-            className="path-stage"
-          >
-            <span className="stage-number">0{index + 1}</span>
-            <span>
-              <span className="block text-xs mb-1">{STAGE_LABELS[index]}</span>
-              <strong>{item.title}</strong>
-            </span>
-          </button>
-        ))}
-      </div>
       <div className="flex flex-wrap justify-between gap-2 text-sm">
         <p className="font-medium text-slate-800">{stage.goal}</p>
         <p className="text-xs text-slate-500">
@@ -190,7 +216,18 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
             >
               {practiced.includes(`${grade}:${item}`) ? '✓' : '○'}
             </span>
-            {PATTERN_LABELS[item]}
+            <span>
+              {PATTERN_LABELS[item]}
+              {isCheck && (
+                <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">
+                  {PATTERN_DESCRIPTIONS[item]}
+                </span>
+              )}
+            </span>
+            <DifficultyStars
+              difficulty={getPatternDifficulty(item)}
+              className="ml-auto shrink-0"
+            />
           </button>
         ))}
       </div>
@@ -199,6 +236,28 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           <strong>ふりかえり</strong>
           <span className="ml-3">{stage.check}</span>
         </p>
+        {isCheck && pattern && currentIndex >= 0 && (
+          <div
+            className="mt-3 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="苦手なところを練習"
+          >
+            <strong>苦手なところを練習</strong>
+            {CHECK_REVIEW[pattern]?.map((item) => (
+              <button
+                key={item}
+                className="secondary-button"
+                type="button"
+                onClick={() => {
+                  setBrowsingCourse('school');
+                  onSelect(item);
+                }}
+              >
+                {PATTERN_LABELS[item]}
+              </button>
+            ))}
+          </div>
+        )}
         {currentIndex >= 0 && currentStage === stageIndex && (
           <div className="flex flex-wrap items-center gap-3 mt-3">
             <button

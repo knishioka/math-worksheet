@@ -7,7 +7,7 @@ import type {
   WordProblem,
 } from '../../../types';
 import type { SupplementalPattern } from '../../../config/supplemental-patterns';
-import { generateId, randomInt } from '../../utils/math';
+import { generateId, mixBy, randomInt, shuffle } from '../../utils/math';
 import { isEntranceExamPattern } from '../../../config/entrance-exam-patterns';
 import { generateEntranceExamProblems } from '../entrance-exam';
 import { generateCheckingProblems } from '../answer-checking';
@@ -17,6 +17,11 @@ import { generateDecFracProblems } from '../care-decimal-fraction';
 import { generateCareProblems } from '../calculation-care';
 import { SUPPLEMENTAL_PATTERNS } from '../../../config/supplemental-patterns';
 import { generateTo100Problems } from './grade1-to-100';
+import { isSchoolWordPattern } from '../../../config/school-word-patterns';
+import { isCalculationCheck, isWordCheck } from '../../../config/level-checks';
+import { generateCalculationCheck } from './mixed-calculation';
+import { generateAddSubStories, generateWordCheck } from './word-check';
+import { generateSchoolWordProblems } from './school-word';
 
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
@@ -64,13 +69,6 @@ function word(
     figure,
   };
 }
-function shuffle<T>(values: T[]): T[] {
-  for (let i = values.length - 1; i > 0; i--) {
-    const j = randomInt(0, i);
-    [values[i], values[j]] = [values[j], values[i]];
-  }
-  return values;
-}
 const NUMBER_NAMES = [
   'one',
   'two',
@@ -89,6 +87,24 @@ export function generateSupplementalProblems(
 ): Problem[] {
   if (isEntranceExamPattern(pattern))
     return generateEntranceExamProblems(pattern, count);
+  if (isCalculationCheck(pattern))
+    return generateCalculationCheck(pattern, count);
+  if (isWordCheck(pattern)) return generateWordCheck(pattern, count);
+  if (pattern === 'word-add-sub-jap') return generateAddSubStories(count);
+  if (pattern === 'sub-single-digit-mixed')
+    return mixBy(
+      Array.from({ length: count }, (_, i) => i % 2),
+      (i) => i
+    ).map((i) => {
+      if (i === 0) {
+        const a = randomInt(1, 9);
+        return basic(a, randomInt(0, a), 'subtraction');
+      }
+      const b = randomInt(2, 9);
+      return basic(randomInt(11, 9 + b), b, 'subtraction');
+    });
+  if (isSchoolWordPattern(pattern))
+    return generateSchoolWordProblems(pattern, count);
   if (
     pattern === 'checking-grade3-jap' ||
     pattern === 'checking-grade4-jap' ||
@@ -259,14 +275,6 @@ export function generateSupplementalProblems(
         return basic(10 - (i % 10), 1, 'subtraction');
       case 'sub-take-10':
         return basic(10 + value, 10, 'subtraction');
-      case 'sub-single-digit-mixed': {
-        if (i % 2 === 0) {
-          const a = randomInt(1, 9);
-          return basic(a, randomInt(0, a), 'subtraction');
-        }
-        const b = randomInt(2, 9);
-        return basic(randomInt(11, 9 + b), b, 'subtraction');
-      }
       case 'add-sub-zero':
         return i % 3 === 0
           ? basic(value, 0, 'addition')
@@ -326,30 +334,6 @@ export function generateSupplementalProblems(
           simplified: !same,
         };
         return problem;
-      }
-      case 'word-add-sub-jap': {
-        const a = randomInt(2, 9),
-          b = randomInt(1, a);
-        if (i % 3 === 0)
-          return word(
-            `あめが ${a}こ あります。${b}こ もらうと、ぜんぶで なんこ？`,
-            a + b,
-            'addition',
-            'こ'
-          );
-        if (i % 3 === 1)
-          return word(
-            `あめが ${a}こ あります。${b}こ たべると、のこりは なんこ？`,
-            a - b,
-            'subtraction',
-            'こ'
-          );
-        return word(
-          `あかい はなが ${a}ほん、しろい はなが ${b}ほん。あかい はなは なんぼん おおい？`,
-          a - b,
-          'subtraction',
-          'ほん'
-        );
       }
       case 'geometry-shapes-jap': {
         const sides = value % 2 === 0 ? 3 : 4;

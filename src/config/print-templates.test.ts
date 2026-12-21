@@ -342,6 +342,25 @@ describe('Print Templates', () => {
   });
 
   describe('getEffectiveCounts - 学年連動カウント', () => {
+    it.each([
+      'percent-basic',
+      'area-volume',
+      'speed-time-distance',
+      'ratio-proportion',
+    ] as const)(
+      '%s は式欄の有無に合わせて総合問題の行数を制限する',
+      (pattern) => {
+        const grade = pattern === 'ratio-proportion' ? 6 : 5;
+        const plain = getEffectiveCounts('word', pattern, grade, false);
+        expect(plain.recommendedCounts).toEqual({ 1: 8, 2: 16, 3: 24 });
+        expect(plain.maxCounts).toEqual({ 1: 9, 2: 18, 3: 24 });
+        const withEquation = getEffectiveCounts('word', pattern, grade, true);
+        expect(withEquation.maxCounts).toEqual({ 1: 7, 2: 14, 3: 18 });
+        expect(withEquation.recommendedCounts).toEqual(withEquation.maxCounts);
+        expect(withEquation.thresholds).toEqual(withEquation.maxCounts);
+      }
+    );
+
     it('英語文章問題の低学年（〜3年）は既定テンプレートのカウントを使う', () => {
       const template = getPrintTemplate('word-en');
       for (const grade of [undefined, 1, 2, 3] as const) {

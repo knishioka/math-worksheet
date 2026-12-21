@@ -5,6 +5,7 @@
 
 import type { CalculationPattern } from '../types/calculation-patterns';
 import type { Grade } from '../types';
+import { SCHOOL_REVIEW_PATTERNS } from './problem-patterns';
 import {
   isSupplementalPattern,
   SUPPLEMENTAL_PATTERNS,
@@ -201,7 +202,7 @@ const BASE_DIFFICULTY: Partial<Record<CalculationPattern, DifficultyLevel>> = {
   'add-single-digit-carry': 2,
   'add-single-digit-mixed': 3,
   'sub-single-digit-borrow': 2,
-  'add-sub-mixed-basic': 3,
+  'add-sub-mixed-basic': 2,
   'add-sub-mixed-carry': 3,
   'add-single-missing': 3,
   'sub-single-missing': 3,
@@ -245,7 +246,7 @@ const BASE_DIFFICULTY: Partial<Record<CalculationPattern, DifficultyLevel>> = {
   // === 分数・小数 (fraction) ===
   'add-dec-simple': 1,
   'sub-dec-simple': 1,
-  'frac-same-denom': 1,
+  'frac-same-denom': 2,
   'mult-dec-int': 2,
   'div-dec-int': 2,
   'frac-mixed-number': 2,
@@ -419,7 +420,7 @@ export function getPatternLanguage(
   if (pattern.startsWith('singapore-')) {
     return 'en';
   }
-  if (pattern === 'speed-time-distance' || pattern === 'area-volume')
+  if (SCHOOL_REVIEW_PATTERNS.includes(pattern) || pattern === 'complex-calc')
     return 'ja';
 
   return 'all';
