@@ -9,14 +9,28 @@ import { transfers } from './transfer';
 import { journeys } from './journey';
 import { grids } from './paths';
 import { blocks } from './cubes';
+import { kaisei } from './schools/kaisei';
+import { azabu } from './schools/azabu';
+import { musashi } from './schools/musashi';
+import { nada } from './schools/nada';
+import { oin } from './schools/oin';
+import { shibumaku } from './schools/shibumaku';
 
 type Builder = (en: boolean, alternate: boolean) => BilingualEntranceContent;
+// 分野別の総合演習と学校別の演習は、それぞれ指定した題型だけを混ぜる。
 const banks = {
-  'challenge-transfer': transfers,
-  'challenge-journey': journeys,
-  'challenge-paths': grids,
-  'challenge-cubes': blocks,
-} satisfies Record<Exclude<ChallengeTopic, 'challenge-mixed'>, Builder[]>;
+  'challenge-transfer': [transfers],
+  'challenge-journey': [journeys],
+  'challenge-paths': [grids],
+  'challenge-cubes': [blocks],
+  'challenge-mixed': [transfers, journeys, grids, blocks],
+  'challenge-kaisei': kaisei,
+  'challenge-azabu': azabu,
+  'challenge-musashi': musashi,
+  'challenge-nada': nada,
+  'challenge-oin': oin,
+  'challenge-shibumaku': shibumaku,
+} satisfies Record<ChallengeTopic, Builder[][]>;
 
 // 同じ条件は一巡するまで使わない。二巡目では問いを変える。
 function draw(
@@ -42,8 +56,7 @@ export function generateChallengeProblems(
     'entrance-'.length,
     pattern.lastIndexOf('-')
   ) as ChallengeTopic;
-  const selected =
-    topic === 'challenge-mixed' ? Object.values(banks) : [banks[topic]];
+  const selected = banks[topic];
   const order =
     selected.length === 1
       ? Array<number>(count).fill(0)

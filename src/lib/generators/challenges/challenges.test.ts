@@ -102,9 +102,9 @@ const families = [
 ] as const;
 
 describe('難関中学への挑戦', () => {
-  it('6年の最終段階から日英の全教材を選べる', () => {
+  it('6年の最後の2段階から日英の全教材を選べる', () => {
     const stages = getLearningStages(6, 'entrance');
-    expect(stages[stages.length - 1].patterns).toEqual(
+    expect(stages.slice(-2).flatMap((stage) => stage.patterns)).toEqual(
       Object.keys(CHALLENGE_JA_PATTERNS)
     );
     expect(Object.keys(CHALLENGE_EN_PATTERNS)).toEqual(

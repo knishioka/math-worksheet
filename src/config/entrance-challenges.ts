@@ -1,5 +1,86 @@
 import { entranceDefinitions, type EntranceTopic } from './entrance-topic';
 
+const schoolTopics = {
+  'challenge-kaisei': {
+    grade: 6,
+    printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
+    topics: ['reasoning', 'counting'],
+    ja: [
+      '開成中対策・独自問題',
+      '位置や時間の制約から候補を絞り、もっとよい選び方がないか確かめる。',
+    ],
+    en: [
+      'Kaisei Practice',
+      'Optimize choices under spacing and time constraints.',
+    ],
+  },
+  'challenge-azabu': {
+    grade: 6,
+    printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
+    topics: ['patterns', 'reasoning'],
+    ja: [
+      '麻布中対策・独自問題',
+      '小さな例から、まとまりごとの増え方と移動の周期を見つける。',
+    ],
+    en: ['Azabu Practice', 'Find growth patterns and cycles from a few steps.'],
+  },
+  'challenge-musashi': {
+    grade: 6,
+    printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
+    topics: ['speed', 'time', 'counting', 'reasoning'],
+    ja: [
+      '武蔵中対策・独自問題',
+      '歩いた時間と休けいを分け、整数の組は表にして調べる。',
+    ],
+    en: [
+      'Musashi Practice',
+      'Separate travel and breaks, and organize integer cases.',
+    ],
+  },
+  'challenge-nada': {
+    grade: 6,
+    printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
+    topics: ['counting', 'reasoning', 'arithmetic'],
+    ja: [
+      '灘中対策・独自問題',
+      '2日目の整数問題を参考に、位ごとの制約と0の扱いを考える。',
+    ],
+    en: [
+      'Nada Practice',
+      'Explore digit restrictions and leading zeros in the spirit of Day 2.',
+    ],
+  },
+  'challenge-oin': {
+    grade: 6,
+    printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
+    topics: ['geometry', 'speed', 'work', 'reasoning'],
+    ja: [
+      '桜蔭中対策・独自問題',
+      '水位の変化と点の移動で、計算を切り替える時点を見つける。',
+    ],
+    en: [
+      'Oin Practice',
+      'Track changes in water level and the motion of a point.',
+    ],
+  },
+  'challenge-shibumaku': {
+    grade: 6,
+    printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
+    topics: ['geometry', 'ratio', 'reasoning'],
+    ja: [
+      '渋幕中対策・独自問題',
+      '渋谷教育学園幕張中の第1次を参考に、切り口や二方向からの眺めを立体に戻す。',
+    ],
+    en: [
+      'Shibumaku Practice',
+      'Reconstruct solids from cross sections and views, drawing on the first round.',
+    ],
+  },
+} as const satisfies Record<string, EntranceTopic>;
+
+export type SchoolTopic = keyof typeof schoolTopics;
+export const SCHOOL_DRILLS = entranceDefinitions(schoolTopics, 'jap');
+
 const topics = {
   'challenge-transfer': {
     grade: 6,
@@ -71,6 +152,7 @@ const topics = {
       'Choose a strategy for each problem. A set of four covers all four topics.',
     ],
   },
+  ...schoolTopics,
 } as const satisfies Record<string, EntranceTopic>;
 
 export const CHALLENGE_JA_PATTERNS = entranceDefinitions(topics, 'jap');
