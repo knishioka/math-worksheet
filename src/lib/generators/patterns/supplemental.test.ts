@@ -25,6 +25,8 @@ import {
 } from './grade4';
 import { generatePercentBasic } from './grade5';
 import { generateRatioProportion, generateSpeedTimeDistance } from './grade6';
+import { generateShoppingDiscount } from '../shopping-problems';
+import { generateShoppingDiscountEn } from '../shopping-problems-en';
 
 const settings: WorksheetSettings = {
   grade: 1,
@@ -51,7 +53,28 @@ describe('補完教材の出題契約', () => {
     );
     for (const p of problems) {
       expect(p.type).toBe(definition.type);
-      if (p.type === 'basic') {
+      if (p.type === 'basic' && p.operands && p.operators) {
+        const [a, b, c] = p.operands;
+        const [left, right] = p.operators;
+        const term =
+          right === 'multiplication' ? b * c : right === 'division' ? b / c : b;
+        const first =
+          left === 'addition'
+            ? a + term
+            : left === 'subtraction'
+              ? a - term
+              : left === 'multiplication'
+                ? a * term
+                : a / term;
+        expect(p.answer).toBe(
+          right === 'addition'
+            ? first + c
+            : right === 'subtraction'
+              ? first - c
+              : first
+        );
+        expect(p.answer).toBeGreaterThanOrEqual(0);
+      } else if (p.type === 'basic') {
         const a = p.operand1 ?? Number(calculateMissingOperand1(p));
         const b = p.operand2 ?? Number(calculateMissingOperand2(p));
         const answer =
@@ -62,7 +85,8 @@ describe('補完教材の出題契約', () => {
               : p.operation === 'multiplication'
                 ? a * b
                 : a / b;
-        expect(p.answer).toBe(answer);
+        if (pattern.includes('-dec-')) expect(p.answer).toBeCloseTo(answer, 10);
+        else expect(p.answer).toBe(answer);
         expect(answer).toBeGreaterThanOrEqual(0);
       } else if (p.type === 'fraction') {
         expect(p.denominator1).toBeGreaterThan(0);
@@ -250,6 +274,28 @@ describe('学年全体の教材構成', () => {
 });
 
 describe('既存教材の学習上の不整合', () => {
+  it.each([3, 4, 5, 6] as const)(
+    '%i年の割引は日英とも金額と割引率を丸めずに求められる',
+    (grade) => {
+      for (const generate of [
+        generateShoppingDiscount,
+        generateShoppingDiscountEn,
+      ]) {
+        const sheet = generate(grade, 20);
+        expect(sheet.filter((p) => p.unit === '%')).toHaveLength(10);
+        for (const p of sheet) {
+          const [price, value] = p.problemText.match(/\d+/g)!.map(Number);
+          expect(Number.isInteger(p.answer)).toBe(true);
+          expect(p.answer).toBe(
+            p.unit === '%'
+              ? (value * 100) / price
+              : (price * (100 - value)) / 100
+          );
+        }
+      }
+    }
+  );
+
   it.each([
     'add-sub-mixed-basic',
     'add-sub-double-mixed',
@@ -314,6 +360,7 @@ describe('既存教材の学習上の不整合', () => {
       for (const p of generate(settings, 100)) {
         if (typeof p.answer === 'number')
           expect(p.answer * 100).toBeCloseTo(Math.round(p.answer * 100), 8);
+        if (p.unit === '%') expect(Number.isInteger(p.answer)).toBe(true);
         if (p.problemText.includes('かかる時間')) {
           const [speed, distance] = p.problemText.match(/\d+/g)!.map(Number);
           expect(p.answer).toBe(distance / speed);
@@ -326,6 +373,6 @@ describe('既存教材の学習上の不整合', () => {
       Object.entries(PATTERNS_BY_GRADE).map(([g, p]) => [g, p.length])
     );
     expect(Object.keys(counts)).toHaveLength(6);
-    expect(patterns).toHaveLength(160);
+    expect(patterns).toHaveLength(207);
   });
 });

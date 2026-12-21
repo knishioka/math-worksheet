@@ -1,4 +1,6 @@
 import { ENTRANCE_EXAM_PATTERNS } from './entrance-exam-patterns';
+import { SCHOOL_WORD_PATTERNS } from './school-word-patterns';
+import { CALCULATION_CHECKS, WORD_CHECKS } from './level-checks';
 import type { WordTopic } from './word-topics';
 
 // 学習の片側だけが欠けないよう、追加教材の表示・配当・印刷種別を一元管理する。
@@ -172,6 +174,9 @@ export const SUPPLEMENTAL_PATTERNS = {
     difficulty: 3,
   },
   ...ENTRANCE_EXAM_PATTERNS,
+  ...SCHOOL_WORD_PATTERNS,
+  ...CALCULATION_CHECKS,
+  ...WORD_CHECKS,
   'number-rounding-jap': {
     label: 'がい数（四捨五入）',
     description: '十の位・百の位までのがい数に直す。',

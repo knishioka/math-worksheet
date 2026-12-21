@@ -4,6 +4,64 @@ import { LearningPath } from '../LearningPath';
 
 beforeEach(() => localStorage.clear());
 describe('学習の道すじ', () => {
+  it('個別練習からレベルチェックに切り替え、チェック後にひき算を練習できる', () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <LearningPath grade={1} pattern="add-plus-one" onSelect={onSelect} />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'レベルチェック' }));
+    expect(onSelect).not.toHaveBeenCalled();
+    const checks = within(
+      screen.getByRole('group', { name: 'レベルチェック' })
+    );
+    fireEvent.click(checks.getByRole('button', { name: /ミックス（20まで）/ }));
+    expect(onSelect).toHaveBeenCalledWith('add-sub-mixed-carry');
+    rerender(
+      <LearningPath
+        grade={1}
+        pattern="add-sub-mixed-carry"
+        onSelect={onSelect}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: 'レベルチェック' })
+    ).toHaveAttribute('aria-pressed', 'true');
+    const review = within(
+      screen.getByRole('group', { name: '苦手なところを練習' })
+    );
+    fireEvent.click(review.getByRole('button', { name: /ひき算/ }));
+    expect(onSelect).toHaveBeenCalledWith('sub-single-digit-borrow');
+    expect(screen.getByRole('button', { name: '学校算数' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(localStorage.getItem('math-worksheet-practice-v1')).toBeNull();
+  });
+
+  it('わり算の各段階で難易度を示し、あまりの計算から場面判断へ進める', () => {
+    const onSelect = vi.fn();
+    render(
+      <LearningPath
+        grade={3}
+        pattern="div-remainder-intro"
+        onSelect={onSelect}
+      />
+    );
+    const stage = within(screen.getByRole('group', { name: '分け方とあまり' }));
+    for (const [label, difficulty] of [
+      [/同じ数ずつ分ける/, 'やさしい'],
+      [/はじめてのあまり/, 'ふつう'],
+      [/あまりをどうする/, 'チャレンジ'],
+    ] as const) {
+      const button = stage.getByRole('button', { name: label });
+      expect(
+        within(button).getByLabelText('難易度: ' + difficulty)
+      ).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByRole('button', { name: /次の教材/ }));
+    expect(onSelect).toHaveBeenCalledWith('word-remainder-jap');
+  });
+
   it.each([
     [5, 'entrance-ratio-sharing-jap', '比の分配', 'entrance-multiples-jap'],
     [6, 'entrance-work-jap', '仕事算', 'entrance-newton-jap'],
@@ -84,7 +142,7 @@ describe('学習の道すじ', () => {
       <LearningPath grade={3} pattern="div-basic" onSelect={onSelect} />
     );
     expect(
-      screen.queryByRole('group', { name: '学習コース' })
+      screen.queryByRole('button', { name: '中学受験' })
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: '3年生の学習の道すじ' })

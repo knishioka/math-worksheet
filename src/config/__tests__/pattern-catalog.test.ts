@@ -87,7 +87,7 @@ describe('pattern catalog', () => {
   it('flattens themes when most of them would hold a single entry', () => {
     const catalog = buildPatternCatalog(PATTERNS_BY_GRADE[4], 4);
     const basic = catalog.find((group) => group.category === 'basic')!;
-    expect(basic.entries).toHaveLength(6);
+    expect(basic.entries).toHaveLength(7);
     expect(basic.themes).toHaveLength(1);
     expect(basic.themes[0].key).toBeNull();
   });

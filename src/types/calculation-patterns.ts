@@ -402,6 +402,10 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
   ],
   4: [
     ...supplementalPatternsForGrade(4),
+    'add-dec-simple',
+    'sub-dec-simple',
+    'frac-same-add',
+    'frac-same-sub',
     // 2桁×2桁は3年の学習内容。4年生には復習として配当する。
     'checking-mult-grade3-jap',
     // 3桁の加減は3年の学習内容。4年生には復習として配当する。
@@ -499,6 +503,9 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
   ],
   5: [
     ...supplementalPatternsForGrade(5),
+    'add-dec-simple',
+    'sub-dec-simple',
+    'add-sub-dec-hundredth',
     ...englishUnitPatternsForGrade(5),
     'speed-time-distance',
     'mult-dec-dec',
@@ -565,6 +572,9 @@ export const PATTERNS_BY_GRADE: Record<number, CalculationPattern[]> = {
   ],
   6: [
     ...supplementalPatternsForGrade(6),
+    'frac-different-add',
+    'frac-different-sub',
+    'frac-different-denom',
     ...englishUnitPatternsForGrade(6),
     'frac-mult',
     'frac-div',
@@ -685,7 +695,7 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   'div-basic': '基本的なわり算',
   'add-dec-simple': '小数のたし算',
   'sub-dec-simple': '小数のひき算',
-  'frac-same-denom': '同じ分母の分数',
+  'frac-same-denom': '同じ分母の分数のたし算・ひき算ミックス',
   'hissan-add-triple': '3桁のたし算の筆算',
   'hissan-sub-triple': '3桁のひき算の筆算',
   'hissan-mult-basic': '2桁×1桁のかけ算の筆算',
@@ -698,7 +708,7 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   'div-with-remainder': 'あまりのあるわり算',
   'mult-dec-int': '小数×整数',
   'div-dec-int': '小数÷整数',
-  'frac-mixed-number': '帯分数の計算',
+  'frac-mixed-number': '帯分数のたし算・ひき算ミックス',
   'frac-to-decimal': '分数→小数',
   'decimal-to-frac': '小数→分数',
   'hissan-mult-advanced': '3桁×2桁のかけ算の筆算',
@@ -708,7 +718,7 @@ export const PATTERN_LABELS: Record<CalculationPattern, string> = {
   // 5年生
   'mult-dec-dec': '小数×小数',
   'div-dec-dec': '小数÷小数',
-  'frac-different-denom': '異なる分母の分数',
+  'frac-different-denom': '異なる分母の分数のたし算・ひき算ミックス',
   'frac-simplify': '分数の約分',
   'percent-basic': '百分率（％）',
   'area-volume': '面積・体積',
@@ -898,7 +908,7 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
   'div-basic': '48÷6などの九九範囲のわり算',
   'add-dec-simple': '1.2＋0.5などの小数のたし算',
   'sub-dec-simple': '3.5－1.2などの小数のひき算',
-  'frac-same-denom': '2/5＋1/5などの同じ分母の分数',
+  'frac-same-denom': '2/5＋1/5と4/5−1/5など、同じ分母の分数の加減を混合。',
   'hissan-add-triple': '3桁＋3桁の筆算形式',
   'hissan-sub-triple': '3桁－3桁の筆算形式',
   'hissan-mult-basic': '2桁×1桁の筆算形式（例：34×6）',
@@ -911,7 +921,7 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
   'div-with-remainder': '50÷7などのあまりのあるわり算',
   'mult-dec-int': '2.3×4などの小数×整数',
   'div-dec-int': '7.2÷3などの小数÷整数（割り切れる問題）',
-  'frac-mixed-number': '1と2/5＋2と1/5など、同じ分母の帯分数',
+  'frac-mixed-number': '同じ分母の帯分数で、整数部分と分数部分の加減を混合。',
   'frac-to-decimal': '3/4を0.75など、分数を有限小数に直す練習',
   'decimal-to-frac': '0.75を3/4など、小数を約分した分数に直す練習',
   'hissan-mult-advanced':
@@ -923,17 +933,19 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
   // 5年生
   'mult-dec-dec': '1.2×3.4などの小数同士のかけ算',
   'div-dec-dec': '5.6÷1.4などの小数同士のわり算',
-  'frac-different-denom': '1/2＋1/3などの異なる分母の分数',
+  'frac-different-denom': '1/2＋1/3と2/3−1/4など、通分して計算する加減を混合。',
   'frac-simplify': '6/9を2/3に約分する計算',
-  'percent-basic': '50％は0.5など百分率の計算',
+  'percent-basic':
+    '百分率を小数に直す、一部の量を求める、何％かを求める練習を混ぜて出題。',
   'area-volume': '長方形の面積や直方体の体積',
 
   // 6年生
   'frac-mult': '2/3×3/4などの分数同士のかけ算',
   'frac-div': '3/5÷2/3などの分数同士のわり算',
-  'ratio-proportion': '2:3の比の値や比例式',
+  'ratio-proportion':
+    '比を簡単にする練習と、等しい比の空欄を求める練習を混ぜて出題。',
   'speed-time-distance': '速さ・時間・距離の関係',
-  'complex-calc': '12＋8×3－15÷5などの四則混合',
+  'complex-calc': '計算の順序・割引・分速から時速への単位換算を混合。',
 
   // 英語文章問題
   'word-en':
@@ -988,7 +1000,8 @@ export const PATTERN_DESCRIPTIONS: Record<CalculationPattern, string> = {
   'unit-capacity-en': '2L 400mL = □mL, 1.5L = □mL',
 
   // 買い物の計算
-  'shopping-discount-jap': '800円のTシャツが20%OFF。いくらになる？',
+  'shopping-discount-jap':
+    '割引後の金額と割引率を求める。3・4年生には百分率を使う先取り問題。',
   'shopping-budget-jap': '500円で買えるお菓子は？',
   'shopping-comparison-jap': '50g で100円と80g で150円、どちらがお得？',
   'shopping-discount-en': 'RM40 shirt with 25% discount. How much to pay?',

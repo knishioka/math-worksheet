@@ -301,7 +301,10 @@ describe('CalculationPatternSelector', () => {
     expect(onPatternChange).not.toHaveBeenCalled();
     expect(screen.getByText('大きな数のたし算')).toBeInTheDocument();
     const basic = screen.getByRole('group', { name: '基本計算' });
-    expect(within(basic).getAllByRole('radio')).toHaveLength(1);
+    expect(within(basic).getAllByRole('radio')).toHaveLength(2);
+    expect(
+      within(basic).getByRole('radio', { name: /計算の順序と四則ミックス/ })
+    ).toBeInTheDocument();
     expect(
       within(basic).getByRole('radio', {
         name: /大きな数のたし算・ひき算ミックス/,

@@ -3,7 +3,7 @@ import type {
   WordProblem,
   WorksheetSettings,
 } from '../../../types';
-import { generateId, randomInt } from '../../utils/math';
+import { balancedVariants, generateId, randomInt } from '../../utils/math';
 
 // 6年生: 分数×分数
 export function generateFracMult(
@@ -97,9 +97,7 @@ export function generateRatioProportion(
     return b === 0 ? a : gcd(b, a % b);
   }
 
-  for (let i = 0; i < count; i++) {
-    const patternType = randomInt(0, 2);
-
+  for (const patternType of balancedVariants(count, 2)) {
     if (patternType === 0) {
       // 比を簡単にする
       const factor = randomInt(2, 5);
@@ -143,9 +141,7 @@ export function generateSpeedTimeDistance(
 ): WordProblem[] {
   const problems: WordProblem[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const problemType = i % 3;
-
+  for (const problemType of balancedVariants(count, 3)) {
     if (problemType === 0) {
       // 速さを求める（距離÷時間）
       const time = randomInt(2, 10); // 2時間, 3時間...
@@ -198,9 +194,7 @@ export function generateComplexCalc(
 ): WordProblem[] {
   const problems: WordProblem[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const patternType = randomInt(0, 3);
-
+  for (const patternType of balancedVariants(count, 3)) {
     if (patternType === 0) {
       // 四則混合（整数）
       const a = randomInt(10, 50);
@@ -212,6 +206,10 @@ export function generateComplexCalc(
         operation: 'addition',
         problemText: `${a} + ${b} × ${c} = ？`,
         answer: a + b * c,
+        solutionSteps: [
+          `先に${b}×${c}＝${b * c}`,
+          `${a}＋${b * c}＝${a + b * c}`,
+        ],
         showCalculation: true,
       });
     } else if (patternType === 1) {
@@ -225,6 +223,10 @@ export function generateComplexCalc(
         operation: 'multiplication',
         problemText: `${original}円の商品を${percent}%引きで買うと何円？`,
         answer: discounted,
+        solutionSteps: [
+          `支払う割合は${100 - percent}％`,
+          `${original}×${(100 - percent) / 100}＝${discounted}`,
+        ],
         unit: '円',
         showCalculation: true,
       });
@@ -239,7 +241,11 @@ export function generateComplexCalc(
         type: 'word',
         operation: 'division',
         problemText: `${meters}mを${minutes}分で歩く人の時速は？`,
-        answer: Math.round(speedKmPerHour * 10) / 10,
+        answer: speedKmPerHour,
+        solutionSteps: [
+          `分速 ${meters}÷${minutes}＝${speedMPerMin}（m/分）`,
+          `時速 ${speedMPerMin}×60÷1000＝${speedKmPerHour}`,
+        ],
         unit: 'km/時',
         showCalculation: true,
       });

@@ -11,6 +11,7 @@
 import type { CalculationPattern, Grade } from '../types';
 import { PATTERN_DESCRIPTIONS, PATTERN_LABELS } from '../types';
 import { getLearningStages } from './learning-paths';
+import { LEVEL_CHECKS } from './level-checks';
 import {
   type DifficultyLevel,
   type PatternCategory,
@@ -229,13 +230,16 @@ export function getEntryLanguageSupport(
   return entry.patterns.ja ? 'ja' : 'en';
 }
 
+const checkPatterns = new Set(Object.values(LEVEL_CHECKS).flat());
+
+export function getPatternSearchText(pattern: CalculationPattern): string {
+  const purpose = checkPatterns.has(pattern) ? 'レベルチェック' : '';
+  return `${PATTERN_LABELS[pattern]} ${PATTERN_DESCRIPTIONS[pattern]} ${purpose}`;
+}
+
 /** 検索対象のテキスト（全言語のラベルと説明） */
 export function getEntrySearchText(entry: CatalogEntry): string {
-  return getEntryPatterns(entry)
-    .map(
-      (pattern) => `${PATTERN_LABELS[pattern]} ${PATTERN_DESCRIPTIONS[pattern]}`
-    )
-    .join(' ');
+  return getEntryPatterns(entry).map(getPatternSearchText).join(' ');
 }
 
 export const normalizeCatalogText = (text: string): string =>
@@ -244,7 +248,11 @@ export const normalizeCatalogText = (text: string): string =>
     .toLocaleLowerCase('ja')
     .replace(/[ァ-ヶ]/g, (character) =>
       String.fromCharCode(character.charCodeAt(0) - 0x60)
-    );
+    )
+    .replace(/足し算/g, 'たし算')
+    .replace(/引き算/g, 'ひき算')
+    .replace(/たし算[・と]?ひき算/g, 'たし算ひき算')
+    .replace(/の?(混合|みっくす)(問題)?/g, '混合');
 
 export function matchesCatalogQuery(text: string, query: string): boolean {
   if (!query.trim()) return true;

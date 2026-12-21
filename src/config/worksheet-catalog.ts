@@ -9,6 +9,7 @@ import { GRADES, getGradeProblemType } from './grades';
 import {
   buildPatternCatalog,
   getEntryPatterns,
+  getPatternSearchText,
   matchesCatalogQuery,
 } from './pattern-catalog';
 import {
@@ -21,6 +22,7 @@ import {
 import { getPrintTemplate } from './print-templates';
 import { WORD_TOPICS, type WordTopic } from './word-topics';
 import { getMaterialWordTopics } from './material-word-topics';
+import { isWordCheck } from './level-checks';
 
 export const STORY_COURSES = {
   school: '学校算数',
@@ -79,11 +81,12 @@ export function buildWorksheetCatalog(): CatalogMaterial[] {
           key: entry.key,
           category,
           topics,
-          practice: patterns.includes('word-en')
-            ? 'mixed'
-            : topics.length
-              ? 'unit'
-              : '',
+          practice:
+            patterns.includes('word-en') || patterns.some(isWordCheck)
+              ? 'mixed'
+              : topics.length
+                ? 'unit'
+                : '',
           versions: [],
         };
         for (const pattern of patterns) {
@@ -147,7 +150,11 @@ export function filterWorksheetCatalog(
       ...material.topics.map(
         (topic) => WORD_TOPICS[topic].ja + ' ' + WORD_TOPICS[topic].en
       ),
-      ...material.versions.map((v) => v.title + ' ' + v.description),
+      ...material.versions.map((v) =>
+        v.pattern
+          ? getPatternSearchText(v.pattern)
+          : v.title + ' ' + v.description
+      ),
     ].join(' ');
     if (!matchesCatalogQuery(text, filters.query)) return [];
     const versions = material.versions.filter(

@@ -37,6 +37,17 @@ GitHub Actions はアプリの変更を含むPRでテスト・lint・型チェ�
 
 ## 個別の教材を詳しく調べる
 
+学校算数の段階別プリントと対応する総合練習は、次のコマンドで学年・列数ごとの上限まで出題します。新しい段階別プリントでは解答表示と解き方の表示が連動することも確認します。
+
+```bash
+npm run check:curriculum -- "$url" --school-words --max-values --measure-only
+npm run check:curriculum -- "$url" --school-words --max-values --no-equation --measure-only
+npm run check:curriculum -- "$url" --level-checks --max-values --measure-only
+npm run check:curriculum -- "$url" --level-checks --min-values --no-equation --measure-only
+```
+
+`--level-checks` は既存教材と他学年での復習を含め、学年ごとのレベルチェックを検査します。`--print-only` では各学年の混合計算と文章題を1枚ずつ印刷し、問題用紙と解答用紙のPDFを `.playwright-cli/curriculum-check/` に保存します。1年の繰り上がり・繰り下がり、4年の計算の順序、文章題の途中式が解答用紙だけに出ることも確認します。
+
 中学受験の問題を変更したときは、同じプレビューを使い、該当する教材IDの接頭辞を指定します。例えば「水そうの深さと流量」の日英両版を確認するには次を実行します。
 
 ```bash

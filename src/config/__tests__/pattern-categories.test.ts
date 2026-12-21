@@ -296,12 +296,14 @@ describe('pattern-categories', () => {
 
     it('should return difficulty level 2 for medium patterns', () => {
       expect(getPatternDifficulty('add-single-digit-carry')).toBe(2);
+      expect(getPatternDifficulty('add-sub-mixed-basic')).toBe(2);
+      expect(getPatternDifficulty('frac-same-denom')).toBe(2);
       expect(getPatternDifficulty('mult-single-digit')).toBe(2);
       expect(getPatternDifficulty('time-elapsed-jap')).toBe(2);
     });
 
     it('should return difficulty level 3 for challenging patterns', () => {
-      expect(getPatternDifficulty('add-sub-mixed-basic')).toBe(3);
+      expect(getPatternDifficulty('add-sub-mixed-carry')).toBe(3);
       expect(getPatternDifficulty('add-single-missing')).toBe(3);
       expect(getPatternDifficulty('hissan-mult-advanced')).toBe(3);
     });
@@ -334,7 +336,7 @@ describe('pattern-categories', () => {
   describe('sortPatternsByDifficulty', () => {
     it('should sort patterns by difficulty ascending', () => {
       const patterns: CalculationPattern[] = [
-        'add-sub-mixed-basic', // 3
+        'add-sub-mixed-carry', // 3
         'add-single-digit', // 1
         'add-single-digit-carry', // 2
       ];
@@ -343,7 +345,7 @@ describe('pattern-categories', () => {
 
       expect(sorted[0]).toBe('add-single-digit');
       expect(sorted[1]).toBe('add-single-digit-carry');
-      expect(sorted[2]).toBe('add-sub-mixed-basic');
+      expect(sorted[2]).toBe('add-sub-mixed-carry');
     });
 
     it('should maintain order for same difficulty patterns', () => {
@@ -364,7 +366,7 @@ describe('pattern-categories', () => {
   describe('getAvailableCategoriesSorted', () => {
     it('should return categories with patterns sorted by difficulty', () => {
       const patterns: CalculationPattern[] = [
-        'add-sub-mixed-basic', // basic, difficulty 3
+        'add-sub-mixed-carry', // basic, difficulty 3
         'add-single-digit', // basic, difficulty 1
         'add-single-digit-carry', // basic, difficulty 2
         'hissan-mult-advanced', // hissan, difficulty 3
@@ -378,7 +380,7 @@ describe('pattern-categories', () => {
       expect(basicCategory).toBeDefined();
       expect(basicCategory!.patterns[0]).toBe('add-single-digit'); // difficulty 1
       expect(basicCategory!.patterns[1]).toBe('add-single-digit-carry'); // difficulty 2
-      expect(basicCategory!.patterns[2]).toBe('add-sub-mixed-basic'); // difficulty 3
+      expect(basicCategory!.patterns[2]).toBe('add-sub-mixed-carry'); // difficulty 3
 
       // Check hissan category is sorted by difficulty
       const hissanCategory = result.find((r) => r.category === 'hissan');

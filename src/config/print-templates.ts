@@ -10,6 +10,7 @@ import {
 import type { ProblemType, LayoutColumns, Grade, PrintRows } from '../types';
 import type { CalculationPattern } from '../types/calculation-patterns';
 import { SUPPLEMENTAL_PATTERNS } from './supplemental-patterns';
+import { SCHOOL_REVIEW_PATTERNS } from './problem-patterns';
 import { ENTRANCE_EXAM_PATTERNS } from './entrance-exam-patterns';
 import {
   ENGLISH_STORY_UNITS,
@@ -510,6 +511,10 @@ export const PATTERN_COUNT_OVERRIDES: Partial<
     }
   >
 > = {
+  'complex-calc': {
+    recommendedCounts: countsFromRows([6, 6, 4]),
+    maxCounts: countsFromRows([6, 6, 4]),
+  },
   ...Object.fromEntries(
     Object.entries(SUPPLEMENTAL_PATTERNS)
       .filter(([, definition]) => definition.type === 'word')
@@ -743,6 +748,17 @@ export function getEffectiveCounts(
   );
   // 図付きの Singapore Math は学年ごとに実測した上限を、そのまま警告の閾値にする
   if (singapore) return singapore;
+  if (
+    calculationPattern &&
+    SCHOOL_REVIEW_PATTERNS.includes(calculationPattern)
+  ) {
+    // 式欄付きの3列は長い問題が折り返すため6行まで。
+    const maxCounts = countsFromRows(showEquationLine ? [7, 7, 6] : [9, 9, 8]);
+    const recommendedCounts = showEquationLine
+      ? maxCounts
+      : countsFromRows([8, 8, 8]);
+    return { recommendedCounts, maxCounts, thresholds: maxCounts };
+  }
   const override = calculationPattern
     ? PATTERN_COUNT_OVERRIDES[calculationPattern]
     : undefined;

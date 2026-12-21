@@ -4,77 +4,57 @@
  */
 
 import type { WordProblem, Operation, Grade } from '../../types';
-import { randomInt, generateId } from '../utils/math';
-import { randomIntByGrade, rangeByGrade } from './grade-utils';
+import { balancedVariants, randomInt, generateId } from '../utils/math';
+import { randomIntByGrade, pickByGrade } from './grade-utils';
 
-/**
- * 割引計算問題を生成
- * Generate discount calculation problems
- */
+// 円もリンギットも、割引率と金額が丸めずに求まる組を使う。
+export function discountAmounts(
+  grade: Grade,
+  currency: 'JPY' | 'MYR'
+): {
+  price: number;
+  rate: number;
+  discount: number;
+} {
+  const rates = pickByGrade(grade, {
+    lower: [10, 15, 20],
+    middle: [10, 20, 25],
+    upper: [15, 20, 25, 30],
+  });
+  const rate = rates[randomInt(0, rates.length - 1)];
+  const price =
+    currency === 'JPY'
+      ? randomIntByGrade(grade, {
+          lower: { min: 4, max: 15 },
+          middle: { min: 6, max: 20 },
+          upper: { min: 8, max: 25 },
+        }) * 100
+      : randomIntByGrade(grade, {
+          lower: { min: 1, max: 3 },
+          middle: { min: 2, max: 4 },
+          upper: { min: 2, max: 6 },
+        }) * 20;
+  return { price, rate, discount: (price * rate) / 100 };
+}
+
 export function generateShoppingDiscount(
   grade: Grade,
   count: number
 ): WordProblem[] {
-  const problems: WordProblem[] = [];
-
-  for (let i = 0; i < count; i++) {
-    const discountType = randomInt(0, 2);
-    let problemText: string;
-    let answer: number;
-
-    if (discountType === 0) {
-      // 割引率から割引後の価格を計算
-      const priceBand = rangeByGrade(grade, {
-        lower: { min: 4, max: 15 },
-        middle: { min: 6, max: 20 },
-        upper: { min: 8, max: 25 },
-      });
-      const originalPrice = randomInt(priceBand.min, priceBand.max) * 100;
-      const rateOptions =
-        grade <= 2
-          ? [10, 15, 20]
-          : grade <= 4
-            ? [10, 20, 25]
-            : [15, 20, 25, 30];
-      const discountRate = rateOptions[randomInt(0, rateOptions.length - 1)];
-      const discountAmount = Math.floor((originalPrice * discountRate) / 100);
-      const finalPrice = originalPrice - discountAmount;
-
-      problemText = `${originalPrice}円の商品が${discountRate}%引きで売っています。いくらで買えますか？`;
-      answer = finalPrice;
-    } else {
-      // 割引額から割引率を計算
-      const originalPriceRange = rangeByGrade(grade, {
-        lower: { min: 7, max: 16 },
-        middle: { min: 8, max: 20 },
-        upper: { min: 10, max: 25 },
-      });
-      const originalPrice =
-        randomInt(originalPriceRange.min, originalPriceRange.max) * 100;
-      const discountAmount =
-        randomIntByGrade(grade, {
-          lower: { min: 1, max: 4 },
-          middle: { min: 2, max: 6 },
-          upper: { min: 3, max: 8 },
-        }) * 100;
-      const discountRate = Math.round((discountAmount / originalPrice) * 100);
-
-      problemText = `${originalPrice}円の商品が${discountAmount}円引きで売っています。何%引きですか？`;
-      answer = discountRate;
-    }
-
-    problems.push({
+  return balancedVariants(count, 2).map((kind) => {
+    const { price, rate, discount } = discountAmounts(grade, 'JPY');
+    const findPrice = kind === 0;
+    return {
       id: generateId(),
       type: 'word',
-      operation:
-        grade >= 5 ? ('division' as Operation) : ('subtraction' as Operation),
-      problemText,
-      answer,
-      unit: discountType === 0 ? '円' : '%',
-    });
-  }
-
-  return problems;
+      operation: findPrice ? 'subtraction' : 'division',
+      problemText: findPrice
+        ? `${price}円の商品が${rate}%引きです。いくらで買えますか？`
+        : `${price}円の商品が${discount}円引きです。何%引きですか？`,
+      answer: findPrice ? price - discount : rate,
+      unit: findPrice ? '円' : '%',
+    };
+  });
 }
 
 /**
