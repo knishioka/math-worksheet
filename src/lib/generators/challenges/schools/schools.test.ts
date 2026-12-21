@@ -193,6 +193,234 @@ const shibumaku: Solver = (text) => {
   return faces;
 };
 
+// 数式で処理した問題を、立方体の全マスや時刻を列挙して検算する。
+const tunnelCheck: Solver = (text) => {
+  const [side, width] = numbers(text);
+  let gone = 0;
+  const center = (i: number): boolean => Math.abs(2 * i + 1 - side) < width;
+  for (let x = 0; x < side; x++)
+    for (let y = 0; y < side; y++)
+      for (let z = 0; z < side; z++)
+        if ([x, y, z].filter(center).length >= 2) gone++;
+  return /取り除いた|removed/.test(text) ? gone : side ** 3 - gone;
+};
+
+const slideCheck: Solver = (text) => {
+  const [w, win, v, h, given] = numbers(text.replace('2時点', '二時点'));
+  const inverse = /同じになる|equal areas/.test(text);
+  const times = new Map<number, number[]>();
+  for (let x = 1; x < w + win; x++) {
+    const area = (Math.min(x, win) - Math.max(0, x - w)) * h;
+    const xs = times.get(area) ?? [];
+    xs.push(x);
+    times.set(area, xs);
+  }
+  const results = [];
+  for (const [area, xs] of times) {
+    if (xs.length < 2) continue;
+    if (inverse) {
+      if (xs.some((x) => xs.includes(x + v * given))) results.push(area);
+    } else if (area === given) {
+      expect(xs).toHaveLength(2);
+      results.push((xs[1] - xs[0]) / v);
+    }
+  }
+  expect(results).toHaveLength(1);
+  return results[0];
+};
+
+const solutionCheck: Solver = (text, en) => {
+  const [a, b, first, second, given] = numbers(text);
+  const [p, mass] = en ? [b, a] : [a, b];
+  const mix = (q: number): number => {
+    const percentAfterWater = (p * (mass - first)) / mass;
+    return (percentAfterWater * (mass - second) + q * second) / mass;
+  };
+  if (!/最後に加えた|last solution added/.test(text)) return mix(given);
+  const matches = Array.from({ length: 101 }, (_, n) => n).filter(
+    (q) => mix(q) === given
+  );
+  expect(matches).toHaveLength(1);
+  return matches[0];
+};
+
+const riverCheck: Solver = (text) => {
+  const [speed, up, stop, down] = numbers(text);
+  const results = [];
+  for (let drift = 1; drift < speed; drift++) {
+    const fromDock = up * (speed - drift) - stop * drift;
+    if (fromDock === (speed + drift) * down)
+      results.push(/再出発|restart/.test(text) ? fromDock : drift);
+  }
+  expect(results).toHaveLength(1);
+  return results[0];
+};
+
+// A=(0,1), B=(0,0), C=(1,0) の座標から四角形の面積を計算する。
+const partitionCheck: Solver = (text) => {
+  const [m, n, p, q, r, s, given] = numbers(text);
+  const x = m / (m + n);
+  const vertices = [
+    [0, 0],
+    [x, 0],
+    [(x * p) / (p + q), q / (p + q)],
+    [0, s / (r + s)],
+  ];
+  const ratio = vertices.reduce((acc, [u, v], i) => {
+    const [a, b] = vertices[(i + 1) % 4];
+    return acc + u * b - v * a;
+  }, 0);
+  const result = /BDEFの面積が|If quadrilateral/.test(text)
+    ? given / ratio
+    : given * ratio;
+  expect(result).toBeCloseTo(Math.round(result), 9);
+  return Math.round(result);
+};
+
+const pumpsCheck: Solver = (text, en) => {
+  const [a, ta, b, tb, x, y, z] = numbers(text);
+  const inverse = /何分後に減ら|when did|After how many/.test(text);
+  const [first, last, t] = inverse ? [x, y, z] : en ? [x, z, y] : [y, z, x];
+  const answers = [];
+  for (let flow = 0; flow < a; flow++) {
+    const initial = (a - flow) * ta;
+    if ((b - flow) * tb !== initial) continue;
+    for (let change = 1; change < (inverse ? t : t + 1); change++) {
+      if (!inverse && change !== t) continue;
+      let remaining = initial;
+      for (let minute = 1; minute <= initial; minute++) {
+        remaining += flow - (minute <= change ? first : last);
+        if (remaining === 0 && (!inverse || minute === t))
+          answers.push(inverse ? change : minute);
+        if (remaining <= 0) break;
+      }
+    }
+  }
+  expect(answers).toHaveLength(1);
+  return answers[0];
+};
+
+const cornerCheck: Solver = (text, en) => {
+  const ns = numbers(text);
+  const side = ns[0];
+  const inverse = /残りの体積が|remains, find/.test(text);
+  const results = [];
+  for (let distance = 1; 2 * distance < side; distance++) {
+    const volume = side ** 3 - (8 * distance ** 3) / 6;
+    if (inverse ? volume === ns[ns.length - 1] : distance === ns[en ? 1 : 2])
+      results.push(inverse ? distance : volume);
+  }
+  expect(results).toHaveLength(1);
+  return results[0];
+};
+
+const trackCheck: Solver = (text, en) => {
+  const [length, a, b, c] = numbers(text).slice(en ? 0 : 1);
+  for (let laps = 1; laps <= b - a; laps++) {
+    const time = (length * laps) / (b - a);
+    if (Number.isInteger(((c - a) * time) / length))
+      return /何m先|how far/.test(text) ? (a * time) % length : time;
+  }
+  throw new Error(text);
+};
+
+const rentCheck: Solver = (text, en) => {
+  const [base, rate, x, y, , max] = numbers(text);
+  const [block, price] = en ? [y, x] : [x, y];
+  let count = 0;
+  for (let t = 1; t <= max; t++) {
+    const a = base + t * rate,
+      b = Math.ceil(t / block) * price;
+    if (/Bの方|is B cheaper/.test(text) ? a > b : a < b) count++;
+  }
+  return count;
+};
+
+const frameCheck: Solver = (text, en) => {
+  const n = numbers(text)[en ? 0 : 1];
+  const cells = new Set<string>();
+  let holes = 0;
+  for (let x = 0; x < n; x++)
+    for (let y = 0; y < n; y++)
+      for (let z = 0; z < n; z++) {
+        const outer = [x, y, z].filter((v) => v === 0 || v === n - 1).length;
+        if (outer > 1) cells.add([x, y, z].join(','));
+        if (outer === 1) holes++;
+      }
+  if (/あと何個|How many more/.test(text)) return holes;
+  let faces = 0;
+  for (const key of cells)
+    for (let i = 0; i < 3; i++)
+      for (const sign of [-1, 1]) {
+        const v = key.split(',').map(Number);
+        v[i] += sign;
+        if (!cells.has(v.join(','))) faces++;
+      }
+  return faces;
+};
+
+const dividerCheck: Solver = (text, en) => {
+  const [a, b, t2, n] = numbers(text);
+  const [t1, h] = en ? [b, a] : [a, b];
+  const inverse = /開始何分後|When does/.test(text);
+  // 左の底面積をt1、右をt2-t1とおくと、毎分hだけ水が増える。
+  let left = 0,
+    right = 0;
+  for (let t = 1; t < 200; t++) {
+    if (left < h * t1) left += h;
+    else if (right < h * (t2 - t1)) right += h;
+    else left += (h * t1) / t2;
+    if (inverse ? Math.abs(left / t1 - n) < 1e-8 : t === n)
+      return inverse ? t : Math.round(left / t1);
+  }
+  throw new Error(text);
+};
+
+const ringCheck: Solver = (text, en) => {
+  const ns = numbers(text);
+  const size = ns[en ? 0 : 1],
+    colors = ns[2],
+    pos = ns[ns.length - 1];
+  const mark = /番が青|is blue/.test(text) ? 1 : 0;
+  function enumerate(i: number, last: number): number {
+    if (i > size) return Number(last !== 0);
+    let ways = 0;
+    for (let c = 0; c < colors; c++) {
+      if (c !== last && (i !== pos || c === mark)) ways += enumerate(i + 1, c);
+    }
+    return ways;
+  }
+  return enumerate(2, 0);
+};
+
+type ExerciseCheck = [match: RegExp, solve: Solver, alternate: RegExp];
+const extra: Record<SchoolTopic, [ExerciseCheck, ExerciseCheck]> = {
+  'challenge-kaisei': [
+    [/穴をあけ|Drill straight/, tunnelCheck, /取り除いた|removed/],
+    [/窓の後ろ|slides completely/, slideCheck, /同じになる|equal areas/],
+  ],
+  'challenge-azabu': [
+    [/食塩水|salt solution/, solutionCheck, /最後に加えた|last solution added/],
+    [/船着き場|boat travels/, riverCheck, /再出発|restart/],
+  ],
+  'challenge-musashi': [
+    [/三角形ABC|triangle ABC/, partitionCheck, /BDEFの面積が|If quadrilateral/],
+    [/ポンプ|pond has/, pumpsCheck, /何分後に減ら|After how many/],
+  ],
+  'challenge-nada': [
+    [/切り落とし|Cut off each/, cornerCheck, /残りの体積が|remains, find/],
+    [/コースを|m track/, trackCheck, /何m先|how far/],
+  ],
+  'challenge-oin': [
+    [/貸し工房|Workshop A/, rentCheck, /Bの方|is B cheaper/],
+    [/枠を作り|as a frame/, frameCheck, /あと何個|How many more/],
+  ],
+  'challenge-shibumaku': [
+    [/仕切り|divider/, dividerCheck, /開始何分後|When does/],
+    [/円周に時計回り|spaces clockwise/, ringCheck, /番が赤なら|is red\. How/],
+  ],
+};
+
 const checks: Record<SchoolTopic, [Solver, RegExp, RegExp]> = {
   'challenge-kaisei': [kaisei, /札|Cards/, /最低|lowest|何通り|How many/],
   'challenge-azabu': [
@@ -223,14 +451,20 @@ describe('学校別の独自演習', () => {
   });
   for (const topic of Object.keys(checks) as SchoolTopic[]) {
     const [solve, first, variant] = checks[topic];
+    const family = (text: string): number => {
+      const i = extra[topic].findIndex(([match]) => match.test(text));
+      return i >= 0 ? i + 2 : first.test(text) ? 0 : 1;
+    };
     for (const lang of ['jap', 'en'] as const) {
       const pattern = `entrance-${topic}-${lang}` as const;
-      it(`${pattern} の全24問を文面から解く`, () => {
-        const sheet = generateEntranceExamProblems(pattern, 24);
-        expect(new Set(sheet.map((p) => p.problemText)).size).toBe(24);
+      it(`${pattern} の全48問を文面から解く`, () => {
+        const sheet = generateEntranceExamProblems(pattern, 48);
+        expect(new Set(sheet.map((p) => p.problemText)).size).toBe(48);
         for (const p of sheet) {
           expect(p.type).toBe(lang === 'jap' ? 'word' : 'word-en');
-          expect(solve(p.problemText, lang === 'en'), p.problemText).toBe(
+          const index = family(p.problemText);
+          const check = index < 2 ? solve : extra[topic][index - 2][1];
+          expect(check(p.problemText, lang === 'en'), p.problemText).toBe(
             p.answer
           );
           expect(p.solutionSteps).toHaveLength(3);
@@ -244,16 +478,21 @@ describe('学校別の独自演習', () => {
         `${pattern} 乱数%fでも題型・問いを配分する`,
         (v) => {
           vi.spyOn(Math, 'random').mockReturnValue(v);
-          for (const count of [1, 2, 3, 4, 12]) {
+          for (const count of [1, 2, 3, 4, 7, 12, 24, 48]) {
             const sheet = generateEntranceExamProblems(pattern, count);
             const texts = sheet.map((p) => p.problemText);
             expect(new Set(texts).size).toBe(count);
-            const a = texts.filter((t) => first.test(t)),
-              b = texts.filter((t) => !first.test(t));
-            expect(Math.abs(a.length - b.length)).toBeLessThanOrEqual(1);
-            for (const group of [a, b]) {
+            const groups = [0, 1, 2, 3].map((i) =>
+              texts.filter((t) => family(t) === i)
+            );
+            const sizes = groups.map((g) => g.length);
+            expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(
+              1
+            );
+            for (const [index, group] of groups.entries()) {
               const isAlternate = (t: string): boolean => {
-                if (topic !== 'challenge-oin' || group !== b)
+                if (index >= 2) return extra[topic][index - 2][2].test(t);
+                if (topic !== 'challenge-oin' || index !== 1)
                   return variant.test(t);
                 const [w, h, u, v, time] = numbers(t);
                 const x = w / u,

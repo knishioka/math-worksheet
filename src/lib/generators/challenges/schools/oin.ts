@@ -107,4 +107,96 @@ const movingPoint = bank(
     };
   }
 );
-export const oin = [tank, movingPoint];
+const rent = bank(
+  [
+    [100, 12, 15, 200, 5],
+    [150, 20, 10, 220, 6],
+    [180, 15, 20, 330, 5],
+    [130, 10, 30, 320, 6],
+    [200, 18, 15, 300, 5],
+    [140, 24, 10, 250, 6],
+  ],
+  ([base, rate, block, price, num], cheaperB) => {
+    const limit = block * num;
+    const counts = Array.from({ length: num }, (_, k) => {
+      const boundary = price * (k + 1) - base;
+      const before = cheaperB
+        ? Math.floor(boundary / rate)
+        : Math.ceil(boundary / rate) - 1;
+      const within = Math.max(0, Math.min(block, before - k * block));
+      return cheaperB ? block - within : within;
+    });
+    const answer = counts.reduce((a, b) => a + b, 0);
+    const plan = cheaperB ? 'B' : 'A';
+    const comparison = cheaperB ? '>' : '<';
+    const example = `${base} + ${rate} × □ ${comparison} ${price}`;
+    return {
+      question: [
+        `貸し工房の料金はAが基本料${base}円と毎分${rate}円、Bは${block}分ごとに${price}円で端数は切り上げます。利用時間を1分から${limit}分までの整数とすると、${plan}の方が安い時間は何通りありますか。同額は除きます。`,
+        `Workshop A costs ${base} yen plus ${rate} yen per minute. B charges ${price} yen per ${block}-minute block, rounding time up. For how many whole durations from 1 to ${limit} minutes is ${plan} cheaper? Exclude ties.`,
+      ],
+      answer,
+      unit: ['通り', 'durations'],
+      steps: [
+        [
+          `Bの料金が一定の${block}分ずつに分ける。最初は${example}を満たす時間を数え、${counts[0]}通り。`,
+          `Group by B's ${block}-minute blocks. In the first, solve ${example} for minutes. There are ${counts[0]} choices.`,
+        ],
+        [
+          `次の区間では右辺に${price}円を足す。左辺は初めからの合計時間で計算する。`,
+          `Raise the right side by ${price} per block. Use the total minutes on the left each time.`,
+        ],
+        [
+          `同額を除いて ${counts.join(' + ')} = ${answer}通り。`,
+          `Excluding ties, ${counts.join(' + ')} = ${answer} durations.`,
+        ],
+      ],
+    };
+  }
+);
+
+const frame = bank([[5], [6], [7], [8], [9], [11]], ([side], complete) => {
+  const middle = 12 * (side - 2);
+  const shell = side ** 3 - (side - 2) ** 3;
+  const answer = complete ? shell - middle - 8 : 3 * 8 + middle * 4;
+  return {
+    question: [
+      `一辺1cmの立方体を積んで一辺${side}cmの大きな立方体を作り、12本の辺上の小立方体だけを残して枠を作りました。` +
+        (complete
+          ? '中を空洞のまま、外側の各面を厚さ1cmの壁でふさぐには、小立方体をあと何個使いますか。'
+          : '枠を空中につるして、外からも内側からも、露出した面をすべてぬると面積は何cm²ですか。'),
+      `Make a cube of side ${side} cm from 1 cm cubes. Keep only the small cubes along its twelve edges as a frame. ` +
+        (complete
+          ? 'How many more small cubes make a closed hollow shell with walls 1 cm thick?'
+          : 'Suspend the frame. What area is painted if every exposed face, inside and out, is painted?'),
+    ],
+    answer,
+    unit: complete ? ['個', 'cubes'] : ['cm²', 'cm²'],
+    steps: [
+      [
+        `角が8個。辺の両端を除くと${side - 2} × 12 = ${middle}個。`,
+        `There are 8 corners and ${side - 2} × 12 = ${middle} cubes between them.`,
+      ],
+      complete
+        ? [
+            `厚さ1cmの外側全体は${side ** 3} − ${(side - 2) ** 3} = ${shell}個。`,
+            `The full shell uses ${side ** 3} − ${(side - 2) ** 3} = ${shell} cubes.`,
+          ]
+        : [
+            '角は3方向で接するので3面、辺の途中は2方向で接するので4面が露出する。',
+            'Each corner touches three neighbors and shows three faces. Each other cube touches two and shows four.',
+          ],
+      complete
+        ? [
+            `あと${shell} − ${middle} − 8 = ${answer}個。`,
+            `Add ${shell} − ${middle} − 8 = ${answer} cubes.`,
+          ]
+        : [
+            `面積は8 × 3 + ${middle} × 4 = ${answer}cm²。`,
+            `Area is 8 × 3 + ${middle} × 4 = ${answer} cm².`,
+          ],
+    ],
+  };
+});
+
+export const oin = [tank, movingPoint, rent, frame];

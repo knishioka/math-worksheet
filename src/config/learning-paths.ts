@@ -164,7 +164,7 @@ export const ENTRANCE_LEARNING_PATHS: Partial<
     },
     {
       title: '学校別演習',
-      goal: '各校の過去問から着想を得た独自問題です。4問で2つの題型に取り組めます。',
+      goal: '各校の過去問から着想を得た独自問題です。4問で4つの題型に取り組めます。',
       check: '図や表を使って、ほかの答えがない理由を説明しよう。',
       patterns: Object.keys(SCHOOL_DRILLS) as (keyof typeof SCHOOL_DRILLS)[],
     },

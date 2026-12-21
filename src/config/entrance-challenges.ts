@@ -4,76 +4,87 @@ const schoolTopics = {
   'challenge-kaisei': {
     grade: 6,
     printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
-    topics: ['reasoning', 'counting'],
+    topics: ['reasoning', 'counting', 'geometry', 'speed'],
     ja: [
       '開成中対策・独自問題',
-      '位置や時間の制約から候補を絞り、もっとよい選び方がないか確かめる。',
+      '札・演目の選び方を比べ、立体や動く図形の重なりを考える。',
     ],
     en: [
       'Kaisei Practice',
-      'Optimize choices under spacing and time constraints.',
+      'Optimize choices and analyze overlapping solids and sliding shapes.',
     ],
   },
   'challenge-azabu': {
     grade: 6,
     printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
-    topics: ['patterns', 'reasoning'],
+    topics: ['patterns', 'reasoning', 'percent', 'speed'],
     ja: [
       '麻布中対策・独自問題',
-      '小さな例から、まとまりごとの増え方と移動の周期を見つける。',
+      '増え方・周期の規則を見つけ、食塩の量や川の流れを追う。',
     ],
-    en: ['Azabu Practice', 'Find growth patterns and cycles from a few steps.'],
+    en: [
+      'Azabu Practice',
+      'Trace patterns, cycles, changes in concentration and river currents.',
+    ],
   },
   'challenge-musashi': {
     grade: 6,
     printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
-    topics: ['speed', 'time', 'counting', 'reasoning'],
+    topics: [
+      'speed',
+      'time',
+      'counting',
+      'reasoning',
+      'geometry',
+      'ratio',
+      'work',
+    ],
     ja: [
       '武蔵中対策・独自問題',
-      '歩いた時間と休けいを分け、整数の組は表にして調べる。',
+      '登山や班分けの条件、面積比や仕事量の関係を図や式で説明する。',
     ],
     en: [
       'Musashi Practice',
-      'Separate travel and breaks, and organize integer cases.',
+      'Explain trips, group sizes, area ratios and changing work rates.',
     ],
   },
   'challenge-nada': {
     grade: 6,
     printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
-    topics: ['counting', 'reasoning', 'arithmetic'],
+    topics: ['counting', 'reasoning', 'arithmetic', 'geometry', 'speed'],
     ja: [
       '灘中対策・独自問題',
-      '2日目の整数問題を参考に、位ごとの制約と0の扱いを考える。',
+      '2日目を参考に、整数の桁や並べ方、立体の切断、周回の関係を調べる。',
     ],
     en: [
       'Nada Practice',
-      'Explore digit restrictions and leading zeros in the spirit of Day 2.',
+      'Explore digit constraints, solid cuts and relative motion on a track.',
     ],
   },
   'challenge-oin': {
     grade: 6,
     printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
-    topics: ['geometry', 'speed', 'work', 'reasoning'],
+    topics: ['geometry', 'speed', 'work', 'reasoning', 'money', 'counting'],
     ja: [
       '桜蔭中対策・独自問題',
-      '水位の変化と点の移動で、計算を切り替える時点を見つける。',
+      '水位・動点・料金の変化を区切って調べ、立体の構造を読み取る。',
     ],
     en: [
       'Oin Practice',
-      'Track changes in water level and the motion of a point.',
+      'Track changing rates, compare pricing plans and count exposed faces.',
     ],
   },
   'challenge-shibumaku': {
     grade: 6,
     printRows: { ja: [4, 2, 1], en: [4, 2, 1] },
-    topics: ['geometry', 'ratio', 'reasoning'],
+    topics: ['geometry', 'ratio', 'reasoning', 'work', 'counting', 'data'],
     ja: [
       '渋幕中対策・独自問題',
-      '渋谷教育学園幕張中の第1次を参考に、切り口や二方向からの眺めを立体に戻す。',
+      '渋谷教育学園幕張中の第1次を参考に、立体・水深の記録・円の塗り分けに挑む。',
     ],
     en: [
       'Shibumaku Practice',
-      'Reconstruct solids from cross sections and views, drawing on the first round.',
+      'Reconstruct solids, read water levels and count circular colorings.',
     ],
   },
 } as const satisfies Record<string, EntranceTopic>;

@@ -4,9 +4,9 @@
 
 ### 学校別演習
 
-[対象校と分析した設問](entrance-school-analysis.md)を先に確認します。[教材定義](../src/config/entrance-challenges.ts)の `schoolTopics` に登録すると、小6の「学校別演習」に追加されます。[出題処理](../src/lib/generators/challenges/index.ts)で学校ごとに2題型を指定します。4分野の総合演習とは出題元を分けています。
+[対象校と分析した設問](entrance-school-analysis.md)を先に確認します。[教材定義](../src/config/entrance-challenges.ts)の `schoolTopics` に登録すると、小6の「学校別演習」に追加されます。[出題処理](../src/lib/generators/challenges/index.ts)で学校ごとに4題型を指定します。4分野の総合演習とは出題元を分けています。
 
-各校の[題型](../src/lib/generators/challenges/schools/)には6組の条件を設け、1組から2種類の問いを作ります。4問なら2題型×2種類の問いを混ぜ、同じ条件の再使用は避けます。ほかの用紙と重複することはあります。[検算](../src/lib/generators/challenges/schools/schools.test.ts)は日英の全文面を読み、全列挙やシミュレーションなど別の解き方で答えを確かめます。
+各校の[題型](../src/lib/generators/challenges/schools/)には6組の条件を設け、1組から2種類の問いを作ります。4問なら各題型を1問ずつ混ぜ、同じ条件の再使用は避けます。検算では4題型×6条件×2種類の問いで1校48問を日英それぞれ確認します。ほかの用紙と重複することはあります。[検算](../src/lib/generators/challenges/schools/schools.test.ts)は日英の全文面を読み、全列挙やシミュレーションなど別の解き方で答えを確かめます。
 
 ### 難関中学への挑戦
 

@@ -1,5 +1,6 @@
 import { bank, sum } from './shared';
 
+import { gcd } from '../../entrance-exam-shared';
 const multiples = bank(
   [
     [5, 2],
@@ -104,4 +105,108 @@ const placeValues = bank(
     };
   }
 );
-export const nada = [multiples, placeValues];
+// 8個の三角すいが重ならない範囲に限定する。
+const corners = bank(
+  [
+    [10, 3],
+    [16, 6],
+    [21, 9],
+    [26, 12],
+    [32, 15],
+    [40, 18],
+  ],
+  ([side, leg], inverse) => {
+    if (2 * leg >= side) throw new Error('Overlapping corner cuts');
+    const whole = side ** 3;
+    const one = leg ** 3 / 6;
+    const removed = 8 * one;
+    const left = whole - removed;
+    const answer = inverse ? leg : left;
+    return {
+      question: [
+        `一辺${side}cmの立方体の各頂点から、その頂点に集まる3辺上に同じ距離${inverse ? '（一辺の半分未満）' : leg + 'cm'}の印をつけます。各頂点を3つの印を通る平面で同じように切り落とします。三角すいの体積は底面積×高さ÷3です。` +
+          (inverse
+            ? `残りの体積が${left}cm³なら、頂点から印までは何cmですか。`
+            : '残りの体積は何cm³ですか。'),
+        `At every vertex of a cube of side ${side} cm, mark the three incident edges ${inverse ? 'at the same distance (less than half a side)' : leg + ' cm'} from the vertex. Cut off each corner through its three marks. Pyramid volume is base area × height ÷ 3. ` +
+          (inverse
+            ? `If ${left} cm³ remains, find the marked distance.`
+            : 'What volume remains?'),
+      ],
+      answer,
+      unit: inverse ? ['cm', 'cm'] : ['cm³', 'cm³'],
+      steps: [
+        [
+          `元は${whole}cm³。切り落とす8個は同じ形と大きさで重ならない。`,
+          `The cube holds ${whole} cm³. The eight identical corner pieces do not overlap.`,
+        ],
+        [
+          `印までを□cmとすると、1個は直角三角形を底面とするので□ × □ × □ ÷ 6。`,
+          `For distance d, the right triangle base gives d × d × d ÷ 6 per corner.`,
+        ],
+        inverse
+          ? [
+              `□ × □ × □ = (${whole} − ${left}) ÷ 8 × 6 = ${leg ** 3}。よって${leg}cm。`,
+              `d × d × d = (${whole} − ${left}) ÷ 8 × 6 = ${leg ** 3}, so d = ${leg} cm.`,
+            ]
+          : [
+              `全部で${leg} × ${leg} × ${leg} × 8 ÷ 6 = ${removed}cm³。残りは${whole} − ${removed} = ${answer}cm³。`,
+              `All cuts remove ${removed} cm³. This leaves ${whole} − ${removed} = ${answer} cm³.`,
+            ],
+      ],
+    };
+  }
+);
+
+const track = bank(
+  [
+    [360, 63, 75, 93],
+    [420, 74, 95, 109],
+    [480, 65, 81, 105],
+    [600, 86, 116, 136],
+    [540, 78, 105, 123],
+    [720, 91, 127, 175],
+  ],
+  ([length, a, b, c], where) => {
+    const factor = gcd(b - a, c - a);
+    const time = length / factor;
+    const offset = (a * time) % length;
+    const answer = where ? offset : time;
+    return {
+      question: [
+        `1周${length}mのコースをA、B、Cが同じ地点から同時に同じ向きに走ります。分速は順に${a}m、${b}m、${c}mです。` +
+          (where
+            ? '初めて全員がまたそろう地点は、出発点から進行方向に何m先ですか。1周未満で答えましょう。'
+            : '初めて全員がまた同じ地点にそろうのは何分後ですか。'),
+        `A, B and C start together at one point on a ${length} m track in the same direction at ${a}, ${b} and ${c} m/min. ` +
+          (where
+            ? 'At their first reunion, how far along the track are they from the start? Give less than a lap.'
+            : 'How many minutes until all three first meet again?'),
+      ],
+      answer,
+      unit: where ? ['m', 'm'] : ['分', 'min'],
+      steps: [
+        [
+          `Aに対してBは毎分${b - a}m、Cは毎分${c - a}mずつ先に進む。`,
+          `Relative to A, B gains ${b - a} and C gains ${c - a} meters per minute.`,
+        ],
+        [
+          `差が両方とも周の整数倍になる最初の周回差は、速さの差の比を簡単にした${(b - a) / factor}:${(c - a) / factor}。`,
+          `The first pair of whole lap gains has the reduced ratio ${(b - a) / factor}:${(c - a) / factor}.`,
+        ],
+        [
+          `${length} × ${(b - a) / factor} ÷ ${b - a} = ${time}分後。` +
+            (where
+              ? `${a} × ${time}を${length}で割った余りは${offset}m。`
+              : ''),
+          `They meet after ${length} × ${(b - a) / factor} ÷ ${b - a} = ${time} min.` +
+            (where
+              ? ` Divide ${a} × ${time} by ${length}. Remainder ${offset} m.`
+              : ''),
+        ],
+      ],
+    };
+  }
+);
+
+export const nada = [multiples, placeValues, corners, track];

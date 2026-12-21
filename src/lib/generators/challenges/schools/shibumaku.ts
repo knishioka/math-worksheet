@@ -133,4 +133,103 @@ const stacks = bank(
     };
   }
 );
-export const shibumaku = [pyramid, stacks];
+// 最初に入れる側の水深記録から、両側に水が広がった後の増え方を読み取る。
+const divider = bank(
+  [
+    [5, 12, 18, 9],
+    [6, 15, 20, 8],
+    [9, 21, 14, 6],
+    [4, 14, 21, 12],
+    [8, 18, 24, 16],
+    [7, 16, 28, 14],
+  ],
+  ([t1, t2, h, extra], inverse) => {
+    const finish = t2 + (t2 * extra) / h;
+    const depth = h + extra;
+    const answer = inverse ? finish : depth;
+    const calc = inverse
+      ? `${t2} + ${t2} × ${extra} ÷ ${h} = ${finish}`
+      : `${h} + ${h} × ${finish - t2} ÷ ${t2} = ${depth}`;
+    return {
+      question: [
+        `空の直方体の水そうを底から垂直な仕切りで左右に分け、左に一定の割合で水を入れます。左の水深の記録は、開始${t1}分後に初めて${h}cm、${t2}分後まで一定、その後また上昇しました。水は仕切りの上だけを通ります。` +
+          (inverse
+            ? `水深が${depth}cmになるのは開始何分後ですか。`
+            : `開始${finish}分後の水深は何cmですか。`),
+        `A vertical divider splits an empty rectangular tank. Water enters the left side at a constant rate and can only spill over the divider. Left depth first reaches ${h} cm after ${t1} min, stays there until minute ${t2}, then rises again. ` +
+          (inverse
+            ? `When does depth reach ${depth} cm in minutes from the start?`
+            : `Find the depth at minute ${finish}.`),
+      ],
+      answer,
+      unit: inverse ? ['分', 'min'] : ['cm', 'cm'],
+      steps: [
+        [
+          `左が仕切りの高さに達した後、右が同じ高さになるまで${t2} − ${t1} = ${t2 - t1}分かかる。`,
+          `After the left reaches the divider, the right takes ${t2} − ${t1} = ${t2 - t1} min to catch up.`,
+        ],
+        [
+          `水そう全体に深さ${h}cm分の水を入れる時間は${t2}分。以後は毎分${h}/${t2}cm上がる。`,
+          `The full width takes ${t2} min per ${h} cm, so the rise is ${h}/${t2} cm/min.`,
+        ],
+        [
+          `よって${calc}${inverse ? '分' : 'cm'}。`,
+          `This gives ${calc} ${inverse ? 'min' : 'cm'}.`,
+        ],
+      ],
+    };
+  }
+);
+
+const ring = bank(
+  [
+    [6, 3, 3],
+    [7, 4, 3],
+    [8, 4, 4],
+    [8, 5, 3],
+    [9, 5, 4],
+    [10, 6, 3],
+  ],
+  ([size, pos, colors], red) => {
+    const left = pos - 1;
+    const right = size - left;
+    // 先頭を赤に固定。青は赤以外の特定の1色とし、色の対称性を使う。
+    const same = [1],
+      blue = [0];
+    for (let i = 1; i <= Math.max(left, right); i++) {
+      same.push((colors - 1) * blue[i - 1]);
+      blue.push(same[i - 1] + (colors - 2) * blue[i - 1]);
+    }
+    const ways = red ? same : blue;
+    const answer = ways[left] * ways[right];
+    const calc = `${ways[left]} × ${ways[right]} = ${answer}`;
+    const pairs = same
+      .slice(1)
+      .map((r, i) => `(${r},${blue[i + 1]})`)
+      .join(' ');
+    return {
+      question: [
+        `円周に時計回りに1から${size}まで番号を付けたマスがあります。赤と青を含む${colors}色から各マスに1色を選び、隣どうしは異なる色にします。1番が赤、${pos}番が${red ? '赤' : '青'}なら何通りですか。使わない色があってもかまいません。`,
+        `Number ${size} spaces clockwise from 1 around a circle. Give each one of ${colors} colors including red and blue. Neighbors must differ. Space 1 is red and space ${pos} is ${red ? 'red' : 'blue'}. How many colorings are possible? Colors may be unused.`,
+      ],
+      answer,
+      unit: ['通り', 'ways'],
+      steps: [
+        [
+          `赤から進み、最後が赤、青のときの通り数をR、Bとする。青以外の赤でない色も各B通り。次は(${colors - 1}×B, R+${colors - 2}×B)。`,
+          `From red, let R and B count paths ending red and blue. Each other non-red color also has B ways. Next pair is (${colors - 1}×B, R+${colors - 2}×B).`,
+        ],
+        [
+          `(1,0)から1歩ずつ進むと ${pairs}。`,
+          `From (1,0), successive pairs are ${pairs}.`,
+        ],
+        [
+          `左右に${left}歩と${right}歩。両端の色が決まるので独立に選んで${calc}通り。`,
+          `The two arcs have ${left} and ${right} steps. Fixed endpoints give ${calc} ways.`,
+        ],
+      ],
+    };
+  }
+);
+
+export const shibumaku = [pyramid, stacks, divider, ring];

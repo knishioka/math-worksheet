@@ -118,4 +118,110 @@ const dial = bank(
     };
   }
 );
-export const azabu = [workshop, dial];
+// 容器の中身を毎回同じ重さだけ取り替える。水を加える操作と食塩水を加える操作を区別する。
+const solution = bank(
+  [
+    [400, 16, 100, 8],
+    [300, 9, 100, 12],
+    [600, 18, 200, 6],
+    [800, 16, 200, 12],
+    [500, 12, 250, 10],
+    [900, 9, 300, 15],
+  ],
+  ([mass, p, x, q], inverse) => {
+    const kept = mass - x;
+    const start = (mass * p) / 100;
+    const after = (start * kept) / mass;
+    const left = (after * kept) / mass;
+    const added = (x * q) / 100;
+    const final = ((left + added) * 100) / mass;
+    const answer = inverse ? q : final;
+    return {
+      question: [
+        `${p}%の食塩水${mass}gから${x}gを取り出し、同じ重さの水を入れてよく混ぜます。もう一度${x}gを取り出し、今度は同じ重さの` +
+          (inverse
+            ? `別の食塩水を加えると${final}%になりました。最後に加えた食塩水は何%ですか。`
+            : `${q}%の食塩水を加えます。最後の濃さは何%ですか。`),
+        `Start with ${mass} g of ${p}% salt solution. Replace ${x} g with water and stir well. Replace another ${x} g with the same mass of ` +
+          (inverse
+            ? `a different salt solution. The final mixture is ${final}%. What percentage was the last solution added?`
+            : `${q}% salt solution. What is the final percentage?`),
+      ],
+      answer,
+      unit: ['%', '%'],
+      steps: [
+        [
+          `初めの食塩は${start}g。取り出すたびに直前の食塩の${kept}/${mass}が残る。`,
+          `Start with ${start} g of salt. Each removal leaves ${kept}/${mass} of the salt present.`,
+        ],
+        [
+          `最初の食塩は${after}g、次に${left}gまで減る。`,
+          `The original salt falls to ${after} g, then ${left} g.`,
+        ],
+        inverse
+          ? [
+              `加えた食塩は${left + added} − ${left} = ${added}g。${added} ÷ ${x} × 100 = ${q}%。`,
+              `Salt added is ${left + added} − ${left} = ${added} g. ${added} ÷ ${x} × 100 = ${q}%.`,
+            ]
+          : [
+              `加えた食塩は${added}g。(${left} + ${added}) ÷ ${mass} × 100 = ${final}%。`,
+              `Add ${added} g of salt. (${left} + ${added}) ÷ ${mass} × 100 = ${final}%.`,
+            ],
+      ],
+    };
+  }
+);
+
+// 流れの寄与はエンジン停止中も含む往復全体の時間にかかる。
+const river = bank(
+  [
+    [120, 18, 4, 10],
+    [160, 20, 5, 15],
+    [120, 16, 4, 12],
+    [180, 24, 6, 15],
+    [144, 21, 7, 14],
+    [160, 20, 4, 16],
+  ],
+  ([speed, up, pause, down], restart) => {
+    const total = up + pause + down;
+    const diff = speed * (up - down);
+    const current = diff / total;
+    const answer = restart ? (speed + current) * down : current;
+    return {
+      question: [
+        `流れが一定の川で、静水時に分速${speed}mの船が船着き場から${up}分上ります。エンジンを止めて${pause}分流された後、再び動かして${down}分下ると船着き場に戻りました。` +
+          (restart
+            ? '再出発の地点は船着き場から何mですか。'
+            : '川の流れは分速何mですか。'),
+        `A boat travels at ${speed} m/min in still water. From a dock it powers upstream for ${up} min, drifts for ${pause} min, then powers downstream for ${down} min to the dock. The current is steady. ` +
+          (restart
+            ? 'How far from the dock does it restart?'
+            : 'What is the current in m/min?'),
+      ],
+      answer,
+      unit: restart ? ['m', 'm'] : ['m/分', 'm/min'],
+      steps: [
+        [
+          `流れがなければ上流へ${speed} × (${up} − ${down}) = ${diff}m進む。`,
+          `Without current the boat would end up ${speed} × (${up} − ${down}) = ${diff} m upstream.`,
+        ],
+        [
+          `流れがこの差を埋める時間は停止中も含めて${total}分。`,
+          `The current offsets this distance in ${total} min, including the drift.`,
+        ],
+        [
+          `流れは分速${diff} ÷ ${total} = ${current}m。` +
+            (restart
+              ? `再出発地点までの距離は(${speed} + ${current}) × ${down} = ${answer}m。`
+              : ''),
+          `The current is ${diff} ÷ ${total} = ${current} m/min.` +
+            (restart
+              ? ` Distance is (${speed} + ${current}) × ${down} = ${answer} m.`
+              : ''),
+        ],
+      ],
+    };
+  }
+);
+
+export const azabu = [workshop, dial, solution, river];

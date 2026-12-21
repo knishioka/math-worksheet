@@ -99,4 +99,105 @@ const groups = bank(
     };
   }
 );
-export const musashi = [hike, groups];
+// DはBC上、EはAD上、FはAB上。BDEFはABDからAEFを除いた領域。
+const partition = bank(
+  [
+    [2, 3, 1, 2, 2, 1, 225],
+    [3, 1, 2, 3, 1, 2, 180],
+    [1, 3, 3, 2, 2, 3, 300],
+    [3, 2, 3, 1, 2, 1, 160],
+    [4, 3, 2, 1, 3, 2, 210],
+    [5, 3, 2, 3, 1, 3, 192],
+  ],
+  ([m, n, p, q, r, s, total], inverse) => {
+    const abd = (total * m) / (m + n);
+    const small = p * r;
+    const denom = (p + q) * (r + s);
+    const keep = denom - small;
+    const area = (abd * keep) / denom;
+    const answer = inverse ? total : area;
+    const calc = inverse
+      ? `${area} × ${denom}/${keep} × ${m + n}/${m} = ${total}`
+      : `${total} × ${m}/${m + n} × ${keep}/${denom} = ${area}`;
+    return {
+      question: [
+        `三角形ABCの辺BC上にBD:DC＝${m}:${n}となる点Dをとります。線分AD上にAE:ED＝${p}:${q}となる点E、辺AB上にAF:FB＝${r}:${s}となる点Fをとります。` +
+          (inverse
+            ? `四角形BDEFの面積が${area}cm²なら、三角形ABCの面積は何cm²ですか。`
+            : `三角形ABCの面積が${total}cm²なら、四角形BDEFの面積は何cm²ですか。`),
+        `In triangle ABC, D on BC satisfies BD:DC = ${m}:${n}. E on AD satisfies AE:ED = ${p}:${q}. F on AB satisfies AF:FB = ${r}:${s}. ` +
+          (inverse
+            ? `If quadrilateral BDEF has area ${area} cm², find the area of ABC.`
+            : `If ABC has area ${total} cm², find the area of quadrilateral BDEF.`),
+      ],
+      answer,
+      unit: ['cm²', 'cm²'],
+      steps: [
+        [
+          `ABDはABCと高さが同じで、面積はABCの${m}/${m + n}。`,
+          `ABD has the same altitude as ABC and ${m}/${m + n} of its area.`,
+        ],
+        [
+          `ABDからABE、AEFの順に底辺を替えて比べる。AEFはABDの${p}/${p + q} × ${r}/${r + s} = ${small}/${denom}。`,
+          `Compare ABD to ABE, then ABE to AEF. AEF is ${p}/${p + q} × ${r}/${r + s} = ${small}/${denom} of ABD.`,
+        ],
+        [
+          `BDEFはABDの残り${keep}/${denom}。${calc}cm²。`,
+          `BDEF is the remaining ${keep}/${denom} of ABD. ${calc} cm².`,
+        ],
+      ],
+    };
+  }
+);
+
+// 水の流入をポンプ何台分かで表す。
+const pumps = bank(
+  [
+    [1, 60, 4, 6, 7, 4, 6],
+    [2, 120, 6, 8, 10, 6, 9],
+    [3, 90, 6, 8, 9, 6, 8],
+    [2, 84, 5, 9, 8, 5, 7],
+    [1, 96, 5, 7, 9, 5, 5],
+    [3, 144, 9, 11, 12, 6, 10],
+  ],
+  ([inflow, initial, a, b, first, last, change], inverse) => {
+    const ta = initial / (a - inflow);
+    const tb = initial / (b - inflow);
+    const finish =
+      change + (initial - change * (first - inflow)) / (last - inflow);
+    const answer = inverse ? change : finish;
+    const calc = inverse
+      ? `(${initial} − ${last - inflow} × ${finish}) ÷ ${first - last} = ${change}`
+      : `${change} + (${initial} − ${first - inflow} × ${change}) ÷ ${last - inflow} = ${finish}`;
+    return {
+      question: [
+        `一定の割合で水が流れ込む池を同じポンプ${a}台でくみ出すと${ta}分、${b}台なら${tb}分で空になります。同じ初めの水量で、` +
+          (inverse
+            ? `${first}台から途中で${last}台に減らすと計${finish}分で空になりました。何分後に減らしましたか。`
+            : `初めの${change}分は${first}台、その後は${last}台を使うと、計何分で空になりますか。`),
+        `A pond has constant inflow. From the same level, ${a} identical pumps empty it in ${ta} min or ${b} in ${tb} min. Start at that level. ` +
+          (inverse
+            ? `Using ${first} pumps then ${last} takes ${finish} min in all. After how many minutes did the number change?`
+            : `Use ${first} pumps for ${change} min then ${last}. How many minutes in all?`),
+      ],
+      answer,
+      unit: ['分', 'min'],
+      steps: [
+        [
+          `1台の毎分の量を1とする。毎分の流入は(${a} × ${ta} − ${b} × ${tb}) ÷ (${ta} − ${tb}) = ${inflow}。`,
+          `One pump removes 1 unit/min. Inflow is (${a} × ${ta} − ${b} × ${tb}) ÷ (${ta} − ${tb}) = ${inflow} units/min.`,
+        ],
+        [
+          `初めは(${a} − ${inflow}) × ${ta} = ${initial}。毎分の減りは前半${first - inflow}、後半${last - inflow}。`,
+          `Start with (${a} − ${inflow}) × ${ta} = ${initial} units. Net rates are ${first - inflow} then ${last - inflow}.`,
+        ],
+        [
+          `${inverse ? 'ずっと後半の台数で動かしたときの不足分から求める。' : '残りの水量を後半の減り方で割る。'}${calc}分。`,
+          `${inverse ? 'Use the extra work above the slower rate.' : 'Divide the remaining water by the slower rate.'} ${calc} min.`,
+        ],
+      ],
+    };
+  }
+);
+
+export const musashi = [hike, groups, partition, pumps];

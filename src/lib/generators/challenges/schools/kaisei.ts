@@ -94,4 +94,98 @@ const stage = bank(
     };
   }
 );
-export const kaisei = [cards, stage];
+const tunnels = bank(
+  [
+    [10, 2],
+    [12, 4],
+    [14, 6],
+    [15, 5],
+    [18, 8],
+    [21, 7],
+  ],
+  ([side, width], removed) => {
+    const hole = side * width ** 2;
+    const center = width ** 3;
+    const cut = 3 * hole - 2 * center;
+    const answer = removed ? cut : side ** 3 - cut;
+    return {
+      question: [
+        `一辺${side}cmの立方体の正面、上面、右面の中央に、辺が面の辺と平行な一辺${width}cmの正方形をかきます。各正方形から向かいの面まで垂直に、同じ太さの穴をあけます。${removed ? '取り除いた' : '残った'}部分の体積は何cm³ですか。`,
+        `A cube has side ${side} cm. Drill straight through from the centers of the front, top and right faces, perpendicular to each face. Each hole has a square section of side ${width} cm aligned with the edges. Find the volume ${removed ? 'removed' : 'left'}.`,
+      ],
+      answer,
+      unit: ['cm³', 'cm³'],
+      steps: [
+        [
+          `穴1本は${width} × ${width} × ${side} = ${hole}cm³。`,
+          `Each hole takes ${width} × ${width} × ${side} = ${hole} cm³.`,
+        ],
+        [
+          `どの2本の重なりも中央の一辺${width}cmの立方体。3回数えたので2回分引く。`,
+          `Every pair overlaps in the same central cube of side ${width} cm. It was counted three times, so subtract it twice.`,
+        ],
+        [
+          `穴の合計は${hole} × 3 − ${center} × 2 = ${cut}cm³。` +
+            (removed ? '' : `残りは${side ** 3} − ${cut} = ${answer}cm³。`),
+          `Removed volume is ${hole} × 3 − ${center} × 2 = ${cut} cm³.` +
+            (removed
+              ? ''
+              : ` This leaves ${side ** 3} − ${cut} = ${answer} cm³.`),
+        ],
+      ],
+    };
+  }
+);
+
+// 紙の幅、窓の幅、共通の高さ、秒速、重なりの幅
+const slide = bank(
+  [
+    [12, 24, 7, 2, 4],
+    [18, 30, 6, 3, 6],
+    [20, 32, 9, 4, 8],
+    [16, 28, 8, 2, 10],
+    [15, 33, 5, 3, 9],
+    [24, 40, 12, 4, 16],
+  ],
+  ([card, window, h, v, overlap], inverse) => {
+    const area = overlap * h;
+    const duration = (card + window - 2 * overlap) / v;
+    const answer = inverse ? area : duration;
+    const distance = duration * v;
+    const calc = inverse
+      ? `(${card + window} − ${distance}) ÷ 2 = ${overlap}`
+      : `${area} ÷ ${h} = ${overlap}`;
+    return {
+      question: [
+        `横${card}cmの紙が横${window}cmの窓の後ろを左から右へ秒速${v}cmで通り抜けます。どちらも高さ${h}cmの長方形で上端はそろっています。` +
+          (inverse
+            ? `紙が見え始めてから隠れ終わるまでに、見える面積が同じになる2時点が${duration}秒離れています。その面積は何cm²ですか。`
+            : `見える紙の面積が${area}cm²になるのは2回あります。何秒離れていますか。`),
+        `A card ${card} cm wide slides completely past a window ${window} cm wide, moving right at ${v} cm/s. Both are rectangles ${h} cm high with level tops. ` +
+          (inverse
+            ? `During the pass, equal areas are visible at two instants ${duration} seconds apart. What is that area?`
+            : `How many seconds separate the two instants when ${area} cm² is visible?`),
+      ],
+      answer,
+      unit: inverse ? ['cm²', 'cm²'] : ['秒', 's'],
+      steps: [
+        [
+          `通過全体で${card} + ${window} = ${card + window}cm進む。初めと終わりから同じ幅ずつ進んだときに面積が等しい。`,
+          `The full pass spans ${card + window} cm. Equal areas on entry and exit cut off equal distances at both ends.`,
+        ],
+        [`見える幅は${calc}cm。`, `Visible width is ${calc} cm.`],
+        inverse
+          ? [
+              `面積は${overlap} × ${h} = ${answer}cm²。`,
+              `Area is ${overlap} × ${h} = ${answer} cm².`,
+            ]
+          : [
+              `間の時間は(${card + window} − 2 × ${overlap}) ÷ ${v} = ${answer}秒。`,
+              `Time is (${card + window} − 2 × ${overlap}) ÷ ${v} = ${answer} s.`,
+            ],
+      ],
+    };
+  }
+);
+
+export const kaisei = [cards, stage, tunnels, slide];
