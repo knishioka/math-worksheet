@@ -1,3 +1,4 @@
+import type { ChallengePattern } from '../../config/entrance-challenges';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ENTRANCE_EXAM_PATTERNS,
@@ -22,7 +23,10 @@ import { generateEntranceExamProblems } from './entrance-exam';
 
 type BasicEntranceExamPattern = Exclude<
   EntranceExamPattern,
-  UpperEntranceExamPattern | EntranceExamEnPattern | StudioPattern<'jap'>
+  | UpperEntranceExamPattern
+  | EntranceExamEnPattern
+  | ChallengePattern
+  | StudioPattern<'jap'>
 >;
 const patterns = Object.keys(ENTRANCE_EXAM_PATTERNS).filter(
   (pattern) =>

@@ -1,5 +1,6 @@
 import type { CalculationPattern, Grade } from '../types';
 import { LEVEL_CHECKS } from './level-checks';
+import { SCHOOL_DRILLS } from './entrance-challenges';
 
 export interface LearningStage {
   title: string;
@@ -147,6 +148,25 @@ export const ENTRANCE_LEARNING_PATHS: Partial<
         'entrance-solid-nets-jap',
         'entrance-cube-section-jap',
       ],
+    },
+    {
+      title: '難関中学への挑戦',
+      goal: '条件を整理し、複数の考え方を組み合わせよう。',
+      check:
+        '総合演習で解き方を選び、答えがすべての条件に合う理由を説明しよう。',
+      patterns: [
+        'entrance-challenge-transfer-jap',
+        'entrance-challenge-journey-jap',
+        'entrance-challenge-paths-jap',
+        'entrance-challenge-cubes-jap',
+        'entrance-challenge-mixed-jap',
+      ],
+    },
+    {
+      title: '学校別演習',
+      goal: '各校の過去問から着想を得た独自問題です。4問で4つの題型に取り組めます。',
+      check: '図や表を使って、ほかの答えがない理由を説明しよう。',
+      patterns: Object.keys(SCHOOL_DRILLS) as (keyof typeof SCHOOL_DRILLS)[],
     },
   ],
 };

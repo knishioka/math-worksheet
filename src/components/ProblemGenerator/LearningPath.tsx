@@ -3,6 +3,7 @@ import type { CalculationPattern, Grade } from '../../types';
 import { PATTERN_LABELS, PATTERN_DESCRIPTIONS } from '../../types';
 import { getPatternDifficulty } from '../../config/pattern-categories';
 import { DifficultyStars } from '../UI/DifficultyStars';
+import { SCHOOL_DRILLS } from '../../config/entrance-challenges';
 import { CHECK_REVIEW, LEVEL_CHECKS } from '../../config/level-checks';
 import {
   getLearningStages,
@@ -33,11 +34,15 @@ const STAGE_LABELS = [
   '使ってみる',
   'のばす',
   'しあげる',
+  '挑戦する',
+  '志望校を選ぶ',
 ];
-// 広い画面では全段階を1行に並べる。3段階は .path-stages の既定の列数を使う。
+// 6段階のときは3列2行に並べる。3段階は .path-stages の既定の列数を使う。
 const STAGE_COLUMNS: Partial<Record<number, string>> = {
   4: 'sm:grid-cols-2 lg:grid-cols-4',
   5: 'lg:grid-cols-5',
+  6: 'sm:grid-cols-2 lg:grid-cols-3',
+  7: 'sm:grid-cols-2 lg:grid-cols-4',
 };
 
 interface Props {
@@ -218,7 +223,7 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
             </span>
             <span>
               {PATTERN_LABELS[item]}
-              {isCheck && (
+              {(isCheck || item.replace(/-en$/, '-jap') in SCHOOL_DRILLS) && (
                 <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">
                   {PATTERN_DESCRIPTIONS[item]}
                 </span>

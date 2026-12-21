@@ -1,5 +1,6 @@
 import type { Operation, WordProblem, WordProblemEn } from '../../types';
 
+export type BilingualEntranceContent = EntranceContent | EntranceEnContent;
 /** "1 pencil" / "2 pencils" */
 export function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;
