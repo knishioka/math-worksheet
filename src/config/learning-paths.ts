@@ -164,7 +164,7 @@ export const ENTRANCE_LEARNING_PATHS: Partial<
     },
     {
       title: '学校別演習',
-      goal: '2017〜2026年度の入試を参考にした独自問題です。学校を選び、プリント設定で集中演習・反復・実力確認に切り替えられます。',
+      goal: '2017〜2026年度の入試を参考にした独自問題です。図・表・式の実力確認から始め、プリント設定で集中演習や復習に切り替えられます。',
       check: '図や表を使って、ほかの答えがない理由を説明しよう。',
       patterns: Object.keys(SCHOOL_DRILLS) as (keyof typeof SCHOOL_DRILLS)[],
     },

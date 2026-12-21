@@ -33,7 +33,11 @@ function values(text: string): number[] {
 }
 
 // 問題文から条件を取り出し、保存された解答・解説を参照せず候補を検証する。
-function solve(pattern: UpperEntranceExamPattern, text: string): number[] {
+function solve(
+  pattern: UpperEntranceExamPattern,
+  text: string,
+  figure?: WordProblem['figure']
+): number[] {
   switch (pattern) {
     case 'entrance-multiples-jap': {
       const ratios = [...text.matchAll(/(\d+):(\d+)/g)].map((m) => [
@@ -52,6 +56,12 @@ function solve(pattern: UpperEntranceExamPattern, text: string): number[] {
         .map((unit) => a * unit);
     }
     case 'entrance-ratio-sharing-jap': {
+      if (figure?.kind === 'bar-pair') {
+        const total = Number(text.match(/\d+/)![0]);
+        return range(total - 1).filter(
+          (n) => n * figure.b === (total - n) * figure.a
+        );
+      }
       const ratios = [...text.matchAll(/(\d+):(\d+)/g)].map((m) => [
         Number(m[1]),
         Number(m[2]),
@@ -180,6 +190,11 @@ function solve(pattern: UpperEntranceExamPattern, text: string): number[] {
       );
     }
     case 'entrance-work-jap': {
+      if (figure?.kind === 'work-table')
+        return range(500).filter(
+          (n) =>
+            n * (figure.daysA + figure.daysB) === figure.daysA * figure.daysB
+        );
       const a = number(text, /Aさん1人なら(\d+)日/);
       const b = number(text, /Bさん1人なら(\d+)日/);
       const first = text.includes('先に') ? number(text, /先に(\d+)日/) : 0;
@@ -284,7 +299,7 @@ describe('5・6年生の受験文章題', () => {
     '%s: 問題文の条件を満たす正整数の答えが1つだけ',
     (pattern) => {
       for (const p of generateEntranceExamProblems(pattern, 120)) {
-        expect(solve(pattern, p.problemText)).toEqual([p.answer]);
+        expect(solve(pattern, p.problemText, p.figure)).toEqual([p.answer]);
         expect(p.unit).toBeDefined();
         expect(p.solutionSteps?.length).toBeGreaterThanOrEqual(2);
         expect(p.solutionSteps?.join('')).not.toMatch(/NaN|Infinity|undefined/);
@@ -299,7 +314,7 @@ describe('5・6年生の受験文章題', () => {
       expect(new Set(problems.map((p) => p.id)).size).toBe(4);
       expect(problems[0].problemText).not.toBe(problems[1].problemText);
       for (const p of problems)
-        expect(solve(pattern, p.problemText)).toEqual([p.answer]);
+        expect(solve(pattern, p.problemText, p.figure)).toEqual([p.answer]);
     }
   });
 
@@ -338,9 +353,13 @@ describe('5・6年生の受験文章題', () => {
         });
         for (const p of problems) {
           expect(p.type).toBe('word');
-          expect(solve(pattern, (p as WordProblem).problemText)).toEqual([
-            (p as WordProblem).answer,
-          ]);
+          expect(
+            solve(
+              pattern,
+              (p as WordProblem).problemText,
+              (p as WordProblem).figure
+            )
+          ).toEqual([(p as WordProblem).answer]);
         }
       }
       expect(filterPatternsByLanguage(gradePatterns, 'en')).toEqual([]);

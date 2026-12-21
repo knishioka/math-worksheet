@@ -50,12 +50,17 @@ function numbers(text: string): number[] {
 }
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 
-// 英語の問題文だけから条件を読み取り、保存された答えと独立に解く。
-function solve(pattern: Grade4EnPattern, text: string): number[] {
+// 英語の問題文と図から条件を読み取り、保存された答えと独立に解く。
+function solve(
+  pattern: Grade4EnPattern,
+  text: string,
+  figure?: WordProblemEn['figure']
+): number[] {
   const values = numbers(text);
   switch (pattern) {
     case 'entrance-sum-difference-en': {
-      const [total, difference] = values;
+      const [total, difference] =
+        figure?.kind === 'bar-pair' ? [values[0], figure.difference!] : values;
       const small = range(total + 1).filter(
         (n) => n + (n + difference) === total
       );
@@ -149,13 +154,15 @@ function solve(pattern: Grade4EnPattern, text: string): number[] {
 }
 
 describe('中学受験問題（英語版）の生成', () => {
-  it.each(patterns)('%s: 問題文だけから解が一意に決まる', (pattern) => {
+  it.each(patterns)('%s: 問題文と図から解が一意に決まる', (pattern) => {
     const problems = generateEntranceExamProblems(pattern, 120);
     expect(problems).toHaveLength(120);
     expect(new Set(problems.map((problem) => problem.id)).size).toBe(120);
     for (const problem of problems) {
       expect(problem.type).toBe('word-en');
-      expect(solve(pattern, problem.problemText)).toEqual([problem.answer]);
+      expect(solve(pattern, problem.problemText, problem.figure)).toEqual([
+        problem.answer,
+      ]);
       expect(Number.isInteger(problem.answer)).toBe(true);
       expect(problem.answer).toBeGreaterThan(0);
       expect(problem.unit).toBeDefined();
@@ -172,7 +179,9 @@ describe('中学受験問題（英語版）の生成', () => {
       const problems = generateEntranceExamProblems(pattern, 12);
       expect(new Set(problems.map((problem) => problem.id)).size).toBe(12);
       for (const problem of problems)
-        expect(solve(pattern, problem.problemText)).toEqual([problem.answer]);
+        expect(solve(pattern, problem.problemText, problem.figure)).toEqual([
+          problem.answer,
+        ]);
     }
   });
 

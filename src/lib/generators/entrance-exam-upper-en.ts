@@ -42,8 +42,8 @@ function ratioSharing(index: number): EntranceEnContent {
   const unit = randomInt(3, 12);
   if (index % 2 === 0) {
     const total = (a + b) * unit;
-    return word(
-      `${total} cards are shared between Aoi and Ken in the ratio ${a}:${b}. How many cards does Aoi get?`,
+    const problem = word(
+      `${total} cards are shared in equal blocks. How many does Aoi get?`,
       a * unit,
       'cards',
       [
@@ -51,6 +51,8 @@ function ratioSharing(index: number): EntranceEnContent {
         `One part is ${total} ÷ ${a + b} = ${unit} cards, so Aoi gets ${unit} × ${a} = ${a * unit} cards.`,
       ]
     );
+    problem.figure = { kind: 'bar-pair', a, b };
+    return problem;
   }
   const c = randomInt(2, 5);
   const d = randomInt(1, 4);
@@ -322,8 +324,10 @@ function work(index: number): EntranceEnContent {
   const rateA = modelWhole / aloneA;
   const rateB = modelWhole / aloneB;
   const remaining = modelWhole - rateA * firstDays;
-  return word(
-    `A job takes A ${aloneA} days working alone and B ${aloneB} days working alone. Each of them works at a constant rate. ${firstDays === 0 ? 'If they work together from the start, how many days does the job take?' : `A works alone for the first ${firstDays} days, and then they finish the rest together. For how many days do they work together?`}`,
+  const problem = word(
+    firstDays === 0
+      ? 'Days for one job at constant rates. Find □.'
+      : `A job takes A ${aloneA} days working alone and B ${aloneB} days working alone. Each of them works at a constant rate. A works alone for the first ${firstDays} days, and then they finish the rest together. For how many days do they work together?`,
     togetherDays,
     'days',
     [
@@ -336,6 +340,9 @@ function work(index: number): EntranceEnContent {
       `Together they do ${rateA} + ${rateB} = ${rateA + rateB} a day, so ${remaining} ÷ ${rateA + rateB} = ${togetherDays} days.`,
     ]
   );
+  if (firstDays === 0)
+    problem.figure = { kind: 'work-table', daysA: aloneA, daysB: aloneB };
+  return problem;
 }
 
 function newton(index: number): EntranceEnContent {

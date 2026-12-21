@@ -94,7 +94,7 @@ describe('学習の道すじ', () => {
     }
   );
 
-  it('学校算数から受験コースを閲覧し、教材を選べる', () => {
+  it('中学受験を押すと最初の教材を表示し、同じ段階の別教材に変更できる', () => {
     const onSelect = vi.fn();
     render(
       <LearningPath grade={4} pattern="add-large-numbers" onSelect={onSelect} />
@@ -106,9 +106,26 @@ describe('学習の道すじ', () => {
     expect(
       screen.queryByRole('button', { name: 'この教材を「練習した」にする' })
     ).not.toBeInTheDocument();
-    expect(onSelect).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /和差算/ }));
     expect(onSelect).toHaveBeenCalledWith('entrance-sum-difference-jap');
+    fireEvent.click(screen.getByRole('button', { name: /植木算/ }));
+    expect(onSelect).toHaveBeenLastCalledWith('entrance-tree-planting-jap');
+  });
+
+  it('受験の段階だけで教材を切り替え、同じ段階は選択中の教材を保つ', () => {
+    const onSelect = vi.fn();
+    render(
+      <LearningPath
+        grade={6}
+        pattern="entrance-newton-en"
+        onSelect={onSelect}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /仕事と増減する量/ }));
+    fireEvent.click(screen.getByRole('button', { name: '中学受験' }));
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /学校別演習/ }));
+    expect(onSelect).toHaveBeenCalledWith('entrance-challenge-kaisei-en');
+    expect(localStorage.getItem('math-worksheet-practice-v1')).toBeNull();
   });
 
   it('受験教材を外から選ぶとコースと段階が切り替わり、次へ進める', () => {

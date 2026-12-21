@@ -39,6 +39,7 @@ await vite.close();
 const base = process.argv[2] ?? 'http://127.0.0.1:5174/';
 const printOnly = process.argv.includes('--print-only');
 const schoolPractice = process.argv.includes('--school-practice');
+const visualOnly = process.argv.includes('--entrance-visual');
 const measureOnly = process.argv.includes('--measure-only');
 const equation = !process.argv.includes('--no-equation');
 const overflow = [];
@@ -217,13 +218,21 @@ async function checkSinglePagePdf(path, count, answers) {
 }
 
 async function verifyCurriculum() {
-  const materials = selectedPatterns.flatMap(([pattern, definition]) =>
-    schoolPractice
+  const materials = selectedPatterns.flatMap(([pattern, definition]) => {
+    if (visualOnly) {
+      if (schoolTopic(pattern)) return [[pattern, definition, 'visual']];
+      return /^entrance-(sum-difference|ratio-sharing|work)-(jap|en)$/.test(
+        pattern
+      )
+        ? [[pattern, definition]]
+        : [];
+    }
+    return schoolPractice
       ? schoolTopic(pattern)
         ? Object.keys(ROUND_LIMITS).map((mode) => [pattern, definition, mode])
         : []
-      : [[pattern, definition]]
-  );
+      : [[pattern, definition]];
+  });
   for (const [pattern, definition, mode] of printOnly ? [] : materials) {
     for (const cols of [1, 2, 3]) {
       const count = getEffectiveCounts(
@@ -333,7 +342,7 @@ async function verifyCurriculum() {
       }
     }
   }
-  if (measureOnly || schoolPractice) {
+  if (measureOnly || schoolPractice || visualOnly) {
     assert.ok(checked > 0);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ checked, checkedPdfs, overflow }, null, 2));
@@ -439,6 +448,35 @@ async function verifyCurriculum() {
     await page
       .getByRole('heading', { name: `${grade}年生の中学受験の道すじ` })
       .waitFor();
+    const path = page.locator('.learning-path');
+    const stages = path.locator('.path-stage');
+    const stageCount = await stages.count();
+    assert.equal(stageCount, grade === 6 ? 7 : 5);
+    for (let i = 0; i < stageCount; i++) {
+      if (i) await stages.nth(i).click();
+      const lesson = path.locator('.path-lesson').first();
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('.path-lesson')
+            ?.getAttribute('aria-pressed') === 'true'
+      );
+      assert.equal(await lesson.getAttribute('aria-pressed'), 'true');
+      const first = path.locator('[role="status"]').first();
+      await first.waitFor();
+      const preview = await path.locator('[lang] p').first().textContent();
+      assert.ok(
+        preview &&
+          (
+            await page.locator('[data-problem-number="1"]').innerText()
+          ).includes(preview)
+      );
+    }
+    if (grade === 6)
+      assert.equal(
+        await page.getByLabel('出題の組み合わせ').inputValue(),
+        'visual'
+      );
   }
   if (!patternPrefix) {
     for (const [pattern, { grade }] of Object.entries(WORD_CHECKS)) {

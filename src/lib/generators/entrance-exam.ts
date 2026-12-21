@@ -23,9 +23,12 @@ function sumDifference(index: number): Content {
   const difference = randomInt(5, 40);
   const large = small + difference;
   const total = small + large;
-  const askLarge = index % 2 === 0;
-  return word(
-    `あおいさんとけんさんのビー玉は、合わせて${total}個です。あおいさんの方が${difference}個多く持っています。${askLarge ? 'あおい' : 'けん'}さんのビー玉は何個ですか。`,
+  const diagram = index % 2 === 0;
+  const askLarge = index % 4 === 0 || index % 4 === 3;
+  const problem = word(
+    diagram
+      ? `合計は${total}個です。${askLarge ? 'あおい' : 'けん'}さんのビー玉は何個ですか。`
+      : `あおいさんとけんさんのビー玉は、合わせて${total}個です。あおいさんの方が${difference}個多く持っています。${askLarge ? 'あおい' : 'けん'}さんのビー玉は何個ですか。`,
     askLarge ? large : small,
     '個',
     [
@@ -36,6 +39,8 @@ function sumDifference(index: number): Content {
         : []),
     ]
   );
+  if (diagram) problem.figure = { kind: 'bar-pair', a: 1, b: 1, difference };
+  return problem;
 }
 
 function treePlanting(index: number): Content {
@@ -223,7 +228,10 @@ export function generateEntranceExamProblems(
   if (isChallengePattern(pattern))
     return generateChallengeProblems(pattern, count);
   // 2・3・4条件の巡回の開始位置を変え、少ない問題数でも同じ条件だけに偏らせない。
-  const start = randomInt(0, 11);
+  const entry = /^entrance-(sum-difference|ratio-sharing|work)-(jap|en)$/.test(
+    pattern
+  );
+  const start = entry && count > 1 ? 2 * randomInt(0, 5) : randomInt(0, 11);
   return Array.from(
     { length: count },
     (_, index): EntranceExamProblem => ({

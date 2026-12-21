@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { CalculationPattern, Grade } from '../../types';
+import type { CalculationPattern, Grade, Problem } from '../../types';
 import { PATTERN_LABELS, PATTERN_DESCRIPTIONS } from '../../types';
 import { getPatternDifficulty } from '../../config/pattern-categories';
 import { DifficultyStars } from '../UI/DifficultyStars';
+import { WorksheetFigure } from '../Math/WorksheetFigure';
 import { SCHOOL_DRILLS } from '../../config/entrance-challenges';
 import { CHECK_REVIEW, LEVEL_CHECKS } from '../../config/level-checks';
 import {
@@ -48,9 +49,15 @@ const STAGE_COLUMNS: Partial<Record<number, string>> = {
 interface Props {
   grade: Grade;
   pattern?: CalculationPattern;
+  example?: Problem;
   onSelect: (pattern: CalculationPattern) => void;
 }
-export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
+export function LearningPath({
+  grade,
+  pattern,
+  example,
+  onSelect,
+}: Props): ReactNode {
   const hasEntranceCourse = getLearningStages(grade, 'entrance').length > 0;
   const [browsingCourse, setBrowsingCourse] = useState<LearningCourse | null>(
     null
@@ -158,6 +165,11 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
                 onClick={() => {
                   setBrowsingCourse(item);
                   setBrowsingStage(null);
+                  if (item === 'entrance' && !isEntranceExamPattern(pattern)) {
+                    onSelect(
+                      getLearningStages(grade, 'entrance')[0].patterns[0]
+                    );
+                  }
                 }}
               >
                 {item === 'school'
@@ -171,7 +183,7 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
       </div>
       {!isCheck && (
         <div
-          className={`path-stages ${STAGE_COLUMNS[stages.length] ?? ''}`}
+          className={`path-stages ${course === 'entrance' ? 'entrance-stages' : ''} ${STAGE_COLUMNS[stages.length] ?? ''}`}
           role="group"
           aria-label="学習段階"
         >
@@ -180,7 +192,11 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
               type="button"
               key={item.title}
               aria-pressed={stageIndex === index}
-              onClick={() => setBrowsingStage(index)}
+              onClick={() => {
+                if (course === 'entrance' && currentStage !== index)
+                  onSelect(item.patterns[0]);
+                else setBrowsingStage(index);
+              }}
               className="path-stage"
             >
               <span className="stage-number">0{index + 1}</span>
@@ -194,10 +210,43 @@ export function LearningPath({ grade, pattern, onSelect }: Props): ReactNode {
           ))}
         </div>
       )}
+      {course === 'entrance' &&
+        pattern &&
+        currentStage === stageIndex &&
+        example &&
+        (example.type === 'word' || example.type === 'word-en') && (
+          <div className="rounded-xl border border-teal-200 bg-teal-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-teal-900">
+              <span role="status">1問目 · {PATTERN_LABELS[pattern]}</span>
+              <a
+                className="underline underline-offset-4"
+                href="#worksheet-preview"
+              >
+                プリント全体を見る ↓
+              </a>
+            </div>
+            <div
+              className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm leading-relaxed text-slate-900"
+              lang={example.type === 'word-en' ? 'en' : 'ja'}
+            >
+              <p className="flex-1 min-w-[min(100%,15rem)]">
+                {example.problemText}
+              </p>
+              {example.figure && (
+                <WorksheetFigure
+                  figure={example.figure}
+                  english={example.type === 'word-en'}
+                />
+              )}
+            </div>
+          </div>
+        )}
       <div className="flex flex-wrap justify-between gap-2 text-sm">
         <p className="font-medium text-slate-800">{stage.goal}</p>
         <p className="text-xs text-slate-500">
-          教材を選ぶとプリントを自動作成します
+          {course === 'entrance'
+            ? '段階を選ぶと最初の教材を表示します。下から教材を変更できます。'
+            : '教材を選ぶとプリントを自動作成します'}
         </p>
       </div>
       <div className="path-lessons" role="group" aria-label={stage.title}>

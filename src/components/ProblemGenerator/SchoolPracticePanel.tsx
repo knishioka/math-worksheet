@@ -33,21 +33,24 @@ export function SchoolPracticePanel({
           value={practice?.mode ?? 'standard'}
           onChange={(e) => onChange(parsePractice(e.target.value, 1))}
         >
+          <option value="visual">実力確認 · 図・表・式</option>
           <option value="standard">基本の4題型を混ぜる</option>
           <option value="first">集中A · {first}</option>
           <option value="second">集中B · {second}</option>
           <option value="pair">反復 · AとBを混ぜる</option>
-          <option value="check">実力確認 · 全6題型から出題</option>
+          <option value="check">総復習 · 全6題型から出題</option>
         </select>
       </label>
       <p className="text-xs leading-relaxed">
-        {practice?.mode === 'check'
-          ? '4問なら基本から2問、AとBから各1問。解き方を自分で選び、条件を使った理由を説明しよう。'
-          : practice?.mode === 'pair'
-            ? `${first}と${second}を4問で2問ずつ。聞かれることの違いに注目しよう。`
-            : practice
-              ? SCHOOL_REVIEW[topic]
-              : `4問で基本の4題型を1問ずつ。集中演習では「${first}」「${second}」に取り組めます。`}
+        {practice?.mode === 'visual'
+          ? '練習とは別の問題です。図や表のどこに注目したか、式と一緒に書きましょう。'
+          : practice?.mode === 'check'
+            ? '4問なら基本から2問、AとBから各1問。解き方を自分で選び、条件を使った理由を説明しよう。'
+            : practice?.mode === 'pair'
+              ? `${first}と${second}を4問で2問ずつ。聞かれることの違いに注目しよう。`
+              : practice
+                ? SCHOOL_REVIEW[topic]
+                : `4問で基本の4題型を1問ずつ。集中演習では「${first}」「${second}」に取り組めます。`}
       </p>
       {practice && (
         <>

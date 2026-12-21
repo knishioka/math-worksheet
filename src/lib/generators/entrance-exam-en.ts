@@ -23,9 +23,12 @@ function sumDifference(index: number): EntranceEnContent {
   const difference = randomInt(5, 40);
   const large = small + difference;
   const total = small + large;
-  const askLarge = index % 2 === 0;
-  return word(
-    `Aoi and Ken have ${total} marbles in all. Aoi has ${difference} more than Ken. How many does ${askLarge ? 'Aoi' : 'Ken'} have?`,
+  const diagram = index % 2 === 0;
+  const askLarge = index % 4 === 0 || index % 4 === 3;
+  const problem = word(
+    diagram
+      ? `There are ${total} marbles. How many does ${askLarge ? 'Aoi' : 'Ken'} have?`
+      : `Aoi and Ken have ${total} marbles in all. Aoi has ${difference} more than Ken. How many does ${askLarge ? 'Aoi' : 'Ken'} have?`,
     askLarge ? large : small,
     'marbles',
     [
@@ -36,6 +39,8 @@ function sumDifference(index: number): EntranceEnContent {
         : []),
     ]
   );
+  if (diagram) problem.figure = { kind: 'bar-pair', a: 1, b: 1, difference };
+  return problem;
 }
 
 function treePlanting(index: number): EntranceEnContent {

@@ -286,7 +286,7 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
               <div style={headerCenterTextStyle}>
                 {previewTitle}
                 {settings.schoolPractice &&
-                  ` · ${{ first: 'A', second: 'B', pair: 'AB', check: 'C' }[settings.schoolPractice.mode]}-${settings.schoolPractice.round}`}
+                  ` · ${{ first: 'A', second: 'B', pair: 'AB', check: 'C', visual: 'V' }[settings.schoolPractice.mode]}-${settings.schoolPractice.round}`}
               </div>
               <div style={headerRightTextStyle}>
                 {english ? 'Score: ' : '点数：'}

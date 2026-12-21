@@ -43,7 +43,9 @@ describe('新しい学習内容の印刷', () => {
       const view = render(<ProblemList {...props} />);
       expect(problems[0].type).toBe(english ? 'word-en' : 'word');
       if (problems[0].figure) {
-        const name = screen.getByRole('img').getAttribute('aria-label');
+        const name = screen
+          .getByRole(problems[0].figure.kind === 'work-table' ? 'table' : 'img')
+          .getAttribute('aria-label');
         expect(name).toBeTruthy();
         expect(/[ぁ-んァ-ン一-龥]/.test(name!)).toBe(!english);
       }
