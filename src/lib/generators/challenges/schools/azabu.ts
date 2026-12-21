@@ -1,4 +1,4 @@
-import { bank } from './shared';
+import { bank, series } from './shared';
 
 // 3日ずつを1組とし、最後の組は1日または2日だけ進める。
 const workshop = bank(
@@ -225,3 +225,104 @@ const river = bank(
 );
 
 export const azabu = [workshop, dial, solution, river];
+
+const packing = series((a, b, c, d, reverse) => {
+  const size = 4 + a,
+    last = 2 + b;
+  const r = 1 + ((b + c + d) % (size - 1));
+  const y = size * last + d,
+    x = size * y + c,
+    start = size * x + r;
+  const answer = reverse ? start : r + c + d;
+  return {
+    question: [
+      `箱詰めを3回します。毎回${size}個ずつ組にし、余りを取り除き、各組を1個として次に進みます。` +
+        (reverse
+          ? `余りが順に${r}、${c}、${d}個で、最後は${last}個。最初は何個ですか。`
+          : `最初は${start}個。取り除いた余りの個数の合計はいくつですか。`),
+      `Pack in groups of ${size} for three rounds. Each time, set leftovers aside and count each full group as one item. ` +
+        (reverse
+          ? `Leftovers were ${r}, ${c}, ${d} in order. After packing, ${last} items remain. How many at first?`
+          : `Start with ${start} items. How many items were set aside in total?`),
+    ],
+    answer,
+    unit: ['個', 'items'],
+    steps: reverse
+      ? [
+          [
+            `最終回の前は ${last} × ${size} + ${d} = ${y}個。`,
+            `Undo the last round. ${last} × ${size} + ${d} = ${y}.`,
+          ],
+          [
+            `その前は ${y} × ${size} + ${c} = ${x}個。`,
+            `One round earlier, ${y} × ${size} + ${c} = ${x}.`,
+          ],
+          [
+            `初めは ${x} × ${size} + ${r} = ${answer}個。`,
+            `Initially, ${x} × ${size} + ${r} = ${answer}.`,
+          ],
+        ]
+      : [
+          [
+            `${start} ÷ ${size} = ${x} 余り${r}。次は商だけを使う。`,
+            `${start} ÷ ${size} gives ${x}, remainder ${r}. Use only the quotient next.`,
+          ],
+          [
+            `${x} ÷ ${size} = ${y} 余り${c}。${y} ÷ ${size} = ${last} 余り${d}。`,
+            `${x} gives ${y} groups and ${c} left, then ${y} gives ${last} groups and ${d} left.`,
+          ],
+          [
+            `余りの合計は ${r} + ${c} + ${d} = ${answer}個。`,
+            `Total leftovers are ${r} + ${c} + ${d} = ${answer}.`,
+          ],
+        ],
+  };
+});
+
+const evaporation = series((a, b, c, d, reverse) => {
+  const x = 100 * (a + 1),
+    y = 100 * (b + 1),
+    p = c + 2,
+    q = d + 6;
+  const salt1 = (a + 1) * p,
+    salt2 = (b + 1) * q,
+    total = salt1 + salt2;
+  const left = total * 10,
+    loss = x + y - left;
+  return {
+    question: [
+      `${p}%の食塩水${x}gと、${reverse ? '濃さの分からない' : q + '%の'}食塩水${y}gを混ぜ、水だけを${reverse ? loss + 'g' : ''}蒸発させると10%になりました。${reverse ? '後から混ぜた食塩水はもともと何%ですか。' : '水は何g蒸発しましたか。'}`,
+      `Mix ${x} g of ${p}% brine with ${y} g of ${reverse ? '' : q + '% '}brine. After ${reverse ? loss + ' g of ' : ''}pure water evaporates, the mixture is 10% salt. ${reverse ? 'Find the original salt percentage of the second brine.' : 'How many grams evaporated?'}`,
+    ],
+    answer: reverse ? q : loss,
+    unit: reverse ? ['%', '%'] : ['g', 'g'],
+    steps: reverse
+      ? [
+          [
+            `残りは ${x} + ${y} − ${loss} = ${left}g。食塩はその10%で${total}g。`,
+            `${x} + ${y} − ${loss} = ${left} g remains. Salt is 10%, or ${total} g.`,
+          ],
+          [
+            `食塩は減らない。後の分は ${total} − ${salt1} = ${salt2}g。`,
+            `Salt stays. The second portion supplied ${total} − ${salt1} = ${salt2} g.`,
+          ],
+          [`${salt2} ÷ ${y} × 100 = ${q}%。`, `${salt2} ÷ ${y} × 100 = ${q}%.`],
+        ]
+      : [
+          [
+            `食塩は合わせて ${salt1} + ${salt2} = ${total}g。`,
+            `Total salt is ${salt1} + ${salt2} = ${total} g.`,
+          ],
+          [
+            `食塩は減らないので、残りは ${total} ÷ 0.1 = ${left}g。`,
+            `All salt stays. Final mass is ${total} ÷ 0.1 = ${left} g.`,
+          ],
+          [
+            `蒸発した水は ${x} + ${y} − ${left} = ${loss}g。`,
+            `Water lost is ${x} + ${y} − ${left} = ${loss} g.`,
+          ],
+        ],
+  };
+});
+
+export const azabuPractice = [packing, evaporation] as const;

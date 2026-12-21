@@ -1,4 +1,4 @@
-import { bank } from './shared';
+import { bank, series } from './shared';
 
 // 水面の面積2種類、段の高さ、注水量、排水量、排水開始、段より上の目標の深さ
 const tank = bank(
@@ -200,3 +200,91 @@ const frame = bank([[5], [6], [7], [8], [9], [11]], ([side], complete) => {
 });
 
 export const oin = [tank, movingPoint, rent, frame];
+
+const discounts = series((a, b, c, d, early) => {
+  const price = 60 + 10 * a,
+    n = 4 + b,
+    discount = 7 + c,
+    diff = 3 + d;
+  const extra = price - discount - diff,
+    flat = price - discount;
+  const lead = n * discount;
+  const k = early ? Math.ceil(lead / diff) - 1 : Math.floor(lead / diff) + 1;
+  const answer = n + k;
+  return {
+    question: [
+      `ペンを買います。A店では最初の${n}本まで1本${price}円で、超えた分だけ1本${extra}円。B店では何本でも1本${flat}円です。同じ本数を買い、${early ? 'B店の方が安くなる最大' : 'A店の方が安くなる最小'}の本数は何本ですか。`,
+      `Shop A charges ${price} yen each for the first ${n} pens and ${extra} yen per additional pen. B charges ${flat} yen each. For equal quantities, find the ${early ? 'largest number of pens for which B' : 'smallest number of pens for which A'} is strictly cheaper.`,
+    ],
+    answer,
+    unit: ['本', 'pens'],
+    steps: [
+      [
+        `${n}本ではBが (${price} − ${flat}) × ${n} = ${lead}円安い。`,
+        `At ${n} pens, B saves (${price} − ${flat}) × ${n} = ${lead} yen.`,
+      ],
+      [
+        `追加1本で差が${diff}円縮む。${diff} × ${k} = ${k * diff} が${lead}${early ? '未満の最後' : 'を超える最初'}。`,
+        `Each extra pen closes the gap by ${diff}. ${diff} × ${k} = ${k * diff} is the ${early ? 'last below' : 'first above'} ${lead}.`,
+      ],
+      [
+        `同額を除き ${n} + ${k} = ${answer}本。`,
+        `Excluding ties, ${n} + ${k} = ${answer} pens.`,
+      ],
+    ],
+  };
+});
+
+const pulses = series((a, b, c, d, when) => {
+  const input = 8 + a,
+    out = 2 + b,
+    net = 3 * input - 2 * out;
+  const cycle = 3 + 2 * c + Math.floor(d / 2),
+    part = 2 + (d % 2);
+  const start = (cycle - 1) * net;
+  const target = start + part * input,
+    peak = start + 3 * input;
+  const time = (cycle - 1) * 5 + part;
+  const elapsed = (cycle - 1) * 5 + part + 2,
+    level = peak - (part - 1) * out;
+  return {
+    question: [
+      `空の大きな水そうに、毎分${input}Lで3分間水を入れ、次に毎分${out}Lで2分間水を抜きます。これを休まず繰り返します。` +
+        (when
+          ? `初めて${target}Lになるのは開始から何分後ですか。`
+          : `開始から${elapsed}分後の水量は何Lですか。`),
+      `In a large empty tank, repeat this cycle without breaks. Fill at ${input} L/min for 3 minutes, then drain at ${out} L/min for 2 minutes. ` +
+        (when
+          ? `How many minutes until it first holds ${target} L?`
+          : `How many liters are in it after ${elapsed} minutes?`),
+    ],
+    answer: when ? time : level,
+    unit: when ? ['分後', 'min'] : ['L', 'L'],
+    steps: [
+      [
+        `5分で ${input} × 3 − ${out} × 2 = ${net}L増える。`,
+        `Net gain per 5 minutes is ${input} × 3 − ${out} × 2 = ${net} L.`,
+      ],
+      when
+        ? [
+            `山の高さは${input * 3}Lから${net}Lずつ増える。${peak - net} < ${target} ≦ ${peak} より${cycle}回目に届く。`,
+            `Peaks start at ${3 * input} L and rise by ${net}. ${peak - net} < ${target} ≤ ${peak}, so use cycle ${cycle}.`,
+          ]
+        : [
+            `${cycle - 1}回で${start}L。残り${part + 2}分は給水3分と排水${part - 1}分。`,
+            `After ${cycle - 1} cycles there are ${start} L. Fill for 3 more minutes and drain for ${part - 1}.`,
+          ],
+      when
+        ? [
+            `${(cycle - 1) * 5}分後は${start}L。${(cycle - 1) * 5} + (${target} − ${start}) ÷ ${input} = ${time}分後。`,
+            `At minute ${(cycle - 1) * 5} there are ${start} L. ${(cycle - 1) * 5} + (${target} − ${start}) ÷ ${input} = ${time} min.`,
+          ]
+        : [
+            `${start} + ${3 * input} − ${out} × ${part - 1} = ${level}L。`,
+            `${start} + ${3 * input} − ${out} × ${part - 1} = ${level} L.`,
+          ],
+    ],
+  };
+});
+
+export const oinPractice = [discounts, pulses] as const;

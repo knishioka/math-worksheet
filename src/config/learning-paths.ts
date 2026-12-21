@@ -164,7 +164,7 @@ export const ENTRANCE_LEARNING_PATHS: Partial<
     },
     {
       title: '学校別演習',
-      goal: '各校の過去問から着想を得た独自問題です。4問で4つの題型に取り組めます。',
+      goal: '2017〜2026年度の入試を参考にした独自問題です。学校を選び、プリント設定で集中演習・反復・実力確認に切り替えられます。',
       check: '図や表を使って、ほかの答えがない理由を説明しよう。',
       patterns: Object.keys(SCHOOL_DRILLS) as (keyof typeof SCHOOL_DRILLS)[],
     },

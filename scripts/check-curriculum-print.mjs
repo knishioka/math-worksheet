@@ -14,6 +14,9 @@ const { SUPPLEMENTAL_PATTERNS } = await vite.ssrLoadModule(
 const { SCHOOL_WORD_PATTERNS } = await vite.ssrLoadModule(
   '/src/config/school-word-patterns.ts'
 );
+const { schoolTopic, ROUND_LIMITS } = await vite.ssrLoadModule(
+  '/src/config/school-practice.ts'
+);
 const { WORD_CHECKS, LEVEL_CHECKS } = await vite.ssrLoadModule(
   '/src/config/level-checks.ts'
 );
@@ -35,6 +38,7 @@ const { isEnglishUnitPattern } = await vite.ssrLoadModule(
 await vite.close();
 const base = process.argv[2] ?? 'http://127.0.0.1:5174/';
 const printOnly = process.argv.includes('--print-only');
+const schoolPractice = process.argv.includes('--school-practice');
 const measureOnly = process.argv.includes('--measure-only');
 const equation = !process.argv.includes('--no-equation');
 const overflow = [];
@@ -213,7 +217,14 @@ async function checkSinglePagePdf(path, count, answers) {
 }
 
 async function verifyCurriculum() {
-  for (const [pattern, definition] of printOnly ? [] : selectedPatterns) {
+  const materials = selectedPatterns.flatMap(([pattern, definition]) =>
+    schoolPractice
+      ? schoolTopic(pattern)
+        ? Object.keys(ROUND_LIMITS).map((mode) => [pattern, definition, mode])
+        : []
+      : [[pattern, definition]]
+  );
+  for (const [pattern, definition, mode] of printOnly ? [] : materials) {
     for (const cols of [1, 2, 3]) {
       const count = getEffectiveCounts(
         definition.type,
@@ -229,9 +240,20 @@ async function verifyCurriculum() {
         cols: String(cols),
         count: String(count),
         eq: equation ? '1' : '0',
+        ...(mode ? { practice: mode, round: String(ROUND_LIMITS[mode]) } : {}),
       });
       await page.goto(url.href, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('[data-a4-sheet]');
+      if (mode) {
+        assert.equal(
+          await page.getByLabel('演習の回').inputValue(),
+          String(ROUND_LIMITS[mode])
+        );
+        assert.equal(
+          await page.getByLabel('出題の組み合わせ').inputValue(),
+          mode
+        );
+      }
       await page.waitForFunction(
         ({ pattern, cols, count }) => {
           const params = new URLSearchParams(location.search);
@@ -302,7 +324,7 @@ async function verifyCurriculum() {
         }
         if (!measureOnly && pattern.startsWith('entrance-')) {
           await checkSinglePagePdf(
-            `${output}/entrance-pdfs/${pattern}-${cols}cols-${answers ? 'answers' : 'questions'}.pdf`,
+            `${output}/entrance-pdfs/${pattern}${mode ? '-' + mode : ''}-${cols}cols-${answers ? 'answers' : 'questions'}.pdf`,
             count,
             answers
           );
@@ -311,8 +333,10 @@ async function verifyCurriculum() {
       }
     }
   }
-  if (measureOnly) {
-    console.log(JSON.stringify({ checked, overflow }, null, 2));
+  if (measureOnly || schoolPractice) {
+    assert.ok(checked > 0);
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ checked, checkedPdfs, overflow }, null, 2));
     assert.equal(overflow.length, 0, 'A4 overflow');
     return;
   }

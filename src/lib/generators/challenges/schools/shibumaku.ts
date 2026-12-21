@@ -1,4 +1,4 @@
-import { bank, sum } from './shared';
+import { bank, series, sum } from './shared';
 import { gcd } from '../../entrance-exam-shared';
 
 const pyramid = bank(
@@ -233,3 +233,104 @@ const ring = bank(
 );
 
 export const shibumaku = [pyramid, stacks, divider, ring];
+
+const submerged = series((a, b, c, d, area) => {
+  const depth = 8 + a,
+    slow = 2 + b,
+    fast = 6 + c;
+  const rate = (2 + d) * fast * slow;
+  const full = rate / slow,
+    base = rate / fast,
+    foot = full - base;
+  const answer = area ? foot : foot * depth;
+  return {
+    question: [
+      `直方体の水そうの底に、水のしみこまない直方体の石を平らに置きます。空から毎秒${rate}cm³で注ぐと、水深${depth}cmまでは毎秒${fast}cm、その後は毎秒${slow}cmずつ水位が上がります。石の${area ? '底面積は何cm²' : '体積は何cm³'}ですか。`,
+      `A solid rectangular brick lies flat on the bottom of an empty rectangular tank. Water enters at ${rate} cm³/s. The level rises at ${fast} cm/s up to ${depth} cm deep, then at ${slow} cm/s. Find the brick's ${area ? 'base area' : 'volume'}.`,
+    ],
+    answer,
+    unit: area ? ['cm²', 'cm²'] : ['cm³', 'cm³'],
+    steps: [
+      [
+        `石が水にかくれる高さは${depth}cm。水面の面積は毎秒の水量を上昇分で割る。`,
+        `The brick is submerged at ${depth} cm. Divide the inflow by each rate of rise.`,
+      ],
+      [
+        `水面は ${rate} ÷ ${fast} = ${base}cm² から ${rate} ÷ ${slow} = ${full}cm² に広がる。`,
+        `Water surface grows from ${rate} ÷ ${fast} = ${base} to ${rate} ÷ ${slow} = ${full} cm².`,
+      ],
+      area
+        ? [
+            `差が底面積で ${full} − ${base} = ${answer}cm²。`,
+            `Footprint is ${full} − ${base} = ${answer} cm².`,
+          ]
+        : [
+            `差に高さをかけて (${full} − ${base}) × ${depth} = ${answer}cm³。`,
+            `Multiply the difference by height. (${full} − ${base}) × ${depth} = ${answer} cm³.`,
+          ],
+    ],
+  };
+});
+
+const ranking = series((a, b, c, d, inverse) => {
+  const max = 6 + a;
+  const digits = Array.from({ length: max + 1 }, (_, i) => i);
+  const evens = digits.filter((i) => i % 2 === 0);
+  const sizes = digits
+    .slice(1)
+    .map((i) => (evens.length - Number(i % 2 === 0)) * (max - 1));
+  const count = sum(sizes);
+  const rank = 1 + Math.floor(((b + 4 * c + 16 * d) * (count - 1)) / 63);
+  let skip = 0,
+    h = 1;
+  while (skip + sizes[h - 1] < rank) {
+    skip += sizes[h - 1];
+    h++;
+  }
+  const tails = digits
+    .filter((t) => t !== h)
+    .flatMap((t) =>
+      evens.filter((u) => u !== t && u !== h).map((u) => 10 * t + u)
+    );
+  const tail = tails[rank - skip - 1],
+    value = h * 100 + tail;
+  const prior = tails.filter(
+    (i) => Math.floor(i / 10) < Math.floor(tail / 10)
+  ).length;
+  const pos = rank - skip - prior;
+  return {
+    question: [
+      `0から${max}までの数字を重複なく使ってできる3桁の偶数を、小さい順に並べます。` +
+        (inverse
+          ? `${value}は何番目ですか。`
+          : `${rank}番目の数はいくつですか。`),
+      `List all three-digit even numbers made from digits 0 through ${max} without repetition, in increasing order. ` +
+        (inverse
+          ? `What is the position of ${value}, counting from 1?`
+          : `Which number is at position ${rank}, counting from 1?`),
+    ],
+    answer: inverse ? rank : value,
+    unit: inverse ? ['番目', ''] : ['', ''],
+    steps: [
+      [
+        `百の位を1から順に固定。一の位に使える偶数の個数を${max - 1}倍すると、順に${sizes.join('、')}個。`,
+        `For leading digits from 1 up, multiply available even endings by ${max - 1}. Group sizes are ${sizes.join(', ')}.`,
+      ],
+      [
+        `百の位が${h}未満は${skip}個。${h}の組で十の位が${Math.floor(tail / 10)}未満は${prior}個。`,
+        `${skip} numbers start below ${h}. In group ${h}, ${prior} have tens below ${Math.floor(tail / 10)}.`,
+      ],
+      inverse
+        ? [
+            `残った偶数の${pos}番目なので ${skip} + ${prior} + ${pos} = ${rank}番目。`,
+            `The ending ranks ${pos} among unused evens. ${skip} + ${prior} + ${pos} = ${rank}.`,
+          ]
+        : [
+            `残った偶数の ${rank} − ${skip} − ${prior} = ${pos}番目は${tail % 10}。答えは${value}。`,
+            `Unused even number ${rank} − ${skip} − ${prior} = ${pos} is ${tail % 10}. The answer is ${value}.`,
+          ],
+    ],
+  };
+});
+
+export const shibumakuPractice = [submerged, ranking] as const;

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Problem, WorksheetSettings, WorksheetData } from '../types';
 import { APP_CONFIG } from '../config/constants';
+import { advancePractice } from '../config/school-practice';
 import { generateProblems } from '../lib/generators';
 import { parseUrlSettings } from '../lib/utils/url-state';
 import { getEffectiveCounts } from '../config/print-templates';
@@ -78,9 +79,15 @@ export const useProblemStore = create<ProblemStore>()((set, get) => ({
   problems: [],
 
   updateSettings: (newSettings): void => {
-    set((state) => ({
-      settings: { ...state.settings, ...newSettings },
-    }));
+    set((state) => {
+      const settings = { ...state.settings, ...newSettings };
+      if (
+        settings.calculationPattern !== state.settings.calculationPattern &&
+        !newSettings.schoolPractice
+      )
+        delete settings.schoolPractice;
+      return { settings };
+    });
   },
 
   setProblems: (problems): void => {
@@ -127,6 +134,11 @@ export const useProblemStore = create<ProblemStore>()((set, get) => ({
 
     for (let i = 0; i < remainingPages; i += 1) {
       const settingsSnapshot = { ...baseSettings };
+      if (baseSettings.schoolPractice)
+        settingsSnapshot.schoolPractice = advancePractice(
+          baseSettings.schoolPractice,
+          worksheets.length
+        );
       worksheets.push({
         settings: settingsSnapshot,
         problems: generateProblems(settingsSnapshot),

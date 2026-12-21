@@ -6,7 +6,11 @@
 
 [対象校と分析した設問](entrance-school-analysis.md)を先に確認します。[教材定義](../src/config/entrance-challenges.ts)の `schoolTopics` に登録すると、小6の「学校別演習」に追加されます。[出題処理](../src/lib/generators/challenges/index.ts)で学校ごとに4題型を指定します。4分野の総合演習とは出題元を分けています。
 
-各校の[題型](../src/lib/generators/challenges/schools/)には6組の条件を設け、1組から2種類の問いを作ります。4問なら各題型を1問ずつ混ぜ、同じ条件の再使用は避けます。検算では4題型×6条件×2種類の問いで1校48問を日英それぞれ確認します。ほかの用紙と重複することはあります。[検算](../src/lib/generators/challenges/schools/schools.test.ts)は日英の全文面を読み、全列挙やシミュレーションなど別の解き方で答えを確かめます。
+基本演習の[題型](../src/lib/generators/challenges/schools/)には6組の条件を設け、1組から2種類の問いを作ります。4問なら各題型を1問ずつ混ぜ、同じ条件の再使用は避けます。検算では4題型×6条件×2種類の問いで1校48問を日英それぞれ確認します。ほかの用紙と重複することはあります。[検算](../src/lib/generators/challenges/schools/schools.test.ts)は日英の全文面を読み、全列挙やシミュレーションなど別の解き方で答えを確かめます。
+
+集中A・Bは各校2題型です。[演習の設定](../src/config/school-practice.ts)に表示名、[出題処理](../src/lib/generators/challenges/index.ts)の `skills` に順序をそろえて登録します。各題型は256組の条件ごとに2種類の問いを作り、解答が正の整数になるように設計します。逆算では同じ文面から複数の答えが出ないことを確認します。回番号と条件の対応は共有URLの再現に使います。
+
+[全問検算](../src/lib/generators/challenges/schools/practice.test.ts)では日英の文面を読み、別解で正答を検算し、反復・実力確認の重複と配分、まとめ印刷の回送りを確認します。`npm run check:curriculum -- http://127.0.0.1:4173/math-worksheet/ --school-practice` で4モードの最終回を日英・全列数・解答ありなしで印刷します。
 
 ### 難関中学への挑戦
 

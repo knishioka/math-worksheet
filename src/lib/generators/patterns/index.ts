@@ -1,5 +1,7 @@
 import type { Problem, WorksheetSettings } from '../../../types';
 import { isSupplementalPattern } from '../../../config/supplemental-patterns';
+import { schoolTopic } from '../../../config/school-practice';
+import { generateSchoolPractice } from '../challenges';
 import { generateSupplementalProblems } from './supplemental';
 import { generateFractionDecimalProblems } from './fraction-decimal';
 import {
@@ -175,6 +177,16 @@ export function generatePatternProblems(
     throw new Error('Calculation pattern is not specified');
   }
 
+  if (settings.schoolPractice) {
+    const topic = schoolTopic(pattern);
+    if (topic)
+      return generateSchoolPractice(
+        topic,
+        pattern.endsWith('-en'),
+        settings.schoolPractice,
+        count
+      );
+  }
   if (isSupplementalPattern(pattern))
     return generateSupplementalProblems(pattern, count);
   if (isEnglishUnitPattern(pattern))
