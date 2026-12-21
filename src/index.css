@@ -373,6 +373,17 @@
   .path-stage[aria-pressed='true'] {
     @apply border-teal-800 bg-teal-800 text-white;
   }
+  @media (max-width: 639px) {
+    .entrance-stages {
+      @apply grid-cols-2 gap-2;
+    }
+    .entrance-stages .path-stage {
+      @apply gap-1 p-2 text-xs;
+    }
+    .entrance-stages .stage-number {
+      @apply text-base;
+    }
+  }
   .stage-number {
     @apply font-mono text-2xl opacity-75;
   }

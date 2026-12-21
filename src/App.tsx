@@ -54,6 +54,11 @@ function App(): React.ReactElement {
     setShowAnswers(false);
     updateSettings({
       calculationPattern,
+      schoolPractice: schoolTopic(calculationPattern)
+        ? school
+          ? practice
+          : { mode: 'visual', round: 1 }
+        : undefined,
       problemType: 'basic',
       operation: getOperationFromPattern(calculationPattern),
     });
@@ -196,6 +201,12 @@ function App(): React.ReactElement {
                 key={settings.grade}
                 grade={settings.grade}
                 pattern={settings.calculationPattern}
+                example={
+                  worksheetData?.settings.calculationPattern ===
+                  settings.calculationPattern
+                    ? worksheetData?.problems[0]
+                    : undefined
+                }
                 onSelect={selectPattern}
               />
             </div>

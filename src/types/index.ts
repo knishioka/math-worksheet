@@ -122,7 +122,16 @@ export type CubeSectionFigure =
   | { kind: 'corner-marks'; edge: number; distance: number }
   | { kind: 'diagonal-slice'; edge: number };
 
+export type EntranceFigure =
+  | { kind: 'bar-pair'; a: number; b: number; difference?: number }
+  | { kind: 'work-table'; daysA: number; daysB: number }
+  | { kind: 'notch'; width: number; height: number; top: number; right: number }
+  | { kind: 'tower-grid'; rows: number[][] }
+  | { kind: 'route-grid'; width: number; height: number; x: number; y: number }
+  | { kind: 'weighing'; rows: [number, number, number | null][] };
+
 export type WorksheetFigure =
+  | EntranceFigure
   | { kind: 'polygon'; sides: 3 | 4 }
   | { kind: 'rectangle'; width: number; height: number }
   | { kind: 'split-angle'; total: 90 | 180; known: number }

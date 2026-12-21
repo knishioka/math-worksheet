@@ -10,7 +10,9 @@
 
 集中A・Bは各校2題型です。[演習の設定](../src/config/school-practice.ts)に表示名、[出題処理](../src/lib/generators/challenges/index.ts)の `skills` に順序をそろえて登録します。各題型は256組の条件ごとに2種類の問いを作り、解答が正の整数になるように設計します。逆算では同じ文面から複数の答えが出ないことを確認します。回番号と条件の対応は共有URLの再現に使います。
 
-[全問検算](../src/lib/generators/challenges/schools/practice.test.ts)では日英の文面を読み、別解で正答を検算し、反復・実力確認の重複と配分、まとめ印刷の回送りを確認します。`npm run check:curriculum -- http://127.0.0.1:4173/math-worksheet/ --school-practice` で4モードの最終回を日英・全列数・解答ありなしで印刷します。
+[全問検算](../src/lib/generators/challenges/schools/practice.test.ts)では日英の文面を読み、別解で正答を検算し、反復・総復習の重複と配分、まとめ印刷の回送りを確認します。`npm run check:curriculum -- http://127.0.0.1:4173/math-worksheet/ --school-practice` で5モードの最終回を日英・全列数・解答ありなしで印刷します。
+
+[図・表・式の実力確認](../src/lib/generators/challenges/schools/visual.ts)では、各校の重点2題型と交替で出す4題型を指定します。[実力確認の検算](../src/lib/generators/challenges/schools/visual.test.ts)では問題文と図表から全576問を解き直します。`--school-practice` を `--entrance-visual` に替えると、実力確認と小4〜6の受験コースの最初の教材を印刷します。[評価と限界](entrance-quality-review.md)
 
 ### 難関中学への挑戦
 

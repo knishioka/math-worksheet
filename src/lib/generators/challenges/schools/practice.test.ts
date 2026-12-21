@@ -270,48 +270,56 @@ describe('学校別の反復演習', () => {
       });
     }
   }
-  it('共有した回を再現し、レイアウト変更では維持、20枚印刷では順送りにする', () => {
-    const settings = {
-      ...defaultSettings,
-      grade: 6,
-      calculationPattern: 'entrance-challenge-oin-jap',
-      schoolPractice: { mode: 'check', round: 23 },
-      problemCount: 4,
-      layoutColumns: 1,
-    } as const;
-    const base = buildWorksheet(settings);
-    const next = buildWorksheet(
-      { ...settings, schoolPractice: advancePractice(settings.schoolPractice) },
-      base
-    );
-    expect(next.problems).not.toEqual(base.problems);
-    const layout = buildWorksheet({ ...settings, layoutColumns: 2 }, base);
-    expect(layout.problems).toBe(base.problems);
-    const batch = useProblemStore.getState().buildWorksheetBatch(20, base);
-    expect(
-      batch.slice(0, 3).map((w) => w.settings.schoolPractice?.round)
-    ).toEqual([23, 24, 1]);
-    const seen = new Set<string>();
-    for (const w of batch) {
-      const parsed = parseUrlSettings(
-        settingsToUrlParams(w.settings),
-        defaultSettings
+  it.each(['check', 'visual'] as const)(
+    '%sの共有した回を再現し、レイアウト変更では維持、20枚印刷では順送りにする',
+    (mode) => {
+      const settings = {
+        ...defaultSettings,
+        grade: 6,
+        calculationPattern: 'entrance-challenge-oin-jap',
+        schoolPractice: { mode, round: 23 },
+        problemCount: 4,
+        layoutColumns: 1,
+      } as const;
+      const base = buildWorksheet(settings);
+      const next = buildWorksheet(
+        {
+          ...settings,
+          schoolPractice: advancePractice(settings.schoolPractice),
+        },
+        base
       );
-      const restored = buildWorksheet({ ...defaultSettings, ...parsed });
-      expect(restored.problems).toEqual(
-        w.problems.map((p) => ({ ...p, id: expect.any(String) }))
-      );
-      for (const p of w.problems)
-        if ('problemText' in p) seen.add(p.problemText);
+      expect(next.problems).not.toEqual(base.problems);
+      const layout = buildWorksheet({ ...settings, layoutColumns: 2 }, base);
+      expect(layout.problems).toBe(base.problems);
+      const batch = useProblemStore.getState().buildWorksheetBatch(20, base);
+      expect(
+        batch.slice(0, 3).map((w) => w.settings.schoolPractice?.round)
+      ).toEqual([23, 24, 1]);
+      const seen = new Set<string>();
+      for (const w of batch) {
+        const parsed = parseUrlSettings(
+          settingsToUrlParams(w.settings),
+          defaultSettings
+        );
+        const restored = buildWorksheet({ ...defaultSettings, ...parsed });
+        expect(restored.problems).toEqual(
+          w.problems.map((p) => ({ ...p, id: expect.any(String) }))
+        );
+        for (const p of w.problems)
+          if (p.type === 'word' || p.type === 'word-en')
+            seen.add(JSON.stringify([p.problemText, p.figure]));
+      }
+      expect(seen.size).toBe(80);
     }
-    expect(seen.size).toBe(80);
-  });
+  );
   it('無効な回と学校別以外の教材に演習設定を適用しない', () => {
     expect(schoolTopic('entrance-challenge-oin-en')).toBe('challenge-oin');
     for (const query of [
       'pattern=entrance-challenge-mixed-jap&practice=first',
       'pattern=entrance-challenge-oin-jap&practice=first&round=129',
       'pattern=entrance-challenge-oin-jap&practice=check&round=-1',
+      'pattern=entrance-challenge-oin-jap&practice=visual&round=25',
       'pattern=entrance-challenge-oin-jap&practice=other',
     ])
       expect(

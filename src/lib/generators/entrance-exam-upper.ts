@@ -36,8 +36,8 @@ function ratioSharing(index: number): Content {
   const unit = randomInt(3, 12);
   if (index % 2 === 0) {
     const total = (a + b) * unit;
-    return word(
-      `${total}枚のカードを、あおいさんとけんさんで${a}:${b}の比に分けます。あおいさんは何枚もらいますか。`,
+    const problem = word(
+      `合計は${total}枚で、1区画は同じ枚数です。あおいさんは何枚ですか。`,
       a * unit,
       '枚',
       [
@@ -45,6 +45,8 @@ function ratioSharing(index: number): Content {
         `1つ分は${total}÷${a + b}＝${unit}（枚）。あおいさんは${unit}×${a}＝${a * unit}（枚）。`,
       ]
     );
+    problem.figure = { kind: 'bar-pair', a, b };
+    return problem;
   }
   const c = randomInt(2, 5);
   const d = randomInt(1, 4);
@@ -316,8 +318,10 @@ function work(index: number): Content {
   const rateA = modelWhole / aloneA;
   const rateB = modelWhole / aloneB;
   const remaining = modelWhole - rateA * firstDays;
-  return word(
-    `ある仕事は、Aさん1人なら${aloneA}日、Bさん1人なら${aloneB}日かかります。2人の仕事の速さはそれぞれ一定です。${firstDays === 0 ? 'はじめから2人で一緒に働くと、何日で終わりますか。' : `Aさんが先に${firstDays}日働き、残りを2人で一緒に働きます。一緒に働く日数は何日ですか。`}`,
+  const problem = word(
+    firstDays === 0
+      ? '仕事の速さは一定です。同じ仕事にかかる日数の□を求めましょう。'
+      : `ある仕事は、Aさん1人なら${aloneA}日、Bさん1人なら${aloneB}日かかります。2人の仕事の速さはそれぞれ一定です。Aさんが先に${firstDays}日働き、残りを2人で一緒に働きます。一緒に働く日数は何日ですか。`,
     togetherDays,
     '日',
     [
@@ -328,6 +332,9 @@ function work(index: number): Content {
       `2人の1日分は${rateA}＋${rateB}＝${rateA + rateB}。${remaining}÷${rateA + rateB}＝${togetherDays}（日）。`,
     ]
   );
+  if (firstDays === 0)
+    problem.figure = { kind: 'work-table', daysA: aloneA, daysB: aloneB };
+  return problem;
 }
 
 function newton(index: number): Content {

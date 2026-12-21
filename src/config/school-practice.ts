@@ -46,6 +46,7 @@ export const ROUND_LIMITS = {
   second: CASES_PER_SKILL / 2,
   pair: CASES_PER_SKILL,
   check: 24,
+  visual: 24,
 };
 export type SchoolPractice = { mode: keyof typeof ROUND_LIMITS; round: number };
 
@@ -57,7 +58,8 @@ export function parsePractice(
     mode !== 'first' &&
     mode !== 'second' &&
     mode !== 'pair' &&
-    mode !== 'check'
+    mode !== 'check' &&
+    mode !== 'visual'
   )
     return;
   if (!Number.isInteger(round) || round < 1 || round > ROUND_LIMITS[mode])

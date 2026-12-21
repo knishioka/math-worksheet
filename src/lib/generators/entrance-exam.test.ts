@@ -43,13 +43,16 @@ function numbers(text: string): number[] {
 // 出題文の条件を満たす候補を全て列挙し、保存された解答と独立に検証する。
 function solve(
   pattern: BasicEntranceExamPattern,
-  problem: Pick<WordProblem, 'problemText'>
+  problem: Pick<WordProblem, 'problemText' | 'figure'>
 ): number[] {
   const text = problem.problemText;
   const values = numbers(text);
   switch (pattern) {
     case 'entrance-sum-difference-jap': {
-      const [total, difference] = values;
+      const [total, difference] =
+        problem.figure?.kind === 'bar-pair'
+          ? [values[0], problem.figure.difference!]
+          : values;
       const small = Array.from({ length: total + 1 }, (_, n) => n).filter(
         (n) => n + (n + difference) === total
       );
@@ -132,7 +135,7 @@ function solve(
 }
 
 describe('中学受験問題の生成', () => {
-  it.each(patterns)('%s: 問題文だけから解が一意に決まる', (pattern) => {
+  it.each(patterns)('%s: 問題文と図から解が一意に決まる', (pattern) => {
     const problems = generateEntranceExamProblems(pattern, 120);
     expect(problems).toHaveLength(120);
     expect(new Set(problems.map((problem) => problem.id)).size).toBe(120);

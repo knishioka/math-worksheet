@@ -14,6 +14,7 @@ import { transfers } from './transfer';
 import { journeys } from './journey';
 import { grids } from './paths';
 import { blocks } from './cubes';
+import { visualCheck } from './schools/visual';
 import { kaisei, kaiseiPractice } from './schools/kaisei';
 import { azabu, azabuPractice } from './schools/azabu';
 import { musashi, musashiPractice } from './schools/musashi';
@@ -74,6 +75,7 @@ export function generateSchoolPractice(
   { mode, round }: SchoolPractice,
   count: number
 ): EntranceExamProblem[] {
+  if (mode === 'visual') return visualCheck(topic, en, round, count);
   const r = round - 1;
   const practice = (
     skill: number,
@@ -93,7 +95,7 @@ export function generateSchoolPractice(
       return practice(mode === 'first' ? 0 : 1, 4 * r + slot);
     if (mode === 'pair')
       return practice(slot % 2, 2 * r + Math.floor(slot / 2));
-    // 実力確認は偶数枠に新しい題型、奇数枠に基本題型を置く。
+    // 総復習は偶数枠に集中題型、奇数枠に基本題型を置く。
     if (slot % 2 === 0) return practice(slot / 2, r + (slot / 2) * 37);
     const cycle = Math.floor(r / 2);
     const bank =

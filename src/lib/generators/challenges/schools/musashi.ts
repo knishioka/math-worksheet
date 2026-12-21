@@ -250,11 +250,11 @@ const machines = series((a, b, c, d, inverse) => {
     question: [
       `機械AとBを各1台使うと毎分${x + y}個、Aを2台とBを1台なら毎分${2 * x + y}個作れます。初めにAだけ1台で${t}分、次にBだけ2台で` +
         (inverse
-          ? `合計${total}個作りました。Bを動かしたのは何分ですか。`
+          ? `作り、AとBで合わせて${total}個になりました。Bを動かしたのは何分ですか。`
           : `${u}分作ると、合計何個ですか。`),
       `One machine of each type A and B makes ${x + y} parts per minute together. Two A and one B make ${2 * x + y}. Run one A alone for ${t} minutes, then only two B machines ` +
         (inverse
-          ? `until ${total} parts in total are made. How many minutes did B run?`
+          ? `until A and B have made ${total} parts in all. How many minutes did B run?`
           : `for ${u} minutes. How many parts in total?`),
     ],
     answer: inverse ? u : total,

@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { WorksheetFigure as Figure } from '../../types';
 import { CubeSectionDiagram } from './diagrams/CubeSectionDiagram';
+import { EntranceDiagram } from './diagrams/EntranceDiagram';
 import {
   GardenDiagram,
   SchoolGeometryDiagram,
@@ -16,6 +17,13 @@ export function WorksheetFigure({
   english?: boolean;
 }): ReactElement {
   switch (figure.kind) {
+    case 'bar-pair':
+    case 'work-table':
+    case 'notch':
+    case 'tower-grid':
+    case 'route-grid':
+    case 'weighing':
+      return <EntranceDiagram figure={figure} english={english} />;
     case 'polygon':
     case 'rectangle':
     case 'split-angle':
