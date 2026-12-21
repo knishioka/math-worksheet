@@ -1,5 +1,5 @@
 import type { Grade, WordProblemEn } from '../../types';
-import { generateId, randomInt } from '../utils/math';
+import { generateId, randomInt, shuffle } from '../utils/math';
 import { assertValidProblem } from './assertions';
 import {
   getTemplatesForGrade,
@@ -83,9 +83,11 @@ export function generateEnWordStory(
     return generateEnMissingNumber(grade, count);
   }
 
+  // 同じ場面に偏らないよう、学年・単元に合う題型を一巡してから使い直す。
   for (let i = 0; i < count; i++) {
-    // Select random story template
-    const story = stories[randomInt(0, stories.length - 1)];
+    const index = i % stories.length;
+    if (index === 0) shuffle(stories);
+    const story = stories[index];
     const { text, answer, operation } = story.generateProblem(grade);
 
     problems.push({

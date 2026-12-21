@@ -9,6 +9,7 @@ import {
   MIXED_OPERATION_STORIES,
   TIME_STORIES,
   FRACTION_DIFF_DENOM_STORIES,
+  getStoriesForGrade,
 } from './templates/en-word-story';
 import type { WordProblemEn } from '../../types';
 
@@ -274,13 +275,16 @@ describe('English Word Problem Generator', () => {
       );
     });
 
-    it('grade 4+ should include area or perimeter problems sometimes', () => {
-      const problems = generateEnWordStory(4, 120);
-      expect(
-        problems.some((p) =>
-          /square meters|perimeter|area of/i.test(p.problemText)
-        )
-      ).toBe(true);
+    it('includes geometry in every full round of grade 4 stories', () => {
+      const size = getStoriesForGrade(4).length;
+      const problems = generateEnWordStory(4, 2 * size);
+      for (const start of [0, size]) {
+        expect(
+          problems
+            .slice(start, start + size)
+            .some((p) => /square meters|perimeter|area of/i.test(p.problemText))
+        ).toBe(true);
+      }
     });
 
     it('grade 5+ should sometimes include fraction-of or ratio problems', () => {
