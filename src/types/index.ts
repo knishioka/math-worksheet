@@ -542,6 +542,7 @@ export type Problem =
   | DecFracProblem;
 
 export interface WorksheetSettings {
+  schoolPractice?: import('../config/school-practice').SchoolPractice;
   grade: Grade;
   problemType: ProblemType;
   operation: Operation;

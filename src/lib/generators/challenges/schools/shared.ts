@@ -1,3 +1,4 @@
+import { CASES_PER_SKILL } from '../../../../config/school-practice';
 import {
   entranceWord,
   entranceWordEn,
@@ -37,4 +38,27 @@ export function bank<const T>(
 
 export function sum(values: readonly number[]): number {
   return values.reduce((a, b) => a + b, 0);
+}
+
+// 4つの変数を各4段階で動かす。各組はどの言語でも同じ問題番号に対応する。
+export function series(
+  solve: (
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    alternate: boolean
+  ) => Problem
+): Bank {
+  return bank(
+    Array.from({ length: CASES_PER_SKILL }, (_, i) => i),
+    (i, alternate) =>
+      solve(
+        i % 4,
+        Math.floor(i / 4) % 4,
+        Math.floor(i / 16) % 4,
+        Math.floor(i / 64),
+        alternate
+      )
+  );
 }

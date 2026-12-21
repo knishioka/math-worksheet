@@ -7,6 +7,12 @@ import { Container } from './components/Layout/Container';
 import { ProblemTypeSelector } from './components/ProblemGenerator/ProblemTypeSelector';
 import { CalculationPatternSelector } from './components/ProblemGenerator/CalculationPatternSelector';
 import { LearningPath } from './components/ProblemGenerator/LearningPath';
+import { SchoolPracticePanel } from './components/ProblemGenerator/SchoolPracticePanel';
+import {
+  schoolTopic,
+  advancePractice,
+  type SchoolPractice,
+} from './config/school-practice';
 import { SettingsPanel } from './components/ProblemGenerator/SettingsPanel';
 import { WorksheetPreview } from './components/Preview/WorksheetPreview';
 import { useProblemStore } from './stores/problemStore';
@@ -37,6 +43,13 @@ function App(): React.ReactElement {
     setHash(next);
   };
   const hasPatternSelectionStep = settings.problemType === 'basic';
+  const school =
+    hasPatternSelectionStep && schoolTopic(settings.calculationPattern);
+  const practice = school ? settings.schoolPractice : undefined;
+  const changePractice = (schoolPractice?: SchoolPractice): void => {
+    setShowAnswers(false);
+    updateSettings({ schoolPractice });
+  };
   const selectPattern = (calculationPattern: CalculationPattern): void => {
     setShowAnswers(false);
     updateSettings({
@@ -202,6 +215,13 @@ function App(): React.ReactElement {
                   onPatternChange={selectPattern}
                 />
               )}
+              {school && (
+                <SchoolPracticePanel
+                  topic={school}
+                  practice={practice}
+                  onChange={changePractice}
+                />
+              )}
               <div className="border-t border-slate-100 pt-5">
                 <SettingsPanel
                   problemCount={settings.problemCount}
@@ -239,12 +259,20 @@ function App(): React.ReactElement {
                 <button
                   type="button"
                   className="secondary-button w-full"
-                  onClick={() => handleGenerate(true)}
+                  onClick={() =>
+                    practice
+                      ? changePractice(advancePractice(practice))
+                      : handleGenerate(true)
+                  }
                 >
-                  同じ教材で問題を作り直す ↻
+                  {practice
+                    ? '次の回の問題を作る →'
+                    : '同じ教材で問題を作り直す ↻'}
                 </button>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  レイアウトや解答欄を変えても問題はそのままです。新しい問題にするには「作り直す」を押してください。
+                  レイアウトや解答欄を変えても問題はそのままです。
+                  {!practice &&
+                    '新しい問題にするには「作り直す」を押してください。'}
                 </p>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   まずは答えを見ずに解いてみましょう。丸つけの後は、まちがえた問題をもう一度。

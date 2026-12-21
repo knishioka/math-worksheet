@@ -283,7 +283,11 @@ export const ProblemList = React.forwardRef<HTMLDivElement, ProblemListProps>(
                 {english ? 'Name: ' : '名前：'}
                 <span style={getUnderlineStyle('128px')}></span>
               </div>
-              <div style={headerCenterTextStyle}>{previewTitle}</div>
+              <div style={headerCenterTextStyle}>
+                {previewTitle}
+                {settings.schoolPractice &&
+                  ` · ${{ first: 'A', second: 'B', pair: 'AB', check: 'C' }[settings.schoolPractice.mode]}-${settings.schoolPractice.round}`}
+              </div>
               <div style={headerRightTextStyle}>
                 {english ? 'Score: ' : '点数：'}
                 <span style={getUnderlineStyle('64px')}></span>

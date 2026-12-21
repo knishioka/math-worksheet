@@ -1,4 +1,5 @@
-import { bank, sum } from './shared';
+import { bank, series, sum } from './shared';
+import { CASES_PER_SKILL } from '../../../../config/school-practice';
 
 import { gcd } from '../../entrance-exam-shared';
 const multiples = bank(
@@ -210,3 +211,101 @@ const track = bank(
 );
 
 export const nada = [multiples, placeValues, corners, track];
+
+function reversedDigits(gap: number, total: number, limit: number): number[] {
+  const values = [];
+  for (let units = 1; units + gap <= 9; units++) {
+    const hundreds = units + gap,
+      tens = total - units - hundreds;
+    if (tens >= 0 && tens <= limit)
+      values.push(100 * hundreds + 10 * tens + units);
+  }
+  return values;
+}
+
+// 候補が複数ある条件だけを使う。上限が有効な範囲も含めて差の小さい順に偏らないようにする。
+function reversalCases(): {
+  gap: number;
+  total: number;
+  limit: number;
+  values: number[];
+}[] {
+  const cases = [];
+  for (let limit = 3; limit <= 8; limit++)
+    for (let total = 5; total <= 24; total++)
+      for (let gap = 1; gap <= 7; gap++) {
+        const values = reversedDigits(gap, total, limit);
+        if (values.length >= 2) cases.push({ gap, total, limit, values });
+      }
+  return cases;
+}
+const eligible = reversalCases();
+const reversals = bank(
+  Array.from(
+    { length: CASES_PER_SKILL },
+    (_, i) => eligible[Math.floor((i * eligible.length) / CASES_PER_SKILL)]
+  ),
+  ({ gap, total, limit, values }, largest) => {
+    const answer = largest ? values[values.length - 1] : values.length;
+    return {
+      question: [
+        `一の位が0でない3桁の整数から、百と一の位を入れ替えた数を引くと${99 * gap}です。各位の和は${total}、十の位は${limit}以下です。${largest ? '元の整数の最大値はいくつですか。' : '元の整数は何通りありますか。'}`,
+        `A three-digit number ends in a nonzero digit. Subtract its reversal to get ${99 * gap}. Its digits sum to ${total} and its tens digit is at most ${limit}. ${largest ? 'Find the largest possible original number.' : 'How many original numbers are possible?'}`,
+      ],
+      answer,
+      unit: largest ? ['', ''] : ['通り', 'numbers'],
+      steps: [
+        [
+          `差は百と一の位の差の99倍。百の位が ${99 * gap} ÷ 99 = ${gap} 大きい。`,
+          `The tens cancel. Hundreds digit exceeds units digit by ${99 * gap} ÷ 99 = ${gap}.`,
+        ],
+        [
+          `一の位を1〜${9 - gap}で試す。${total}から両端を引いて0〜${limit}ならよい。`,
+          `Try units 1 to ${9 - gap}. Subtract both end digits from ${total} and keep results from 0 to ${limit}.`,
+        ],
+        [
+          `候補は${values.join('、')}。${largest ? '最大は' + answer : '全部で' + answer + '通り'}。`,
+          `Candidates are ${values.join(', ')}. ${largest ? 'Maximum' : 'Count'} = ${answer}.`,
+        ],
+      ],
+    };
+  }
+);
+
+const throughCubes = series((a, b, c, d, miss) => {
+  const scale = 1 + d,
+    x = scale * (3 + a),
+    y = scale * (7 + b),
+    z = scale * (11 + c);
+  const xy = gcd(x, y) - 1,
+    yz = gcd(y, z) - 1,
+    zx = gcd(z, x) - 1,
+    all = gcd(gcd(x, y), z) - 1;
+  const crossings = x + y + z - 3;
+  const hit = 1 + crossings - xy - yz - zx + all;
+  const answer = miss ? x * y * z - hit : hit;
+  return {
+    question: [
+      `同じ大きさの立方体を縦${x}個、横${y}個、高さ${z}個に積んだ直方体があります。向かい合う頂点を結ぶ空間の対角線が内部を${miss ? '通らない' : '通る'}小立方体は何個ですか。面・辺・頂点だけにふれる場合は通らないとします。`,
+      `A block of ${x} by ${y} by ${z} unit cubes has a diagonal joining opposite vertices through the block. How many cubes does it ${miss ? 'miss' : 'pass through'}? Count only crossings through a cube's interior as hits.`,
+    ],
+    answer,
+    unit: ['個', 'cubes'],
+    steps: [
+      [
+        `最初の1個に、仕切り面を横切る回数 ${x - 1} + ${y - 1} + ${z - 1} を足す。同時通過は1回。`,
+        `Start with one cube. Add ${x - 1} + ${y - 1} + ${z - 1} crossings, merging simultaneous ones.`,
+      ],
+      [
+        `2方向で重なる内点は等分の共通点で、最大公約数より1少ない。縦横・横高・高縦で${xy}、${yz}、${zx}個。3方向の${all}個を戻す。`,
+        `Shared interior divisions equal the greatest common divisor minus 1. Pair overlaps are ${xy}, ${yz}, ${zx}. Restore ${all} triple overlaps.`,
+      ],
+      [
+        `1 + ${crossings} − ${xy} − ${yz} − ${zx} + ${all} = ${hit}個を通る。${miss ? x * y * z + ' − ' + hit + ' = ' + answer + '個が残る。' : ''}`,
+        `Hits = 1 + ${crossings} − ${xy} − ${yz} − ${zx} + ${all} = ${hit}. ${miss ? 'Misses = ' + x * y * z + ' − ' + hit + ' = ' + answer + '.' : ''}`,
+      ],
+    ],
+  };
+});
+
+export const nadaPractice = [reversals, throughCubes] as const;

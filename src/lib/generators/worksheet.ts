@@ -31,6 +31,8 @@ export function buildWorksheet(
     previous.settings.grade === settings.grade &&
     previous.settings.problemType === settings.problemType &&
     previous.settings.operation === settings.operation &&
+    previous.settings.schoolPractice?.mode === settings.schoolPractice?.mode &&
+    previous.settings.schoolPractice?.round === settings.schoolPractice?.round &&
     previous.settings.calculationPattern === settings.calculationPattern;
 
   const resequence =

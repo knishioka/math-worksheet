@@ -1,4 +1,4 @@
-import { bank, sum } from './shared';
+import { bank, series, sum } from './shared';
 
 // 1区間の長さ、平地・上り・下りの毎分の道のり、休けい、全区間数と上りの区間数
 const hike = bank(
@@ -201,3 +201,84 @@ const pumps = bank(
 );
 
 export const musashi = [hike, groups, partition, pumps];
+
+const balance = series((a, b, c, d, height) => {
+  const w = 12 + 2 * a,
+    h = 10 + 2 * b,
+    x = 3 + c,
+    y = 2 + d;
+  const ab = (w * y) / 2,
+    bc = (h * (w - x)) / 2,
+    cd = (w * (h - y)) / 2,
+    ad = (h * x) / 2;
+  return {
+    question: [
+      `長方形ABCDの内部に点Pがあります。三角形ABP、BCP、CDPの面積は順に${ab}cm²、${bc}cm²、${cd}cm²です。${height ? 'ADが' + h + 'cmのとき、Pから辺ADまでの距離は何cm' : 'ABが' + w + 'cmのとき、三角形ADPの面積は何cm²'}ですか。`,
+      `P lies inside rectangle ABCD. Triangles ABP, BCP and CDP have areas ${ab}, ${bc} and ${cd} cm² respectively. ${height ? 'AD is ' + h + ' cm. How far is P from side AD?' : 'AB is ' + w + ' cm. Find the area of ADP.'}`,
+    ],
+    answer: height ? x : ad,
+    unit: height ? ['cm', 'cm'] : ['cm²', 'cm²'],
+    steps: [
+      [
+        '向かい合う辺を底辺にした高さの和は長方形の1辺。各組の面積の和は長方形の半分。',
+        'Heights to opposite sides add to the distance between them. Each pair covers half the rectangle.',
+      ],
+      [
+        `三角形ABPとCDPの合計は ${ab} + ${cd} = ${ab + cd}cm²。`,
+        `ABP and CDP total ${ab} + ${cd} = ${ab + cd} cm².`,
+      ],
+      height
+        ? [
+            `ADPの面積は ${ab + cd} − ${bc} = ${ad}cm²。高さは ${ad} × 2 ÷ ${h} = ${x}cm。`,
+            `ADP has area ${ab + cd} − ${bc} = ${ad}. Height is ${ad} × 2 ÷ ${h} = ${x} cm.`,
+          ]
+        : [
+            `BCPを引き ${ab + cd} − ${bc} = ${ad}cm²。ABの長さは不要。`,
+            `Subtract BCP. ${ab + cd} − ${bc} = ${ad} cm². AB is not needed.`,
+          ],
+    ],
+  };
+});
+
+const machines = series((a, b, c, d, inverse) => {
+  const x = 4 + a,
+    y = 8 + b,
+    t = 3 + c,
+    u = 4 + d;
+  const total = x * t + 2 * y * u;
+  return {
+    question: [
+      `機械AとBを各1台使うと毎分${x + y}個、Aを2台とBを1台なら毎分${2 * x + y}個作れます。初めにAだけ1台で${t}分、次にBだけ2台で` +
+        (inverse
+          ? `合計${total}個作りました。Bを動かしたのは何分ですか。`
+          : `${u}分作ると、合計何個ですか。`),
+      `One machine of each type A and B makes ${x + y} parts per minute together. Two A and one B make ${2 * x + y}. Run one A alone for ${t} minutes, then only two B machines ` +
+        (inverse
+          ? `until ${total} parts in total are made. How many minutes did B run?`
+          : `for ${u} minutes. How many parts in total?`),
+    ],
+    answer: inverse ? u : total,
+    unit: inverse ? ['分', 'min'] : ['個', 'parts'],
+    steps: [
+      [
+        `記録の差はAの毎分の個数。${2 * x + y} − ${x + y} = ${x}個。`,
+        `The difference gives A's rate, ${2 * x + y} − ${x + y} = ${x} per minute.`,
+      ],
+      [
+        `Bは毎分 ${x + y} − ${x} = ${y}個。Aは先に ${x} × ${t} = ${x * t}個作る。`,
+        `B makes ${x + y} − ${x} = ${y} per minute. A makes ${x} × ${t} = ${x * t} first.`,
+      ],
+      inverse
+        ? [
+            `残りを2台で作る。(${total} − ${x * t}) ÷ (${y} × 2) = ${u}分。`,
+            `For the two B machines, (${total} − ${x * t}) ÷ (${y} × 2) = ${u} minutes.`,
+          ]
+        : [
+            `${x * t} + ${y} × 2 × ${u} = ${total}個。`,
+            `${x * t} + ${y} × 2 × ${u} = ${total} parts.`,
+          ],
+    ],
+  };
+});
+
+export const musashiPractice = [balance, machines] as const;

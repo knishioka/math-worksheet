@@ -1,4 +1,5 @@
-import { bank, sum } from './shared';
+import { bank, series, sum } from './shared';
+import { lcm } from '../../entrance-exam-shared';
 
 const cards = bank(
   [
@@ -189,3 +190,80 @@ const slide = bank(
 );
 
 export const kaisei = [cards, stage, tunnels, slide];
+
+const badges = series((a, b, c, d, neither) => {
+  const m = a + 3,
+    n = b + 7,
+    start = 13 + 17 * c,
+    end = 184 + 23 * d;
+  const count = (k: number): number =>
+    Math.floor(end / k) - Math.floor((start - 1) / k);
+  const both = count(lcm(m, n)),
+    x = count(m),
+    y = count(n);
+  const answer = neither ? end - start + 1 - x - y + both : x + y - 2 * both;
+  return {
+    question: [
+      `${start}番から${end}番までの名札が1枚ずつあります。${m}の倍数に赤、${n}の倍数に青の印をつけます。${neither ? '印のない' : '印が1色だけの'}名札は何枚ですか。`,
+      `Badges are numbered ${start} through ${end}. Mark multiples of ${m} red and multiples of ${n} blue. How many badges have ${neither ? 'no mark' : 'exactly one color'}?`,
+    ],
+    answer,
+    unit: ['枚', 'badges'],
+    steps: [
+      [
+        `${end}までの倍数から${start - 1}までを引く。赤${x}枚、青${y}枚。`,
+        `Subtract counts through ${start - 1} from those through ${end}. Red ${x}, blue ${y}.`,
+      ],
+      [
+        `両方は${lcm(m, n)}の倍数で${both}枚。`,
+        `Both colors occur on the ${both} multiples of ${lcm(m, n)}.`,
+      ],
+      neither
+        ? [
+            `重複を戻すと ${end - start + 1} − (${x} + ${y} − ${both}) = ${answer}枚。`,
+            `Subtract the union. ${end - start + 1} − (${x} + ${y} − ${both}) = ${answer}.`,
+          ]
+        : [
+            `両方を2回引き ${x} + ${y} − 2 × ${both} = ${answer}枚。`,
+            `Remove both copies. ${x} + ${y} − 2 × ${both} = ${answer}.`,
+          ],
+    ],
+  };
+});
+
+const slopingRoof = series((a, b, c, d, lower) => {
+  // 上の三角柱の体積に横の長さの4分の1を使う。
+  const length = 8 + 4 * a,
+    width = 4 + b,
+    low = 3 + c,
+    delta = 2 + d;
+  const volume = length * width * (low + delta);
+  const top = ((length / 2) * width * delta) / 2;
+  const answer = lower ? volume - top : top;
+  return {
+    question: [
+      `底面が横${length}cm、奥行き${width}cmの直方体の上部を平面で切り落としました。残りは左端の高さが一様に${low}cmで右へ高くなり、体積は${volume}cm³です。斜めの面の中心を通る水平面で切ると、${lower ? '下' : '上'}の体積は何cm³ですか。`,
+      `A block has a ${length} cm by ${width} cm base. Its flat roof slopes up from a uniform height of ${low} cm on the left along the ${length} cm side. Volume is ${volume} cm³. Cut horizontally at the roof's midpoint. Find the ${lower ? 'lower' : 'upper'} volume.`,
+    ],
+    answer,
+    unit: ['cm³', 'cm³'],
+    steps: [
+      [
+        `台形の平均の高さは ${volume} ÷ (${length} × ${width}) = ${low + delta}cm。中央もこの高さ。`,
+        `Midpoint height equals the mean, ${volume} ÷ (${length} × ${width}) = ${low + delta} cm.`,
+      ],
+      [
+        `右端も中央と${delta}cm差。上は三角柱で ${length / 2} × ${delta} ÷ 2 × ${width} = ${top}cm³。`,
+        `The right end rises another ${delta} cm. Top prism volume is ${length / 2} × ${delta} ÷ 2 × ${width} = ${top}.`,
+      ],
+      lower
+        ? [
+            `下は ${volume} − ${top} = ${answer}cm³。`,
+            `Below the cut, ${volume} − ${top} = ${answer} cm³.`,
+          ]
+        : [`求める上側は${answer}cm³。`, `The upper piece is ${answer} cm³.`],
+    ],
+  };
+});
+
+export const kaiseiPractice = [badges, slopingRoof] as const;

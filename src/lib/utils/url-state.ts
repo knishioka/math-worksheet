@@ -7,6 +7,7 @@ import type {
 } from '../../types';
 import { PATTERN_LABELS, PATTERNS_BY_GRADE } from '../../types';
 import { GRADES } from '../../config/grades';
+import { parsePractice, schoolTopic } from '../../config/school-practice';
 import {
   getStoriesForGrade,
   isEnglishUnitPattern,
@@ -91,6 +92,13 @@ export function parseUrlSettings(
     // Invalid pattern is silently ignored (no calculationPattern set)
   }
 
+  if (schoolTopic(result.calculationPattern)) {
+    const practice = parsePractice(
+      params.get('practice'),
+      Number(params.get('round') ?? 1)
+    );
+    if (practice) result.schoolPractice = practice;
+  }
   const colsParam = params.get('cols');
   if (colsParam !== null) {
     const cols = Number(colsParam);
@@ -141,6 +149,10 @@ export function settingsToUrlParams(settings: WorksheetSettings): string {
   }
   params.set('cols', String(settings.layoutColumns));
   params.set('count', String(settings.problemCount));
+  if (settings.schoolPractice && schoolTopic(settings.calculationPattern)) {
+    params.set('practice', settings.schoolPractice.mode);
+    params.set('round', String(settings.schoolPractice.round));
+  }
   if (settings.problemOrder === 'row') params.set('order', 'row');
   if (settings.showEquationLine && supportsEquationLine(settings)) {
     params.set('eq', '1');
