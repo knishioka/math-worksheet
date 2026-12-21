@@ -1,3 +1,7 @@
+import {
+  CHALLENGE_EN_PATTERNS,
+  CHALLENGE_JA_PATTERNS,
+} from './entrance-challenges';
 import { STUDIO_EN_PATTERNS, STUDIO_JA_PATTERNS } from './studio-topics';
 import { entranceDefinitions, type EntranceTopic } from './entrance-topic';
 
@@ -276,6 +280,7 @@ export const UPPER_ENTRANCE_EXAM_PATTERNS = entranceDefinitions(
 export const ENTRANCE_EXAM_EN_PATTERNS = {
   ...UPPER_ENTRANCE_EXAM_EN_PATTERNS,
   ...STUDIO_EN_PATTERNS,
+  ...CHALLENGE_EN_PATTERNS,
   ...entranceDefinitions(elementaryTopics, 'en'),
 };
 export const ENTRANCE_EXAM_PATTERNS = {
@@ -283,6 +288,7 @@ export const ENTRANCE_EXAM_PATTERNS = {
   ...ENTRANCE_EXAM_EN_PATTERNS,
   ...UPPER_ENTRANCE_EXAM_PATTERNS,
   ...STUDIO_JA_PATTERNS,
+  ...CHALLENGE_JA_PATTERNS,
 };
 
 export type UpperEntranceExamEnPattern =

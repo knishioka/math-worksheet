@@ -148,6 +148,18 @@ export const ENTRANCE_LEARNING_PATHS: Partial<
         'entrance-cube-section-jap',
       ],
     },
+    {
+      title: '難関中学への挑戦',
+      goal: '条件を整理し、複数の考え方を組み合わせよう。',
+      check: '総合演習で解き方を選び、答えがすべての条件に合う理由を説明しよう。',
+      patterns: [
+        'entrance-challenge-transfer-jap',
+        'entrance-challenge-journey-jap',
+        'entrance-challenge-paths-jap',
+        'entrance-challenge-cubes-jap',
+        'entrance-challenge-mixed-jap',
+      ],
+    },
   ],
 };
 

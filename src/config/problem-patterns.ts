@@ -1,3 +1,4 @@
+import { isChallengePattern } from './entrance-challenges';
 import type { CalculationPattern } from '../types/calculation-patterns';
 import { LEVEL_CHECKS } from './level-checks';
 import {
@@ -299,7 +300,10 @@ const SEQUENCED_SHEET_PATTERNS: readonly CalculationPattern[] = [
 ] as const;
 
 export function isSequencedSheetPattern(pattern?: CalculationPattern): boolean {
-  return pattern !== undefined && SEQUENCED_SHEET_PATTERNS.includes(pattern);
+  return (
+    pattern !== undefined &&
+    (isChallengePattern(pattern) || SEQUENCED_SHEET_PATTERNS.includes(pattern))
+  );
 }
 
 /**

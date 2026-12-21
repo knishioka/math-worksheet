@@ -1,3 +1,8 @@
+import {
+  isChallengePattern,
+  type ChallengePattern,
+} from '../../config/entrance-challenges';
+import { generateChallengeProblems } from './challenges';
 import type { WordProblem, WordProblemEn } from '../../types';
 import type { EntranceExamPattern } from '../../config/entrance-exam-patterns';
 import { generateId, randomInt } from '../utils/math';
@@ -197,7 +202,7 @@ function elimination(index: number): Content {
 }
 
 const GENERATORS: Record<
-  EntranceExamPattern,
+  Exclude<EntranceExamPattern, ChallengePattern>,
   (index: number) => Content | EntranceEnContent
 > = {
   ...UPPER_ENTRANCE_GENERATORS,
@@ -215,6 +220,8 @@ export function generateEntranceExamProblems(
   pattern: EntranceExamPattern,
   count: number
 ): EntranceExamProblem[] {
+  if (isChallengePattern(pattern))
+    return generateChallengeProblems(pattern, count);
   // 2・3・4条件の巡回の開始位置を変え、少ない問題数でも同じ条件だけに偏らせない。
   const start = randomInt(0, 11);
   return Array.from(

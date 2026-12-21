@@ -1,3 +1,4 @@
+import type { ChallengePattern } from '../../config/entrance-challenges';
 import {
   entranceWordEn,
   plural,
@@ -213,7 +214,7 @@ function elimination(index: number): EntranceEnContent {
 }
 
 export const ENTRANCE_EN_GENERATORS: Record<
-  EntranceExamEnPattern,
+  Exclude<EntranceExamEnPattern, ChallengePattern>,
   (index: number) => EntranceEnContent
 > = {
   ...UPPER_ENTRANCE_EN_GENERATORS,

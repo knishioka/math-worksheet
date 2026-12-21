@@ -1,3 +1,4 @@
+import { isChallengePattern } from '../../config/entrance-challenges';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   UPPER_ENTRANCE_EXAM_PATTERNS,
@@ -311,7 +312,9 @@ describe('5・6年生の受験文章題', () => {
       const route = getLearningStages(grade, 'entrance').flatMap(
         (stage) => stage.patterns
       );
-      const originalRoute = route.filter((p) => !(p in STUDIO_JA_PATTERNS));
+      const originalRoute = route.filter(
+        (p) => !(p in STUDIO_JA_PATTERNS) && !isChallengePattern(p)
+      );
       expect(new Set(originalRoute)).toEqual(new Set(gradePatterns));
       expect(getDiscoveryGroups([...gradePatterns].reverse(), grade)).toEqual([
         { category: 'entrance', patterns: originalRoute },

@@ -33,11 +33,13 @@ const STAGE_LABELS = [
   '使ってみる',
   'のばす',
   'しあげる',
+  '挑戦する',
 ];
-// 広い画面では全段階を1行に並べる。3段階は .path-stages の既定の列数を使う。
+// 6段階のときは3列2行に並べる。3段階は .path-stages の既定の列数を使う。
 const STAGE_COLUMNS: Partial<Record<number, string>> = {
   4: 'sm:grid-cols-2 lg:grid-cols-4',
   5: 'lg:grid-cols-5',
+  6: 'sm:grid-cols-2 lg:grid-cols-3',
 };
 
 interface Props {

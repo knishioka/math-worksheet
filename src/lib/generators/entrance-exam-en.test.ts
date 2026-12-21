@@ -1,3 +1,4 @@
+import type { ChallengePattern } from '../../config/entrance-challenges';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ENTRANCE_EXAM_EN_PATTERNS,
@@ -33,7 +34,7 @@ import {
 // 基礎6単元を問題文から解き直す。
 type Grade4EnPattern = Exclude<
   EntranceExamEnPattern,
-  UpperEntranceExamEnPattern | StudioPattern<'en'>
+  UpperEntranceExamEnPattern | ChallengePattern | StudioPattern<'en'>
 >;
 const patterns = (
   Object.keys(ENTRANCE_EXAM_EN_PATTERNS) as EntranceExamEnPattern[]
