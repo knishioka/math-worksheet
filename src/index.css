@@ -343,17 +343,79 @@
   .eyebrow {
     @apply text-[11px] font-semibold tracking-widest text-teal-700;
   }
-  .intro-row {
-    @apply flex flex-wrap items-center justify-between gap-6 pb-2;
+  .discover-grid {
+    @apply grid gap-3 lg:gap-4 lg:grid-cols-[1fr_1.15fr];
   }
-  .intro-steps {
-    @apply flex gap-5 text-xs text-slate-600;
+  .discover-box {
+    @apply min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-4 sm:px-6 lg:py-5;
   }
-  .intro-steps b {
-    @apply block mb-2 font-mono text-lg text-teal-700;
+  .discover-box h2 {
+    @apply text-base sm:text-lg font-bold text-slate-900;
+  }
+  .discover-box p {
+    @apply mt-1 text-xs sm:text-sm leading-relaxed text-slate-600;
+  }
+  .discover-box.exams {
+    @apply lg:col-start-2 lg:row-start-1 lg:row-span-2 bg-teal-50 border-teal-200 text-teal-900;
+  }
+  .exams h2 {
+    @apply text-xl text-teal-900;
+  }
+  .guide-link {
+    @apply text-xs sm:text-sm font-semibold text-teal-800 underline underline-offset-4 decoration-teal-700/40 hover:decoration-teal-800;
+  }
+  .material-guide {
+    @apply text-sm leading-relaxed sm:text-base;
+  }
+  .material-guide section {
+    @apply my-5 bg-white p-5 sm:p-6 border border-slate-200 rounded-2xl;
+  }
+  .material-guide h2 {
+    @apply font-bold text-lg mb-3 text-slate-900;
+  }
+  .material-guide h3 {
+    @apply font-bold mt-6;
+  }
+  .material-guide a,
+  .material-guide summary {
+    @apply text-teal-800 underline underline-offset-4 cursor-pointer font-semibold;
+  }
+  .material-guide p,
+  .material-guide details {
+    @apply my-3;
+  }
+  .material-guide ul {
+    @apply grid gap-3 sm:grid-cols-2 my-4;
+  }
+  .material-guide ul li {
+    @apply rounded-lg bg-stone-50 p-3 text-sm;
+  }
+  .material-guide ul p {
+    @apply mt-1 mb-0 text-slate-600;
+  }
+  .material-guide ol {
+    @apply list-decimal pl-5 mt-2;
+  }
+  .quick-links {
+    @apply grid grid-cols-3 mt-3 gap-2;
+  }
+  .quick-links.grades {
+    @apply grid-cols-7 lg:grid-cols-4 gap-1 sm:gap-2;
+  }
+  .quick-links.checks {
+    @apply grid-cols-6 lg:grid-cols-3 gap-1 sm:gap-2;
+  }
+  .quick-links a {
+    @apply flex flex-col justify-center items-center text-center min-h-11 text-sm font-semibold rounded-lg border border-teal-200 bg-white text-teal-800 shadow-sm hover:border-teal-700 hover:bg-teal-50 focus-visible:outline-teal-700;
+  }
+  .entry-lessons a {
+    @apply text-base bg-teal-800 py-2.5 text-white border-teal-800 hover:bg-teal-900;
+  }
+  .entry-lessons span {
+    @apply text-xs font-normal mt-0.5;
   }
   .grade-bar {
-    @apply flex flex-wrap items-center gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-4;
+    @apply flex flex-wrap items-center gap-3 sm:gap-6 rounded-2xl border border-slate-200 bg-white px-4 sm:px-6 py-3;
   }
   .grade-bar > section {
     @apply min-w-40;
