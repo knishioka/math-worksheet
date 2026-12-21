@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-guides.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
@@ -23,6 +23,7 @@
     "check:curriculum": "node scripts/check-curriculum-print.mjs",
     "audit:curriculum": "node scripts/audit-curriculum.mjs",
     "check:catalog": "node scripts/check-worksheet-catalog.mjs",
+    "check:discovery": "node scripts/check-discovery.mjs",
     "check:singapore": "node scripts/check-singapore-layout.mjs",
     "verify:playwright:dev": "node scripts/verify-playwright.mjs",
     "verify:playwright:preview": "node scripts/verify-playwright.mjs http://localhost:4173/",

@@ -1,5 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Header } from './components/Layout/Header';
+import { Discovery, RelatedMaterials } from './components/Discovery';
+import { useLastMaterial } from './hooks/useLastMaterial';
 import { WorksheetCatalog } from './components/WorksheetCatalog';
 import { isCatalogHash } from './config/worksheet-catalog';
 import { getGradeProblemType } from './config/grades';
@@ -26,6 +28,7 @@ import type { CalculationPattern, WorksheetData } from './types';
 
 function App(): React.ReactElement {
   const { settings, updateSettings, setProblems } = useProblemStore();
+  const last = useLastMaterial(settings);
   const [worksheetData, setWorksheetData] = useState<WorksheetData>();
   const previousWorksheet = useRef<WorksheetData | undefined>(undefined);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -91,7 +94,16 @@ function App(): React.ReactElement {
   }, [handleGenerate, settings, catalogOpen]);
 
   useEffect(() => {
-    if (hash !== '#worksheet-preview' && hash !== '#main') return;
+    if (
+      ![
+        '#worksheet-preview',
+        '#learning-path-panel',
+        '#main',
+        '#worksheet-settings',
+        '#practice-options',
+      ].includes(hash)
+    )
+      return;
     const frame = requestAnimationFrame(() => {
       const target = document.getElementById(hash.slice(1));
       target?.focus({ preventScroll: true });
@@ -131,30 +143,9 @@ function App(): React.ReactElement {
         プリント設定へ移動
       </a>
       <Header />
-      <main id="main" tabIndex={-1} className="py-7 md:py-10">
+      <main id="main" tabIndex={-1} className="py-5 md:py-7">
         <Container className="space-y-6">
-          <section className="intro-row">
-            <div>
-              <p className="eyebrow">少しずつ、わかるをふやそう</p>
-              <h1 className="mt-2 text-2xl md:text-3xl font-bold tracking-tight text-slate-900">
-                今日の学びを、一枚に。
-              </h1>
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                学年から、今の「ちょうどいい」を選ぶ。練習して、確かめて、次の一歩へ。
-              </p>
-            </div>
-            <div className="intro-steps" aria-label="使い方">
-              <span>
-                <b>01</b> 教材を選ぶ
-              </span>
-              <span>
-                <b>02</b> 解いて確かめる
-              </span>
-              <span>
-                <b>03</b> ふりかえる
-              </span>
-            </div>
-          </section>
+          <Discovery last={last} />
           <div className="grade-bar">
             <ProblemTypeSelector
               grade={settings.grade}
@@ -174,12 +165,9 @@ function App(): React.ReactElement {
                 updateSettings({ problemType })
               }
             />
-            <div className="text-sm text-slate-600">
-              <strong className="block text-slate-800 mb-1">
-                学年はいつでも行き来できます
-              </strong>
-              得意なところは先へ。むずかしいときは、前の学年から。
-            </div>
+            <a href="#worksheet-preview" className="guide-link">
+              プリントを見る ↓
+            </a>
             {settings.grade > 0 && (
               <button
                 type="button"
@@ -192,11 +180,8 @@ function App(): React.ReactElement {
               </button>
             )}
           </div>
-          <a href="#worksheet-preview" className="secondary-button lg:hidden">
-            プリントを見る ↓
-          </a>
           {settings.grade > 0 && showPath && (
-            <div id="learning-path-panel">
+            <div id="learning-path-panel" tabIndex={-1}>
               <LearningPath
                 key={settings.grade}
                 grade={settings.grade}
@@ -226,71 +211,93 @@ function App(): React.ReactElement {
                   onPatternChange={selectPattern}
                 />
               )}
-              {school && (
-                <SchoolPracticePanel
-                  topic={school}
-                  practice={practice}
-                  onChange={changePractice}
-                />
-              )}
-              <div className="border-t border-slate-100 pt-5">
-                <SettingsPanel
-                  problemCount={settings.problemCount}
-                  layoutColumns={settings.layoutColumns}
-                  grade={settings.grade}
-                  problemType={settings.problemType}
-                  calculationPattern={settings.calculationPattern}
-                  showEquationLine={settings.showEquationLine}
-                  problemOrder={settings.problemOrder}
-                  onProblemOrderChange={(problemOrder) =>
-                    updateSettings({ problemOrder })
-                  }
-                  stepNumber={hasPatternSelectionStep ? 3 : 2}
-                  onProblemCountChange={(problemCount) =>
-                    updateSettings({ problemCount })
-                  }
-                  onLayoutColumnsChange={(layoutColumns) =>
-                    updateSettings({ layoutColumns })
-                  }
-                  onShowEquationLineChange={(showEquationLine) =>
-                    updateSettings({ showEquationLine })
-                  }
-                />
-              </div>
-              <div className="border-t border-slate-100 pt-5 space-y-4">
-                <label className="flex items-center justify-between text-sm font-medium text-slate-700">
-                  解答表示
-                  <input
-                    type="checkbox"
-                    checked={showAnswers}
-                    onChange={(e) => setShowAnswers(e.target.checked)}
-                    className="h-5 w-5 accent-teal-700"
+              <div id="practice-options" tabIndex={-1} className="space-y-4">
+                {school && (
+                  <SchoolPracticePanel
+                    topic={school}
+                    practice={practice}
+                    onChange={changePractice}
                   />
-                </label>
-                <button
-                  type="button"
-                  className="secondary-button w-full"
-                  onClick={() =>
-                    practice
-                      ? changePractice(advancePractice(practice))
-                      : handleGenerate(true)
-                  }
-                >
-                  {practice
-                    ? '次の回の問題を作る →'
-                    : '同じ教材で問題を作り直す ↻'}
-                </button>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  レイアウトや解答欄を変えても問題はそのままです。
-                  {!practice &&
-                    '新しい問題にするには「作り直す」を押してください。'}
-                </p>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  まずは答えを見ずに解いてみましょう。丸つけの後は、まちがえた問題をもう一度。
-                </p>
+                )}
+                <div className="border-t border-slate-100 pt-5">
+                  <SettingsPanel
+                    problemCount={settings.problemCount}
+                    layoutColumns={settings.layoutColumns}
+                    grade={settings.grade}
+                    problemType={settings.problemType}
+                    calculationPattern={settings.calculationPattern}
+                    showEquationLine={settings.showEquationLine}
+                    problemOrder={settings.problemOrder}
+                    onProblemOrderChange={(problemOrder) =>
+                      updateSettings({ problemOrder })
+                    }
+                    stepNumber={hasPatternSelectionStep ? 3 : 2}
+                    onProblemCountChange={(problemCount) =>
+                      updateSettings({ problemCount })
+                    }
+                    onLayoutColumnsChange={(layoutColumns) =>
+                      updateSettings({ layoutColumns })
+                    }
+                    onShowEquationLineChange={(showEquationLine) =>
+                      updateSettings({ showEquationLine })
+                    }
+                  />
+                </div>
+                <div className="border-t border-slate-100 pt-5 space-y-4">
+                  <label className="flex items-center justify-between text-sm font-medium text-slate-700">
+                    解答表示
+                    <input
+                      type="checkbox"
+                      checked={showAnswers}
+                      onChange={(e) => setShowAnswers(e.target.checked)}
+                      className="h-5 w-5 accent-teal-700"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="secondary-button w-full"
+                    onClick={() =>
+                      practice
+                        ? changePractice(advancePractice(practice))
+                        : handleGenerate(true)
+                    }
+                  >
+                    {practice
+                      ? '次の回の問題を作る →'
+                      : '同じ教材で問題を作り直す ↻'}
+                  </button>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    レイアウトや解答欄を変えても問題はそのままです。
+                    {!practice &&
+                      '新しい問題にするには「作り直す」を押してください。'}
+                  </p>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    まずは答えを見ずに解いてみましょう。丸つけの後は、まちがえた問題をもう一度。
+                  </p>
+                </div>
               </div>
             </aside>
-            <div className="min-w-0" id="worksheet-preview" tabIndex={-1}>
+            <div
+              className="min-w-0 scroll-mt-4"
+              id="worksheet-preview"
+              tabIndex={-1}
+            >
+              <nav
+                className="flex flex-wrap gap-x-4 gap-y-1 mb-2"
+                aria-label="プリントの操作"
+              >
+                <a className="guide-link" href="#main">
+                  目的から選ぶ ↑
+                </a>
+                {settings.grade > 0 && showPath && (
+                  <a className="guide-link" href="#learning-path-panel">
+                    学習の道すじ
+                  </a>
+                )}
+                <a className="guide-link" href="#practice-options">
+                  {school ? '演習の回・解答・印刷設定' : '解答・印刷設定'}
+                </a>
+              </nav>
               {error && (
                 <div
                   role="alert"
@@ -303,6 +310,7 @@ function App(): React.ReactElement {
                 worksheetData={worksheetData}
                 showAnswers={showAnswers}
               />
+              <RelatedMaterials settings={settings} />
             </div>
           </div>
           <footer className="app-footer">
