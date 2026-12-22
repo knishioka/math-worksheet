@@ -123,23 +123,9 @@ function labelToFilename(label) {
 async function measureScenario(page, scenario) {
   // 各シナリオごとにページを再読み込みして状態をリセット
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForSelector('select', { timeout: 10000 });
-
-  // 学年選択
-  const gradeSelect = await page.$('select');
-  if (gradeSelect) {
-    await gradeSelect.selectOption(String(scenario.grade));
-    await page
-      .waitForFunction(
-        (g) => {
-          const s = document.querySelector('select');
-          return s && s.value === String(g);
-        },
-        scenario.grade,
-        { timeout: 3000 }
-      )
-      .catch(() => {});
-  }
+  const grade = String(scenario.grade);
+  await page.locator('#grade-select').selectOption(grade);
+  await page.waitForURL((url) => url.searchParams.get('grade') === grade);
 
   // パターン選択
   await selectPattern(page, scenario.pattern);
