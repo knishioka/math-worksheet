@@ -7,7 +7,8 @@
 ## 教材を選ぶ
 
 - [学年・目的別の教材ガイド](https://knishioka.github.io/math-worksheet/learn/)で、幼児から小6の学習順、[中学受験と学校別の例題](https://knishioka.github.io/math-worksheet/learn/entrance/)、[混合計算と文章題のレベルチェック](https://knishioka.github.io/math-worksheet/learn/checks/)、英語・Singapore Math の練習を探せます。ガイドはJavaScriptを使わずに読めます。
-- トップ画面で学校名を選ぶと実力確認の4問が開きます。「前回の教材を開く」は同じブラウザに保存した教材・印刷設定・演習回を使います。通常のランダム問題では数値が変わります。
+- **問題を見比べる**。トップで学年や学校名を選ぶと、その場で見本が切り替わります。学校別では図・表・式の実力確認を1問ずつ確認でき、「全4問を見る」でまとめて読めます。「この内容でプリントへ」で見本と同じ問題を使えます。
+- **前回の教材を開く**。同じブラウザに保存した教材・印刷設定・演習回を使います。見本を切り替えるだけでは保存内容は変わりません。通常のランダム問題では開き直すと数値が変わります。
 - **中学受験の問題を試す**。4〜6年生で「中学受験」を押すと、段階の下にプリントの1問目が表示されます。段階を変えると、その段階の最初の教材に切り替わります。教材はあとから変更できます。
 - **学校別に演習する**。6年生の「中学受験」→「学校別演習」から、開成・麻布・武蔵・灘・桜蔭・渋幕を選べます。各校の入試で必要だった考え方を別の場面で使う独自問題です。基本の4題型に加え、各校の2017〜2026年度の傾向を踏まえた集中演習2題型があります。さらに[図・表・式の実力確認](https://knishioka.github.io/math-worksheet/?grade=6&type=basic&pattern=entrance-challenge-kaisei-jap&cols=1&count=4&eq=1&practice=visual&round=1)を含めて1校1,168問、日英対応。[反復演習](https://knishioka.github.io/math-worksheet/?grade=6&type=basic&pattern=entrance-challenge-azabu-jap&cols=1&count=4&eq=1&practice=pair&round=1)は全256回、総復習と実力確認は各24回です。[問題の品質評価と使い分け](docs/entrance-quality-review.md) · [参考にした年度と設問、復習の観点](docs/entrance-school-analysis.md)
 - **難関中学向けの演習をする**。6年生の「中学受験」→「難関中学への挑戦」から、カードの移しかえ、折り返しと休けい、格子道と通過点、色をぬった直方体を練習できます。「総合演習」は1列または2列で4問にすると、4分野を順不同で1問ずつ出します。同じ場面でも何を求めるかが変わります。

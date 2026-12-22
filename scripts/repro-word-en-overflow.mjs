@@ -19,16 +19,26 @@ const A4_PX = 297 * (96 / 25.4); // 1122.5px
 const TOLERANCE_PX = 5;
 
 async function selectWordEn(page, grade, cols) {
-  await page.selectOption('select', String(grade));
-  await page.waitForTimeout(80);
-  // locator は要素が見つからない場合に自動待機＋明示エラーになり null 参照を避けられる
+  await page.selectOption('#grade-select', String(grade));
+  const search = page.locator('#pattern-search');
+  if (!(await search.isVisible())) {
+    await page.locator('[aria-controls="pattern-picker"]').click();
+  }
   await page
-    .locator('input[value="word-en"]')
-    .evaluate((el) => (el.closest('label') || el.parentElement).click());
-  await page.waitForTimeout(120);
-  const btn = page.locator(`button:has-text("${cols}列")`);
-  if (await btn.count()) await btn.first().click();
-  await page.waitForTimeout(120);
+    .getByRole('group', { name: '出題のことば' })
+    .getByRole('button', { name: 'English' })
+    .click();
+  await search.fill('英語の文章題');
+  await page
+    .locator('#pattern-picker label:has(input[value="word-en"])')
+    .click();
+  await page.getByRole('button', { name: `${cols}列`, exact: true }).click();
+  await page.waitForURL(
+    ({ searchParams }) =>
+      searchParams.get('pattern') === 'word-en' &&
+      searchParams.get('grade') === String(grade) &&
+      searchParams.get('cols') === String(cols)
+  );
 }
 
 async function measure(page) {
@@ -62,13 +72,13 @@ async function main() {
     .newContext({ viewport: { width: 1280, height: 900 } })
     .then((c) => c.newPage());
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForSelector('select');
+  await page.waitForSelector('#grade-select');
 
   const heights = [];
   let overflowCount = 0;
   let usedCount = 0;
   for (let i = 0; i < SAMPLES; i++) {
-    await page.selectOption('select', String(OTHER_GRADE));
+    await page.selectOption('#grade-select', String(OTHER_GRADE));
     await page.waitForTimeout(50);
     await selectWordEn(page, GRADE, COLS);
     const m = await measure(page);

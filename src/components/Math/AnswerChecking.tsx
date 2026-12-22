@@ -352,7 +352,10 @@ const AnotherWay: React.FC<{ problem: CareProblem; answer: number }> = ({
   );
 
 const Solo: React.FC<ItemProps> = ({ problem, showAnswer }) => (
-  <div style={{ display: 'flex', gap: 14, alignItems: 'flex-end' }}>
+  <div
+    className="written-steps"
+    style={{ display: 'flex', columnGap: 14, alignItems: 'flex-end' }}
+  >
     <WrittenCalculation
       digits={problem.grade}
       operator={operatorOf(problem)}

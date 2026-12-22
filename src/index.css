@@ -344,22 +344,25 @@
     @apply text-[11px] font-semibold tracking-widest text-teal-700;
   }
   .discover-grid {
-    @apply grid gap-3 lg:gap-4 lg:grid-cols-[1fr_1.15fr];
+    @apply grid gap-3 md:gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)];
+  }
+  .sample-choices {
+    @apply grid rounded-2xl border border-slate-200 bg-white overflow-hidden;
   }
   .discover-box {
-    @apply min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-4 sm:px-6 lg:py-5;
+    @apply min-w-0 px-3 py-2 md:px-4 md:py-3 lg:px-6 lg:py-4;
   }
   .discover-box h2 {
-    @apply text-base sm:text-lg font-bold text-slate-900;
-  }
-  .discover-box p {
-    @apply mt-1 text-xs sm:text-sm leading-relaxed text-slate-600;
+    @apply text-sm md:text-base font-bold text-slate-900;
   }
   .discover-box.exams {
-    @apply lg:col-start-2 lg:row-start-1 lg:row-span-2 bg-teal-50 border-teal-200 text-teal-900;
+    @apply border-y border-teal-100 bg-teal-50 text-teal-900;
   }
-  .exams h2 {
-    @apply text-xl text-teal-900;
+  .school-label {
+    @apply flex gap-2 items-baseline mt-2 md:mt-3 text-sm;
+  }
+  .school-label span {
+    @apply text-xs text-teal-800;
   }
   .guide-link {
     @apply text-xs sm:text-sm font-semibold text-teal-800 underline underline-offset-4 decoration-teal-700/40 hover:decoration-teal-800;
@@ -397,22 +400,252 @@
     @apply list-decimal pl-5 mt-2;
   }
   .quick-links {
-    @apply grid grid-cols-3 mt-3 gap-2;
+    @apply grid grid-cols-6 md:grid-cols-3 mt-1.5 md:mt-2 gap-1 lg:gap-2;
   }
   .quick-links.grades {
-    @apply grid-cols-7 lg:grid-cols-4 gap-1 sm:gap-2;
+    @apply grid-cols-7;
   }
   .quick-links.checks {
-    @apply grid-cols-6 lg:grid-cols-3 gap-1 sm:gap-2;
+    @apply grid-cols-6;
+  }
+  .quick-links.entry-lessons {
+    @apply grid-cols-3;
   }
   .quick-links a {
-    @apply flex flex-col justify-center items-center text-center min-h-11 text-sm font-semibold rounded-lg border border-teal-200 bg-white text-teal-800 shadow-sm hover:border-teal-700 hover:bg-teal-50 focus-visible:outline-teal-700;
+    @apply flex flex-col justify-center items-center text-center min-h-10 md:min-h-11 text-sm font-semibold rounded-lg border border-teal-200 bg-white text-teal-800 hover:border-teal-700 hover:bg-teal-50 focus-visible:outline-teal-700;
+  }
+  .quick-links a[aria-current='true'] {
+    @apply text-white bg-teal-800 border-teal-800 ring-1 ring-inset ring-teal-800;
   }
   .entry-lessons a {
-    @apply text-base bg-teal-800 py-2.5 text-white border-teal-800 hover:bg-teal-900;
+    @apply py-1 md:py-2;
   }
   .entry-lessons span {
-    @apply text-xs font-normal mt-0.5;
+    @apply text-[11px] md:text-xs font-normal;
+  }
+  .sample-panel {
+    @apply flex min-w-0 flex-col rounded-2xl bg-white border border-teal-200 px-3 pb-3 pt-2 gap-2 md:p-4 lg:p-6 md:gap-3;
+  }
+  .sample-placeholder {
+    @apply justify-center text-sm text-slate-600;
+  }
+  .sample-placeholder h2,
+  .sample-heading h2 {
+    @apply text-sm md:text-base font-semibold text-slate-900;
+  }
+  .sample-heading,
+  .sample-paging,
+  .sample-dialog-heading {
+    @apply flex justify-between items-center gap-1;
+  }
+  .sample-heading {
+    @apply min-h-8;
+  }
+  .sample-heading span {
+    @apply text-teal-800 ml-1;
+  }
+  .sample-heading button {
+    @apply text-xs md:text-sm underline underline-offset-4 font-semibold text-teal-800 min-h-8;
+  }
+  .sample-picker {
+    @apply flex items-center gap-2 min-h-10;
+  }
+  .sample-picker select {
+    @apply flex-1 min-w-0 rounded-lg border border-slate-300 text-sm md:text-base font-semibold text-slate-800 bg-white min-h-10 px-2;
+  }
+  .sample-picker button,
+  .sample-paging button,
+  .sample-actions button,
+  .all-samples button {
+    @apply rounded-lg bg-white border border-teal-200 hover:border-teal-700 px-3 min-h-10 text-sm font-semibold text-teal-800 disabled:opacity-40;
+  }
+  .sample-panel [aria-live] {
+    @apply flex-1 relative min-h-[204px] md:min-h-[218px];
+  }
+  .sample-stage {
+    @apply absolute inset-0 rounded-xl px-3 py-2 md:p-5 overflow-auto text-slate-900;
+    /* 続きがあるときだけ見本の端に影を残す。 */
+    background:
+      linear-gradient(#f3fcfa 50%, transparent) top / 100% 24px local,
+      linear-gradient(transparent, #f3fcfa 50%) bottom / 100% 24px local,
+      linear-gradient(rgb(13 95 88 / 14%), transparent) top / 100% 10px scroll,
+      linear-gradient(transparent, rgb(13 95 88 / 14%)) bottom / 100% 10px
+        scroll #f3fcfa;
+    background-repeat: no-repeat;
+    align-content: safe center;
+    overflow-wrap: anywhere;
+  }
+  .sample-word {
+    @apply flex flex-col gap-2 text-sm leading-relaxed md:leading-relaxed md:text-base;
+  }
+  .sample-word p {
+    @apply whitespace-pre-line;
+  }
+  .sample-word > :is(table, svg) {
+    align-self: center;
+  }
+  .sample-controls {
+    @apply grid gap-1.5 md:gap-3;
+  }
+  .sample-paging {
+    @apply text-xs md:text-sm font-semibold text-center text-slate-600;
+  }
+  .sample-progress {
+    @apply rounded-full w-16 h-1 mt-1.5 bg-slate-200 overflow-hidden;
+  }
+  .sample-progress span {
+    @apply block bg-teal-700 h-full rounded-full;
+  }
+  .sample-actions {
+    @apply grid grid-cols-[auto_1fr] gap-2;
+  }
+  .sample-actions button,
+  .all-samples button {
+    @apply min-h-11;
+  }
+  .sample-panel button.sample-use {
+    @apply text-white bg-teal-800 border-teal-800 hover:bg-teal-900;
+  }
+  .all-samples {
+    @apply rounded-2xl shadow-xl bg-white text-slate-900 w-11/12 max-w-2xl p-0 m-auto overscroll-contain;
+    max-height: 90dvh;
+  }
+  .all-samples::backdrop {
+    background: rgb(15 35 48 / 62%);
+  }
+  body:has(.all-samples[open]) {
+    overflow: hidden;
+  }
+  .sample-dialog-heading,
+  .sample-dialog-actions {
+    @apply sticky bg-white p-3 md:p-4 z-10;
+  }
+  .sample-dialog-heading {
+    @apply top-0 border-b border-slate-200 text-sm md:text-base font-bold gap-3;
+  }
+  .sample-dialog-heading button {
+    @apply shrink-0;
+  }
+  .sample-dialog-actions {
+    @apply bottom-0 border-t border-slate-200;
+  }
+  .sample-dialog-actions button {
+    @apply w-full;
+  }
+  .sample-list-item {
+    @apply relative overflow-auto px-4 py-5 border-b border-slate-100;
+  }
+  .sample-panel .written-steps {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .sample-panel .written-steps > :last-child {
+    min-width: 140px;
+  }
+  .sample-panel [data-care-place-values] {
+    --place-value-columns: 1fr;
+  }
+  .sample-list-item b {
+    @apply block text-sm mb-2 text-teal-800;
+  }
+  @media (max-width: 767px) {
+    .app-header > div {
+      @apply py-2 px-3 gap-1;
+    }
+    .app-header .app-nav a {
+      @apply p-1.5;
+    }
+    #main:has(.discovery) {
+      padding-top: 8px;
+    }
+    .discovery > div:first-child {
+      @apply mb-1.5 gap-1;
+    }
+    .discovery #discover-title {
+      @apply text-base;
+    }
+    .discovery h1 + p {
+      @apply hidden;
+    }
+    .discover-box {
+      @apply py-1.5;
+    }
+    .quick-links {
+      @apply mt-1;
+    }
+    .sample-panel {
+      @apply gap-1.5;
+    }
+    .sample-picker select {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 370px), (max-height: 820px) and (max-width: 767px) {
+    .discover-box {
+      @apply py-1 px-2;
+    }
+    .app-header .brand-mark {
+      @apply w-7 h-7;
+    }
+    .discovery > div:first-child a {
+      @apply text-xs;
+    }
+    .quick-links a {
+      @apply text-xs min-h-9;
+    }
+    .school-label {
+      @apply mt-1;
+    }
+    .entry-lessons a {
+      @apply flex-row gap-1;
+    }
+    .entry-lessons span {
+      @apply text-[10px];
+    }
+    .sample-stage {
+      @apply px-2;
+    }
+    .sample-panel [aria-live] {
+      min-height: clamp(150px, calc(100svh - 512px), 204px);
+    }
+    .sample-word {
+      line-height: 1.4;
+    }
+    .sample-panel {
+      @apply px-2 py-1 gap-1;
+    }
+    .sample-panel button {
+      @apply text-xs px-2;
+    }
+    .sample-paging button {
+      @apply min-h-9;
+    }
+    .sample-heading h2 {
+      @apply text-xs;
+    }
+    .discover-grid {
+      @apply gap-1.5;
+    }
+  }
+  @media (max-height: 735px) and (max-width: 767px) {
+    .sample-controls {
+      @apply grid-cols-[auto_1fr] gap-2;
+    }
+    .sample-detail {
+      @apply sr-only;
+    }
+    .sample-progress {
+      @apply w-10;
+    }
+    .sample-paging button {
+      @apply px-0 text-xl w-9 min-h-11;
+    }
+    .sample-actions {
+      @apply gap-1;
+    }
+    .sample-actions button {
+      @apply px-1;
+    }
   }
   .grade-bar {
     @apply flex flex-wrap items-center gap-3 sm:gap-6 rounded-2xl border border-slate-200 bg-white px-4 sm:px-6 py-3;

@@ -45,7 +45,8 @@ function readResume(settings: WorksheetSettings): Resume | undefined {
 }
 
 export function useLastMaterial(
-  settings: WorksheetSettings
+  settings: WorksheetSettings,
+  openedSample = false
 ): Resume | undefined {
   const [last] = useState(() => readResume(settings));
   const explicit = useRef(
@@ -61,6 +62,7 @@ export function useLastMaterial(
     // 初回の自動選択で前回の教材を上書きしない。
     if (
       !explicit.current &&
+      !openedSample &&
       settings.grade === 1 &&
       p === getLearningStages(1)[0].patterns[0]
     )
@@ -71,6 +73,6 @@ export function useLastMaterial(
     } catch {
       /* 保存できない環境でも教材を開ける。 */
     }
-  }, [settings]);
+  }, [settings, openedSample]);
   return last;
 }

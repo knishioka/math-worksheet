@@ -28,7 +28,8 @@ import type { CalculationPattern, WorksheetData } from './types';
 
 function App(): React.ReactElement {
   const { settings, updateSettings, setProblems } = useProblemStore();
-  const last = useLastMaterial(settings);
+  const [openedSample, setOpenedSample] = useState(0);
+  const last = useLastMaterial(settings, openedSample > 0);
   const [worksheetData, setWorksheetData] = useState<WorksheetData>();
   const previousWorksheet = useRef<WorksheetData | undefined>(undefined);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -44,6 +45,15 @@ function App(): React.ReactElement {
   const replaceCatalogHash = (next: string): void => {
     window.history.replaceState(null, '', next);
     setHash(next);
+  };
+  const openSample = (sheet: WorksheetData): void => {
+    // 見本の問題をそのまま使い、教材変更時の自動設定は初期化する。
+    previousWorksheet.current = sheet;
+    setShowAnswers(false);
+    setShowPath(true);
+    setOpenedSample((n) => n + 1);
+    updateSettings(sheet.settings);
+    replaceCatalogHash('#worksheet-preview');
   };
   const hasPatternSelectionStep = settings.problemType === 'basic';
   const school =
@@ -110,7 +120,7 @@ function App(): React.ReactElement {
       target?.scrollIntoView?.();
     });
     return (): void => cancelAnimationFrame(frame);
-  }, [hash]);
+  }, [hash, openedSample]);
 
   if (catalogOpen) {
     return (
@@ -145,7 +155,11 @@ function App(): React.ReactElement {
       <Header />
       <main id="main" tabIndex={-1} className="py-5 md:py-7">
         <Container className="space-y-6">
-          <Discovery last={last} />
+          <Discovery
+            last={last}
+            worksheet={worksheetData}
+            onOpen={openSample}
+          />
           <div className="grade-bar">
             <ProblemTypeSelector
               grade={settings.grade}
@@ -166,7 +180,7 @@ function App(): React.ReactElement {
               }
             />
             <a href="#worksheet-preview" className="guide-link">
-              プリントを見る ↓
+              編集中のプリントを見る ↓
             </a>
             {settings.grade > 0 && (
               <button
@@ -183,7 +197,7 @@ function App(): React.ReactElement {
           {settings.grade > 0 && showPath && (
             <div id="learning-path-panel" tabIndex={-1}>
               <LearningPath
-                key={settings.grade}
+                key={`${settings.grade}-${openedSample}`}
                 grade={settings.grade}
                 pattern={settings.calculationPattern}
                 example={
@@ -197,7 +211,11 @@ function App(): React.ReactElement {
             </div>
           )}
           <div className="workspace-grid">
-            <aside id="worksheet-settings" className="settings-card">
+            <aside
+              id="worksheet-settings"
+              className="settings-card"
+              key={openedSample}
+            >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-slate-900">
                   プリントを整える
@@ -287,7 +305,7 @@ function App(): React.ReactElement {
                 aria-label="プリントの操作"
               >
                 <a className="guide-link" href="#main">
-                  目的から選ぶ ↑
+                  見比べる画面に戻る ↑
                 </a>
                 {settings.grade > 0 && showPath && (
                   <a className="guide-link" href="#learning-path-panel">

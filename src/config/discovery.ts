@@ -11,12 +11,18 @@ import { getEffectiveCounts } from './print-templates';
 import {
   getEffectiveProblemType,
   getFixedProblemCount,
+  supportsEquationLine,
 } from '../lib/utils/problem-type-detector';
 import {
   getOperationFromPattern,
   settingsToUrlParams,
 } from '../lib/utils/url-state';
-import { PATTERN_LABELS, type CalculationPattern, type Grade } from '../types';
+import {
+  PATTERN_LABELS,
+  type CalculationPattern,
+  type Grade,
+  type WorksheetSettings,
+} from '../types';
 
 export const schools = (
   Object.keys(SCHOOL_DRILLS) as (keyof typeof SCHOOL_DRILLS)[]
@@ -42,12 +48,11 @@ export const guides = [
   { path: 'learn/singapore/', title: 'Singapore Math' },
 ] as const;
 
-export function worksheetLink(
+export function discoverySettings(
   grade: Grade,
   pattern?: CalculationPattern,
-  practice?: SchoolPractice,
-  target: 'worksheet-preview' | 'learning-path-panel' = 'worksheet-preview'
-): string {
+  practice?: SchoolPractice
+): WorksheetSettings {
   const problemType = getGradeProblemType(grade);
   const cols =
     pattern?.startsWith('entrance-') || pattern?.startsWith('word-check-')
@@ -55,7 +60,7 @@ export function worksheetLink(
       : 2;
   const effective = getEffectiveProblemType(problemType, pattern);
   const counts = getEffectiveCounts(effective, pattern, grade, true);
-  const query = settingsToUrlParams({
+  return {
     grade,
     problemType,
     calculationPattern: pattern,
@@ -64,11 +69,23 @@ export function worksheetLink(
     problemCount:
       getFixedProblemCount(effective, pattern) ??
       counts.recommendedCounts[cols],
-    showEquationLine: true,
+    showEquationLine: supportsEquationLine(effective),
+    problemOrder: 'column',
     schoolPractice: schoolTopic(pattern)
       ? (practice ?? { mode: 'visual', round: 1 })
       : undefined,
-  });
+  };
+}
+
+export function worksheetLink(
+  grade: Grade,
+  pattern?: CalculationPattern,
+  practice?: SchoolPractice,
+  target: 'worksheet-preview' | 'learning-path-panel' = 'worksheet-preview'
+): string {
+  const query = settingsToUrlParams(
+    discoverySettings(grade, pattern, practice)
+  );
   return `${import.meta.env.BASE_URL}?${query}#${target}`;
 }
 
