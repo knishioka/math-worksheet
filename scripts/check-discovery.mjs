@@ -82,27 +82,105 @@ try {
   const schools = page.locator('.exams .quick-links:last-child a');
   const box = await schools.last().boundingBox();
   assert.ok(box.y + box.height <= mobile.height);
+  const sample = page.locator('.sample-stage');
+  const picker = page.getByLabel('見比べる教材');
+  const use = page.locator('.sample-actions .sample-use');
+  const all = page.locator('.sample-actions button').first();
+  const dialog = page.getByRole('dialog');
+  const snapshot = () =>
+    page.evaluate(() => ({
+      y: window.scrollY,
+      href: location.href,
+      saved: JSON.stringify(localStorage),
+      print: document.querySelector('#worksheet-preview').innerText,
+      height: document.querySelector('.sample-actions').getBoundingClientRect()
+        .bottom,
+    }));
+  await sample.waitFor();
+  const before = await snapshot();
+  assert.ok(before.height <= mobile.height);
   await schools.first().click();
+  await expect(schools.first()).toHaveAttribute('aria-current', 'true');
+  await page.getByRole('button', { name: '次の問題', exact: true }).click();
+  const second = await sample.innerText();
+  await schools.nth(4).click();
+  await expect(sample).not.toHaveText(second);
+  await page.locator('.sample-heading button').click();
+  assert.equal(await sample.innerText(), second);
+  await page.locator('.sample-language').click();
+  await expect(sample.locator('[lang="en"]')).toBeVisible();
+  await page.locator('.sample-language').click();
+  assert.equal(await sample.innerText(), second);
+  await all.click();
+  await expect(dialog.locator('.sample-list-item')).toHaveCount(4);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  assert.deepEqual(await snapshot(), before);
+  await use.click();
   await expect(page.getByLabel('出題の組み合わせ')).toHaveValue('visual');
   await expect(page.locator('[data-problem-number]')).toHaveCount(4);
   await expect(page.locator('#worksheet-preview')).toBeInViewport();
   await page.getByLabel('演習の回').selectOption('7');
   await page.waitForURL(/round=7/);
   await page.goto(base);
+  await sample.waitFor();
+  const resume = await snapshot();
+  await page.locator('.quick-links.grades a').nth(3).click();
+  await page.locator('.entry-lessons a').first().click();
+  await expect(picker.locator('option:checked')).toContainText('和差算');
+  await page.locator('.quick-links.checks a').nth(4).click();
+  await expect(picker).toHaveValue('word-check-grade5-jap');
+  assert.deepEqual(await snapshot(), resume);
   await page
     .getByRole('link', { name: /前回の教材を開く.*開成.*第7回/ })
     .click();
   await expect(page.getByLabel('演習の回')).toHaveValue('7');
-  await page.locator('.entry-lessons a').first().click();
-  await expect(
-    page.locator('.learning-path [role="status"]').first()
-  ).toContainText('和差算');
+  await page.getByRole('link', { name: /見比べる画面に戻る/ }).click();
   await page.locator('.quick-links.checks a').nth(4).click();
+  const question = await sample.locator('p').innerText();
+  await all.click();
+  await expect(dialog.locator('.sample-list-item')).toHaveCount(6);
+  await dialog.locator('.sample-use').click();
   await expect(page.locator('[data-problem-number]')).toHaveCount(6);
+  await expect(page.locator('[data-problem-number="1"]')).toContainText(
+    question
+  );
   await expect(page.locator('#worksheet-preview')).toBeInViewport();
-  await page.locator('.quick-links.grades a').nth(3).click();
-  await expect(page.locator('#grade-select')).toHaveValue('3');
-  await expect(page.locator('#learning-path-panel')).toBeInViewport();
+
+  for (const viewport of [
+    { width: 320, height: 660 },
+    { width: 375, height: 667 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(base);
+    await sample.waitFor();
+    const start = await snapshot();
+    await page.locator('.quick-links.grades a').first().click();
+    await expect(sample.locator('svg').first()).toBeVisible();
+    for (const school of await schools.all()) await school.click();
+    await page.locator('.quick-links.grades a').nth(5).click();
+    await picker.selectOption('word-percent-whole-jap');
+    await expect(sample.locator('p')).toBeVisible();
+    const chosen = await sample.innerText();
+    await page.locator('.quick-links.grades a').nth(4).click();
+    await picker.selectOption('care-add-grade4-jap');
+    await expect(sample.locator('[data-care-place-values]')).toBeVisible();
+    assert.ok(await sample.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await page.locator('.quick-links.grades a').nth(5).click();
+    assert.equal(await sample.innerText(), chosen);
+    assert.deepEqual(await snapshot(), start);
+    assert.ok(
+      start.height <= viewport.height,
+      JSON.stringify([viewport, start.height])
+    );
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth)
+    );
+  }
+  await use.click();
+  await expect(page.locator('#grade-select')).toHaveValue('5');
+  await expect(page.locator('#worksheet-preview')).toBeInViewport();
   assert.deepEqual(errors, []);
   console.log(
     urls.length,

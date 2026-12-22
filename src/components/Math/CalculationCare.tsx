@@ -283,7 +283,7 @@ const PlaceValueDiagram: React.FC<{ problem: CareProblem }> = ({ problem }) => {
           key={label}
           style={{
             display: 'grid',
-            gridTemplateColumns: `58px repeat(${places.length}, ${circle * 10 + 50}px)`,
+            gridTemplateColumns: `var(--place-value-columns, 58px repeat(${places.length}, ${circle * 10 + 50}px))`,
             alignItems: 'center',
             borderTop: BORDERS.gray,
             minHeight: 20,
@@ -462,7 +462,10 @@ export const CareItem: React.FC<{
     return (
       <div>
         {label}
-        <div style={{ display: 'flex', gap: 36, alignItems: 'flex-end' }}>
+        <div
+          className="written-steps"
+          style={{ display: 'flex', columnGap: 36, alignItems: 'flex-end' }}
+        >
           <div>
             <div style={{ fontSize: 12 }}>✕ まちがい</div>
             {grade === 1 ? (
@@ -540,7 +543,10 @@ export const CareItem: React.FC<{
     return (
       <div>
         {label}
-        <div style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
+        <div
+          className="written-steps"
+          style={{ display: 'flex', columnGap: 28, alignItems: 'center' }}
+        >
           {written('shown')}
           <ol
             aria-label="考え方"
