@@ -1,3 +1,4 @@
+import { LineGraph } from './LineGraph';
 import type { ReactNode } from 'react';
 import type { WordProblem } from '../../types';
 
@@ -6,6 +7,7 @@ export function DataDisplay({
 }: {
   data: NonNullable<WordProblem['dataDisplay']>;
 }): ReactNode {
+  if (data.kind === 'line') return <LineGraph {...data} />;
   if (data.kind === 'table')
     return (
       <table className="worksheet-data-table">

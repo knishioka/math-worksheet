@@ -21,6 +21,7 @@ import { isSchoolWordPattern } from '../../../config/school-word-patterns';
 import { isCalculationCheck, isWordCheck } from '../../../config/level-checks';
 import { generateCalculationCheck } from './mixed-calculation';
 import { generateAddSubStories, generateWordCheck } from './word-check';
+import { generateLineGraphs } from './line-graph';
 import { generateSchoolWordProblems } from './school-word';
 
 function gcd(a: number, b: number): number {
@@ -83,8 +84,11 @@ const NUMBER_NAMES = [
 
 export function generateSupplementalProblems(
   pattern: SupplementalPattern,
-  count: number
+  count: number,
+  graphSeed?: number
 ): Problem[] {
+  if (pattern === 'data-line-graph-jap')
+    return generateLineGraphs(count, graphSeed);
   if (isEntranceExamPattern(pattern))
     return generateEntranceExamProblems(pattern, count);
   if (isCalculationCheck(pattern))

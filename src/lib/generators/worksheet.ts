@@ -1,3 +1,4 @@
+import { newGraphSeed } from './patterns/line-graph';
 import type { WorksheetData, WorksheetSettings } from '../../types';
 import { generateProblems, validateSettings } from './index';
 import { getFixedProblemCount } from '../utils/problem-type-detector';
@@ -23,11 +24,14 @@ export function buildWorksheet(
         requestedSettings.calculationPattern
       ) ?? requestedSettings.problemCount,
   };
+  if (settings.calculationPattern === 'data-line-graph-jap')
+    settings.graphSeed ??= previous?.settings.graphSeed ?? newGraphSeed();
   const validation = validateSettings(settings);
   if (!validation.valid) throw new Error(validation.errors.join('\n'));
 
   const sameMaterial =
     previous &&
+    previous.settings.graphSeed === settings.graphSeed &&
     previous.settings.grade === settings.grade &&
     previous.settings.problemType === settings.problemType &&
     previous.settings.operation === settings.operation &&

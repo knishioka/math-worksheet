@@ -99,6 +99,14 @@ export function parseUrlSettings(
     );
     if (practice) result.schoolPractice = practice;
   }
+  const seed = params.get('seed');
+  if (
+    result.calculationPattern === 'data-line-graph-jap' &&
+    seed &&
+    /^\d{1,10}$/.test(seed) &&
+    Number(seed) <= 0xffffffff
+  )
+    result.graphSeed = Number(seed);
   const colsParam = params.get('cols');
   if (colsParam !== null) {
     const cols = Number(colsParam);
@@ -147,6 +155,11 @@ export function settingsToUrlParams(settings: WorksheetSettings): string {
   if (settings.calculationPattern) {
     params.set('pattern', settings.calculationPattern);
   }
+  if (
+    settings.calculationPattern === 'data-line-graph-jap' &&
+    settings.graphSeed !== undefined
+  )
+    params.set('seed', String(settings.graphSeed));
   params.set('cols', String(settings.layoutColumns));
   params.set('count', String(settings.problemCount));
   if (settings.schoolPractice && schoolTopic(settings.calculationPattern)) {
