@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Problem, WorksheetSettings, WorksheetData } from '../types';
 import { APP_CONFIG } from '../config/constants';
 import { advancePractice } from '../config/school-practice';
+import { newGraphSeed } from '../lib/generators/patterns/line-graph';
 import { generateProblems } from '../lib/generators';
 import { parseUrlSettings } from '../lib/utils/url-state';
 import { getEffectiveCounts } from '../config/print-templates';
@@ -71,6 +72,8 @@ export function getInitialSettings(): WorksheetSettings {
     ).recommendedCounts[settings.layoutColumns];
   }
 
+  if (settings.calculationPattern === 'data-line-graph-jap')
+    settings.graphSeed ??= newGraphSeed();
   return settings;
 }
 
@@ -86,6 +89,9 @@ export const useProblemStore = create<ProblemStore>()((set, get) => ({
         !newSettings.schoolPractice
       )
         delete settings.schoolPractice;
+      if (settings.calculationPattern === 'data-line-graph-jap')
+        settings.graphSeed ??= newGraphSeed();
+      else delete settings.graphSeed;
       return { settings };
     });
   },
@@ -134,6 +140,9 @@ export const useProblemStore = create<ProblemStore>()((set, get) => ({
 
     for (let i = 0; i < remainingPages; i += 1) {
       const settingsSnapshot = { ...baseSettings };
+      if (baseSettings.graphSeed !== undefined)
+        settingsSnapshot.graphSeed =
+          (baseSettings.graphSeed + worksheets.length) >>> 0;
       if (baseSettings.schoolPractice)
         settingsSnapshot.schoolPractice = advancePractice(
           baseSettings.schoolPractice,

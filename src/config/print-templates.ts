@@ -543,6 +543,10 @@ export const PATTERN_COUNT_OVERRIDES: Partial<
     recommendedCounts: { 1: 3, 2: 6, 3: 6 },
     maxCounts: { 1: 3, 2: 6, 3: 6 },
   },
+  'data-line-graph-jap': {
+    recommendedCounts: { 1: 4, 2: 6, 3: 8 },
+    maxCounts: { 1: 4, 2: 8, 3: 12 },
+  },
   'data-change-jap': {
     recommendedCounts: { 1: 4, 2: 8, 3: 9 },
     maxCounts: { 1: 4, 2: 8, 3: 9 },

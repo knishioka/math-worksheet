@@ -477,6 +477,7 @@ export const LEARNING_PATHS: Record<Exclude<Grade, 0>, LearningStage[]> = {
         'geometry-rectangle-area-jap',
         'geometry-angle-jap',
         'data-change-jap',
+        'data-line-graph-jap',
         'unit-length-jap',
         'unit-weight-jap',
         'unit-capacity-jap',

@@ -161,8 +161,7 @@ export interface WordProblem {
   showCalculation?: boolean;
   isSymbolProblem?: boolean;
   solutionSteps?: string[];
-  dataDisplay?: {
-    kind: 'table' | 'bar';
+  dataDisplay?: ({ kind: 'table' | 'bar' } | { kind: 'line'; step: number }) & {
     label: string;
     unit: string;
     entries: { label: string; value: number }[];
@@ -551,6 +550,7 @@ export type Problem =
   | DecFracProblem;
 
 export interface WorksheetSettings {
+  graphSeed?: number;
   schoolPractice?: import('../config/school-practice').SchoolPractice;
   grade: Grade;
   problemType: ProblemType;

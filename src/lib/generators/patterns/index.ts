@@ -188,7 +188,7 @@ export function generatePatternProblems(
       );
   }
   if (isSupplementalPattern(pattern))
-    return generateSupplementalProblems(pattern, count);
+    return generateSupplementalProblems(pattern, count, settings.graphSeed);
   if (isEnglishUnitPattern(pattern))
     return generateEnWordStory(settings.grade, count, pattern);
 

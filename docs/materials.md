@@ -31,6 +31,8 @@
 
 ### 学校算数とその他の教材
 
+4年の「データの活用」は2教材です。「表から変化を読もう」に続き、「折れ線グラフを読もう」で水の深さとその変化を読み取ります。
+
 「レベルチェック」は[対象教材と復習先](../src/config/level-checks.ts)を学校の道すじと同じ順で登録します。[混合計算](../src/lib/generators/patterns/mixed-calculation.ts)は演算ごとの問題数をそろえ、[文章題](../src/lib/generators/patterns/word-check.ts)は場面ごとに2通りの問いを用意します。[検査](../src/lib/generators/patterns/level-checks.test.ts)では、問題数を変えたときの配分、問題文から解き直した答え、同じ学年から復習先を開けることを確かめます。
 
 学校算数の段階別プリントは[学校の文章題の定義](../src/config/school-word-patterns.ts)で学年・難易度・単元を指定し、[出題処理](../src/lib/generators/patterns/school-word.ts)で問題文・単位・解き方を作ります。問題数に合わせて題型の配分を決めるプリントは[問題数変更時に作り直す教材](../src/config/problem-patterns.ts)にも登録します。学習の道すじに追加したら `npm run audit:curriculum` で分野と難易度の偏りを確認できます。

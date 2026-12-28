@@ -79,6 +79,10 @@ function App(): React.ReactElement {
   const handleGenerate = useCallback(
     (regenerate = false) => {
       try {
+        if (regenerate && settings.graphSeed !== undefined) {
+          updateSettings({ graphSeed: (settings.graphSeed + 1) >>> 0 });
+          return;
+        }
         const worksheet = buildWorksheet(
           settings,
           regenerate ? undefined : previousWorksheet.current
@@ -94,7 +98,7 @@ function App(): React.ReactElement {
         );
       }
     },
-    [settings, setProblems]
+    [settings, setProblems, updateSettings]
   );
 
   useEffect(() => {

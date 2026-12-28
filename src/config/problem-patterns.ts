@@ -273,6 +273,7 @@ const SINGAPORE_DIAGRAM_PATTERNS: readonly CalculationPattern[] = [
  */
 const SEQUENCED_SHEET_PATTERNS: readonly CalculationPattern[] = [
   ...Object.values(LEVEL_CHECKS).flat(),
+  'data-line-graph-jap',
   'word-add-sub-jap',
   'add-single-digit-mixed',
   'sub-single-digit-mixed',
